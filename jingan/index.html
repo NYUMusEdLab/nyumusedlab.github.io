@@ -52,6 +52,15 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
  .mk-row.field button{background:#f7e6d1}.mk-row button.on{background:var(--forest);color:white}
  .mk-row span{font-size:11px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .mk-voices{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.mk-voices button[aria-pressed=true]{background:var(--forest);color:#fff}
+ .mk-take-head{display:flex;align-items:baseline;gap:12px;margin-top:12px}.mk-take-head h4{margin:0}.mk-take-head span,.mk-bank-note{font-size:12px}
+ .mk-tray{display:flex;gap:8px;overflow-x:auto;padding:5px 3px 9px;margin-bottom:4px}
+ .mk-tray .mk-take{display:grid;flex:0 0 110px;grid-template-columns:1fr auto;gap:4px;padding:5px;background:#fffef8;text-align:left}
+ .mk-tray .mk-take[aria-pressed=true]{background:#e8f0dc;border-color:#51714c;box-shadow:inset 0 0 0 1px #51714c}
+ .mk-take svg{display:block;width:100%;height:55px;grid-column:span 2;background:#edf0e5;border-radius:3px;fill:none}
+ .mk-take small{align-self:center;color:var(--mute);font-size:10px;white-space:nowrap}.mk-take strong{font-size:12px}
+ .mk-take .trace-grid{stroke:#a7b79d;stroke-width:.45;opacity:.65}.mk-take polyline{stroke:#365a3e;stroke-width:1.8}
+ .mk-take .trace-start{fill:#fffef8;stroke:#365a3e}.mk-take .trace-end{fill:#c06e30;stroke:#754220}
+ .mk-note-trace{stroke:#365a3e;stroke-width:1.8;stroke-linecap:round}.mk-field-trace{stroke:#a95b36;stroke-width:1.5;stroke-linecap:round}
  .mk-open input{max-width:155px}.mk-controls label{font-size:13px}.mixkeys select{max-width:100%}
  </style></head>
 <body>
@@ -452,7 +461,7 @@ async function toggleSolo(){
  }catch{toast(tr('This browser could not play that recording.','浏览器无法播放这段录音。'));}
 }
 async function toggleLayer(r){
- if(launching.has(r.id))return;if(voices.has(r.id)){mixKeys.latchOff(r.id);silence(r.id);renderMix();return;}
+ if(launching.has(r.id))return;if(sculpture.isPlaying())stopPerformance();if(voices.has(r.id)){mixKeys.latchOff(r.id);silence(r.id);renderMix();return;}
  const version=mixVersion;launching.add(r.id);renderMix();
  try{await context().resume();const b=await getBuffer(r);if(version!==mixVersion||view!=='mix')return;
  const node=context().createBufferSource(),g=context().createGain();node.buffer=b;node.loop=true;g.gain.value=(gains.get(r.id)??.6)*.32;node.connect(g);g.connect(context().destination);voices.set(r.id,{node,gain:g});node.start();mixKeys.latchOn(r);
@@ -497,35 +506,47 @@ const mixKeys=(()=>{
    [...rows[3].slice(0,7)].map(c=>'Key'+c.toUpperCase()).concat('Comma','Period','Slash')];
  const scales={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],pent:[0,2,4,7,9]};
  const names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
- // Original looped, band-limited multisamples. No external SF2, recording or network fetch.
+ // The same Musyng Kite MP3 recordings used by the deployed aQWERTYon.
  const patches={
-  choirAh:{label:['Choir Ah','合唱 Ah'],attack:.045,release:.11,amp:.095,vib:9,h:[1,.58,.68,.44,.16,.18,.1,.065,.025]},
-  choirOo:{label:['Choir Oo','合唱 Oo'],attack:.055,release:.115,amp:.096,vib:6,h:[1,.77,.21,.11,.048,.033,.017]},
-  warmPad:{label:['Warm Pad','暖色合成铺底'],attack:.092,release:.15,amp:.09,vib:4,h:[1,.28,.49,.15,.19,.08,.09,.045,.06,.017]},
-  shimmer:{label:['Shimmer Pad','微光合成铺底'],attack:.075,release:.175,amp:.082,vib:13,h:[1,.43,.12,.32,.15,.21,.19,.12,.05,.04,.022]},
-  flute:{label:['Breathy Flute','气息长笛'],attack:.026,release:.064,amp:.11,vib:9,h:[1,.16,.085,.034,.018,.009]}
+  choirAh:{label:['Choir Aahs','合唱 Ah'],program:'choir_aahs',release:.11,amp:.28},
+  choirOo:{label:['Voice Oohs','人声 Oo'],program:'voice_oohs',release:.12,amp:.28},
+  warmPad:{label:['Warm Pad','暖色合成铺底'],program:'pad_2_warm',release:.15,amp:.25},
+  shimmer:{label:['Halo Pad','光晕合成铺底'],program:'pad_7_halo',release:.17,amp:.25},
+  flute:{label:['Flute','长笛'],program:'flute',release:.07,amp:.30}
  };
  let preset=pref('mix-voice','choirAh');if(!Object.hasOwn(patches,preset))preset='choirAh';
- const sampleBank=new Map();
- function patchBuffer(c,voice,midi){
-  const a=patches[voice],anchor=clamp(48+12*Math.round((midi-48)/12),36,108),key=voice+':'+anchor;
-  if(!sampleBank.has(key)){
-   const baseHz=440*2**((anchor-69)/12), cycles=Math.max(8,Math.round(baseHz*.32));
-   const n=Math.max(512,Math.round(c.sampleRate*cycles/baseHz)),hz=cycles*c.sampleRate/n;
-   const buffer=c.createBuffer(1,n,c.sampleRate), wave=buffer.getChannelData(0);
-   let peak=.001;
-   for(let i=0;i<n;i++){
-    const p=2*Math.PI*cycles*i/n, beat=2*Math.PI*i/n;let x=0;
-    for(let h=1;h<=a.h.length&&h*hz<c.sampleRate*.27;h++){
-     x+=a.h[h-1]*(Math.sin(h*p)+.24*Math.sin(h*p+beat*(h%3+1)+h*.9)+.16*Math.sin(h*p-2*beat+h*.4));
-    }
-    if(voice==='flute')for(let j=3;j<14;j++)x+=.003*Math.sin((cycles*2+j)*beat+j*j);
-    wave[i]=x;peak=Math.max(peak,Math.abs(x));
-   }
-   for(let i=0;i<n;i++)wave[i]*=.85/peak;
-   sampleBank.set(key,{buffer,hz});
-  }
-  return sampleBank.get(key);
+ const decoded=new Map(), banks=new Map(), preparation=new Map();
+ function rawBank(voice){
+  const program=patches[voice].program;
+  if(window.__jinganAqBank?.[program])return Promise.resolve(window.__jinganAqBank[program]);
+  if(!banks.has(voice))banks.set(voice,new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   const fail=()=>{script.remove();reject(Error('sound bank unavailable'));};
+   script.src=new URL('aq-sf-'+program+'.js',document.baseURI).href;
+   script.onload=()=>{const samples=window.__jinganAqBank?.[program];if(samples)resolve(samples);else fail();};
+   script.onerror=fail;document.head.append(script);
+  }).catch(e=>{banks.delete(voice);throw e;}));
+  return banks.get(voice);
+ }
+ function sample(c,voice,midi){
+  const key=voice+':'+midi;
+  if(!decoded.has(key))decoded.set(key,rawBank(voice).then(samples=>{
+   if(!samples[midi])throw Error('soundfont note unavailable');
+   return c.decodeAudioData(Uint8Array.from(atob(samples[midi]),x=>x.charCodeAt(0)).buffer);
+  }).catch(e=>{decoded.delete(key);throw e;}));
+  return decoded.get(key);
+ }
+ function warm(){
+  const voice=preset,key=[voice,root,scale].join(':');
+  if(preparation.has(key))return;
+  preparation.set(key,'loading');refresh();
+  rawBank(voice).then(()=>{
+   const c=context(), notes=new Set();
+   for(let r=0;r<3;r++)for(let k=0;k<10;k++)notes.add(descriptor(r,k).value);
+   // If the control was changed while loading, its new request handles its own notes.
+   if(key!==[preset,root,scale].join(':')){preparation.delete(key);return;}
+   return Promise.all([...notes].map(midi=>sample(c,voice,midi))).then(()=>preparation.set(key,'ready'));
+  }).catch(()=>preparation.set(key,'error')).finally(refresh);
  }
  const held=new Map(), live=new Map(), replay=new Map(), sustain=new Map();
  const history=new Map(), maxTakes=24, maxSpans=400, idle=1600, maxTime=180;
@@ -560,7 +581,21 @@ const mixKeys=(()=>{
    history.set(c,(Array.isArray(arr)?arr:[]).slice(0,maxTakes).map(clean).filter(Boolean));}
   return history.get(c);
  }
- function chosen(){const arr=list();return arr.find(t=>t.id===selection[mode])||arr.at(-1);}
+ const duration=t=>Math.max(0,...t.spans.map(s=>s.at+s.len));
+ function entries(){
+  return [...list().map((take,i)=>({type:'mix',take,number:i+1,id:'mix:'+take.id})),
+   ...sculpture.takes().map(take=>({type:'route',take,number:take.number,id:'route:'+take.id}))]
+   .sort((a,b)=>(a.take.date||0)-(b.take.date||0));
+ }
+ function chosen(items=entries()){return items.find(t=>t.id===selection[mode])||items.at(-1);}
+ function mixThumbnail(t){
+  const length=duration(t),x=time=>(8+(84*time/length)).toFixed(2);
+  const lanes=[...new Set(t.spans.filter(s=>s.kind==='field').map(s=>s.value))];
+  return '<svg viewBox="0 0 100 58" aria-hidden="true" focusable="false"><path class="trace-grid" d="M8 11H92M8 22H92M8 33H92M8 41H92M29 5V53M50 5V53M71 5V53"/>'+t.spans.map(s=>{
+   const y=s.kind==='note'?(35-(s.value-36)*.4).toFixed(2):46+2*(lanes.indexOf(s.value)%4);
+   return '<path class="'+(s.kind==='note'?'mk-note-trace':'mk-field-trace')+'" d="M'+x(s.at)+' '+y+'H'+x(s.at+s.len)+'"/>';
+  }).join('')+'</svg>';
+ }
  function persist(c){try{localStorage.setItem(prefKey('mix-takes-'+c),JSON.stringify(list(c)));return true;}catch{return false;}}
  const uid=()=>globalThis.crypto?.randomUUID?.()||('mix-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  const age=()=>Math.max(0,(performance.now()-take.start)/1000);
@@ -571,7 +606,7 @@ const mixKeys=(()=>{
   const entry=clean({id:uid(),date:Date.now(),spans:old.spans});
   if(entry){
    if(list(old.c).length>=maxTakes)toast(tr('Mix notebook is full. Export and delete a take before saving another.','混音笔记本已满，请先导出并删除一条记录。'));
-   else{list(old.c).push(entry);selection[old.c]=entry.id;
+   else{list(old.c).push(entry);selection[old.c]='mix:'+entry.id;
     if(!persist(old.c))toast(tr('Browser storage unavailable. Export your take before closing.','浏览器暂无法保存，请在关闭前导出演奏。'));}
   }
   refresh();
@@ -584,18 +619,14 @@ const mixKeys=(()=>{
  function sound(d,buffer,at,end){
   const c=context(),g=c.createGain(),note=d.kind==='note',patch=note?patches[d.voice]:null;
   const node=note&&!patch?c.createOscillator():c.createBufferSource();
-  let osc=null,wobble=null;
-  if(patch){
-   const sample=patchBuffer(c,d.voice,d.value);node.buffer=sample.buffer;node.loop=true;
-   node.playbackRate.value=440*2**((d.value-69)/12)/sample.hz;
-   if(node.detune){osc=c.createOscillator();wobble=c.createGain();osc.frequency.value=patch===patches.shimmer?3.2:4.7;wobble.gain.value=patch.vib;osc.connect(wobble);wobble.connect(node.detune);osc.start(at);}
-  }else if(note){node.type='triangle';node.frequency.value=440*2**((d.value-69)/12);}
+  if(patch){node.buffer=buffer;node.loop=false;}
+  else if(note){node.type='triangle';node.frequency.value=440*2**((d.value-69)/12);}
   else{node.buffer=buffer;node.loop=true;}
   const initial=note?(patch?.amp??.085):d.level*.36;
   let target=initial;const fade=patch?.release??.012;
   g.gain.setValueAtTime(0,at);
-  g.gain.linearRampToValueAtTime(initial,at+(end?Math.min(patch?.attack??.012,(end-at)/2):(patch?.attack??.012)));
-  node.connect(g);g.connect(mixBus());node.onended=()=>{node.disconnect();g.disconnect();if(osc){try{osc.stop();}catch{}osc.disconnect();wobble.disconnect();}};
+  g.gain.linearRampToValueAtTime(initial,at+(end?Math.min(.012,(end-at)/2):.012));
+  node.connect(g);g.connect(mixBus());node.onended=()=>{node.disconnect();g.disconnect();};
   if(!note||patch)node.start(at,0);else node.start(at);
   function level(v,t=c.currentTime){
    target=v*.36;
@@ -652,23 +683,26 @@ const mixKeys=(()=>{
  function stop(){
   for(const k of [...held.keys()])release(k);
   for(const id of [...sustain.keys()])latchOff(id);
-  downKeys.clear();flush();stopReplay();refresh();
+  downKeys.clear();flush();stopReplay();if(view==='mix'&&sculpture.isPlaying())stopPerformance();refresh();
  }
  function start(token,d){
   if(!d||held.has(token))return;
   if(playing)stopReplay();
+  if(sculpture.isPlaying())stopPerformance();
   const r=d.kind==='field'?records().find(x=>x.id===d.value):null;
-  const h={d,span:recordOn(r?{...d,rev:r.version||0}:d)};held.set(token,h);refresh();
+  const h={d,span:null};held.set(token,h);refresh();
   let c;try{c=context();}catch{release(token);return;}
-  const ready=c.resume(),buffer=r?getBuffer(r):Promise.resolve(null);
+  const ready=c.resume(), buffer=r?getBuffer(r):d.kind==='note'?sample(c,d.voice,d.value):Promise.reject(Error('field recording unavailable'));
   Promise.all([ready,buffer]).then(([,buf])=>{
    if(held.get(token)!==h||view!=='mix')return;
    live.set(token,sound(d,buf,c.currentTime));
-  }).catch(()=>{if(held.get(token)===h){release(token);toast(tr('This sound could not play.','无法播放此声音。'));}});
+   h.span=recordOn(r?{...d,rev:r.version||0}:d);refresh();
+  }).catch(()=>{if(held.get(token)===h){release(token);toast(r?tr('This field sound could not play.','无法播放此田野录音。'):tr('This aQWERTYon sound is unavailable. Reopen the complete kit or reload the page.','无法加载 aQWERTYon 音色。请打开完整工作坊套件或刷新页面。'));}});
  }
  function latchOn(r){
   if(sustain.has(r.id))return;
   if(playing)stopReplay();
+  if(sculpture.isPlaying())stopPerformance();
   sustain.set(r.id,recordOn({kind:'field',value:r.id,level:gains.get(r.id)??.6,rev:r.version||0}));
   refresh();
  }
@@ -679,28 +713,35 @@ const mixKeys=(()=>{
   refresh();
  }
  async function play(){
-  if(playing){stopReplay();refresh();return;}
-  const picked=chosen(); if(!picked)return;
-  stopMix();
-  const job=++generation;playing={};refresh();
+  if(playing||sculpture.isPlaying()){stopReplay();if(sculpture.isPlaying())stopPerformance();refresh();return;}
+  const entry=chosen();if(!entry)return;
+  stopMix();selection[mode]=entry.id;
+  if(entry.type==='route'){sculpture.playFromMix(entry.take.id);return;}
+  const picked=entry.take,job=++generation;playing={};refresh();
   try{
-   const c=context();const ready=c.resume(), buf=new Map();
-   const missing=new Set();
-   await Promise.all([ready,...picked.spans.filter(s=>s.kind==='field').map(s=>s.value).filter((id,i,a)=>a.indexOf(id)===i).map(async id=>{
-    const r=records().find(x=>x.id===id);if(!r){missing.add(id);return;}
-    try{buf.set(id,await getBuffer(r));}catch{missing.add(id);}
+   const c=context(),ready=c.resume(),buf=new Map(),missing=new Set();
+   const key=s=>s.kind==='field'?'field:'+s.value:s.kind==='note'&&patches[s.voice]?s.voice+':'+s.value:null;
+   const toLoad=new Map();
+   for(const s of picked.spans){const k=key(s);if(k&&!toLoad.has(k))toLoad.set(k,s);}
+   await Promise.all([ready,...Array.from(toLoad,async([k,s])=>{
+    try{
+     const r=s.kind==='field'?records().find(x=>x.id===s.value):null;
+     if(s.kind==='field'&&!r)throw Error();
+     buf.set(k,await (r?getBuffer(r):sample(c,s.voice,s.value)));
+    }catch{missing.add(s.kind);}
    })]);
    if(job!==generation||view!=='mix')return;
    const startTime=c.currentTime+.045;
-   let longest=0, count=0;
+   let longest=0,count=0;
    for(const [i,s] of picked.spans.entries()){
-    if(s.kind==='field'&&!buf.has(s.value))continue;
-    replay.set(i,sound(s,buf.get(s.value),startTime+s.at,startTime+s.at+s.len));
+    const k=key(s);if(k&&!buf.has(k))continue;
+    replay.set(i,sound(s,buf.get(k),startTime+s.at,startTime+s.at+s.len));
     longest=Math.max(longest,s.at+s.len);count++;
    }
-   if(missing.size)toast(tr('Some field sounds are missing. Import the original workshop collection to hear them.','部分田野录音缺失。请导入原工作坊收藏。'));
+   if(missing.has('field'))toast(tr('Some field sounds are missing. Import the original workshop collection to hear them.','部分田野录音缺失。请导入原工作坊收藏。'));
+   if(missing.has('note'))toast(tr('Some aQWERTYon samples could not load. Reopen the complete kit or reload the page.','部分 aQWERTYon 采样无法加载。请打开完整工作坊套件或刷新页面。'));
    if(!count){stopReplay();refresh();return;}
-   playing.timer=setTimeout(()=>{if(job===generation){replay.clear();playing=null;refresh();}},(longest+.12)*1000);
+   playing.timer=setTimeout(()=>{if(job===generation){replay.clear();playing=null;refresh();}},(longest+.20)*1000);
   }catch{stopReplay();refresh();toast(tr('Could not replay this take.','无法回放这段演奏。'));}
  }
  function merge(items,c=mode){
@@ -708,7 +749,7 @@ const mixKeys=(()=>{
   for(const raw of (Array.isArray(items)?items:[]).slice(0,maxTakes)){
    const t=clean(raw);if(!t||seen.has(t.id))continue;
    if(saved.length>=maxTakes){skipped++;continue;}
-   saved.push(t);selection[c]=t.id;seen.add(t.id);
+   saved.push(t);selection[c]='mix:'+t.id;seen.add(t.id);
   }
   if(!persist(c)&&items?.length)toast(tr('Browser storage unavailable. Export before closing.','浏览器暂无法保存，请在关闭前导出。'));
   refresh();return skipped;
@@ -721,20 +762,31 @@ const mixKeys=(()=>{
  function panel(){
   const banks=Math.max(1,Math.ceil(records().length/10));bank=clamp(bank,0,banks-1);
   const patchControls='<div class="mk-voices" role="group" aria-label="'+tr('Instrument voice','音色')+'">'+Object.entries(patches).map(([id,p])=>'<button type="button" class="secondary" data-mk-voice="'+id+'" aria-pressed="'+(id===preset)+'">'+tr(...p.label)+'</button>').join('')+'</div>';
-  return '<section class="mixkeys" aria-labelledby="mixKeysHeading"><div class="paneltitle"><h3 id="mixKeysHeading">'+tr('Play the mix','键盘演奏')+'</h3></div><p>'+tr('Hold Z through / for field sounds. Release to stop; press again to start from the beginning. Play the three rows above like Scale Rows, with the highest octave on top.','按住 Z 到 / 播放田野录音，松开即停止，再按从头播放。上方三行可演奏三个八度，最上方音区最高。')+'</p><div class="mk-controls"><label>'+tr('Tonic','主音')+' <select id="mkRoot">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>'+tr('Scale','音阶')+' <select id="mkScale"><option value="major">'+tr('Major','大调')+'</option><option value="minor">'+tr('Natural minor','自然小调')+'</option><option value="pent">'+tr('Major pentatonic','大调五声')+'</option></select></label>'+(banks>1?'<label>'+tr('Sound bank','声音组')+' <select id="mkBank">'+Array.from({length:banks},(_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')+'</select></label>':'')+'</div>'+patchControls+'<div class="mk-grid">'+rows.map((row,r)=>'<div class="mk-row'+(r===3?' field':'')+'">'+[...row].map((key,c)=>'<button data-mk="'+r+':'+c+'" '+(!descriptor(r,c)?'disabled':'')+' type="button"><kbd>'+esc(key.toUpperCase())+'</kbd><span>'+keyLabel(r,c)+'</span></button>').join('')+'</div>').join('')+'</div><div class="mk-controls"><span id="mkStatus" role="status"></span><label>'+tr('Mix takes','混音记录')+' <select id="mkTakes"></select></label><button id="mkPlay" class="secondary">'+tr('Replay','回放')+'</button><button id="mkSave" class="secondary">'+tr('Share take file','分享演奏文件')+'</button><label class="secondary mk-open">'+tr('Open take file','打开演奏文件')+' <input type="file" id="mkOpen" accept=".atlasmix,application/json"></label><button id="mkDelete" class="secondary">'+tr('Delete take','删除记录')+'</button></div><p class="soft">'+tr('Every phrase saves after a short pause. Share the small take file with someone using the same sound collection, or export a workshop backup to include its recordings.','短暂停顿后会自动保存。可将演奏文件分享给使用同一收藏的同伴，也可导出工作坊备份以包含原始录音。')+'</p></section>';
+  return '<section class="mixkeys" aria-labelledby="mixKeysHeading"><div class="paneltitle"><h3 id="mixKeysHeading">'+tr('Play the mix','键盘演奏')+'</h3></div><p>'+tr('Hold Z through / for field sounds. Release to stop; press again to start from the beginning. Play the three rows above like Scale Rows, with the highest octave on top.','按住 Z 到 / 播放田野录音，松开即停止，再按从头播放。上方三行可演奏三个八度，最上方音区最高。')+'</p><div class="mk-controls"><label>'+tr('Tonic','主音')+' <select id="mkRoot">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>'+tr('Scale','音阶')+' <select id="mkScale"><option value="major">'+tr('Major','大调')+'</option><option value="minor">'+tr('Natural minor','自然小调')+'</option><option value="pent">'+tr('Major pentatonic','大调五声')+'</option></select></label>'+(banks>1?'<label>'+tr('Sound bank','声音组')+' <select id="mkBank">'+Array.from({length:banks},(_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')+'</select></label>':'')+'</div>'+patchControls+'<p class="soft mk-bank-note"><span id="mkVoiceStatus" role="status"></span> <a href="./SOUNDFONTS.md" target="_blank" rel="noopener">'+tr('Soundfont credits','音色来源')+'</a></p><div class="mk-grid">'+rows.map((row,r)=>'<div class="mk-row'+(r===3?' field':'')+'">'+[...row].map((key,c)=>'<button data-mk="'+r+':'+c+'" '+(!descriptor(r,c)?'disabled':'')+' type="button"><kbd>'+esc(key.toUpperCase())+'</kbd><span>'+keyLabel(r,c)+'</span></button>').join('')+'</div>').join('')+'</div><div class="mk-take-head"><h4>'+tr('Take tray','演奏记录')+'</h4><span id="mkStatus" role="status"></span></div><div class="mk-tray" id="mkTakes" role="group" aria-label="'+tr('Saved Mix Desk and Perform takes','保存的混音台与路线演奏')+'"></div><div class="mk-controls"><button id="mkPlay" class="secondary">'+tr('Replay','回放')+'</button><button id="mkSave" class="secondary">'+tr('Share take file','分享演奏文件')+'</button><label class="secondary mk-open">'+tr('Open take file','打开演奏文件')+' <input type="file" id="mkOpen" accept=".atlasmix,application/json"></label><button id="mkDelete" class="secondary">'+tr('Delete take','删除记录')+'</button></div><p class="soft">'+tr('Mixes save after a pause. Perform routes also appear here and replay with their original spatial audio. To share routes and recordings together, export a workshop backup.','混音在短暂停顿后自动保存。在“演奏”中记录的路线也会显示在这里，并以原有空间音效回放。若要一起分享路线和录音，请导出工作坊备份。')+'</p></section>';
  }
  function panelStatus(){
-  const menu=$('mkTakes');if(!menu)return;
-  const t=chosen(), items=list();
-  const stamp=items.map(item=>item.id).join(',');
-  if(menu.dataset.list!==stamp){
-   menu.dataset.list=stamp;menu.replaceChildren(...(items.length?items.map((x,i)=>new Option(tr('Take '+(i+1),'演奏 '+(i+1))+' · '+(Math.max(...x.spans.map(s=>s.at+s.len))).toFixed(1)+'s',x.id)):[new Option(tr('No takes yet','暂无演奏'),'')]));
+  const tray=$('mkTakes');if(!tray)return;
+  const items=entries(),t=chosen(items),busy=!!playing||sculpture.isPlaying();
+  const stamp=lang+'|'+items.map(x=>x.id).join(',');
+  if(tray.dataset.list!==stamp){
+   tray.dataset.list=stamp;
+   tray.innerHTML=items.length?items.map(x=>{
+    const route=x.type==='route', seconds=route?x.take.path.at(-1).t:duration(x.take);
+    return '<button type="button" class="mk-take" data-mk-take="'+esc(x.id)+'">'+
+     (route?sculpture.traceThumbnail(x.take.path):mixThumbnail(x.take))+'<strong>'+
+     (route?tr('Route ','路线 '):tr('Mix ','混音 '))+x.number+'</strong><small>'+seconds.toFixed(1)+' s</small></button>';
+   }).join(''):'<span class="soft">'+tr('Play something to save your first take.','开始演奏，自动保存第一段记录。')+'</span>';
   }
-  menu.value=t?.id||'';menu.disabled=!t||!!playing;
-  $('mkPlay').disabled=!t;$('mkSave').disabled=!t;$('mkDelete').disabled=!t||!!playing;
-  $('mkPlay').textContent=playing?tr('Stop replay','停止回放'):tr('Replay','回放');
-  const msg=take?tr('Capturing…','正在记录…'):playing?tr('Replaying…','正在回放…'):tr(items.length+' saved','已保存 '+items.length+' 段');
+  for(const b of tray.querySelectorAll('[data-mk-take]'))b.setAttribute('aria-pressed',String(b.dataset.mkTake===t?.id));
+  $('mkPlay').disabled=!t;
+  $('mkSave').disabled=!t||t.type!=='mix'||busy;
+  $('mkDelete').disabled=!t||t.type!=='mix'||busy;
+  $('mkPlay').textContent=busy?tr('Stop replay','停止回放'):t?.type==='route'?tr('Replay route','回放路线'):tr('Replay mix','回放混音');
+  const msg=take?tr('Capturing…','正在记录…'):busy?tr('Replaying…','正在回放…'):tr(items.length+' saved','已保存 '+items.length+' 段');
   if($('mkStatus').textContent!==msg)$('mkStatus').textContent=msg;
+  const status=preparation.get([preset,root,scale].join(':'));
+  const voiceStatus=status==='error'?tr('Soundfont unavailable. Reload or open the complete kit.','音色无法加载，请刷新或打开完整套件。'):status==='ready'?tr('aQWERTYon sound ready','aQWERTYon 音色已就绪'):tr('Loading aQWERTYon sound…','正在加载 aQWERTYon 音色…');
+  if($('mkVoiceStatus').textContent!==voiceStatus)$('mkVoiceStatus').textContent=voiceStatus;
   for(const b of $('mix').querySelectorAll('[data-mk]')){
    const [r,c]=b.dataset.mk.split(':').map(Number), d=descriptor(r,c);
    b.classList.toggle('on',!!d&&[...held.values()].some(h=>h.d.code===d.code));
@@ -746,20 +798,24 @@ const mixKeys=(()=>{
   }
   for(const b of $('mix').querySelectorAll('[data-mk-voice]'))b.onclick=()=>{
    if(!Object.hasOwn(patches,b.dataset.mkVoice))return;
-   preset=b.dataset.mkVoice;setPref('mix-voice',preset);
+   preset=b.dataset.mkVoice;setPref('mix-voice',preset);warm();
    for(const x of $('mix').querySelectorAll('[data-mk-voice]'))x.setAttribute('aria-pressed',String(x===b));
   };
-  $('mkTakes').onchange=e=>{selection[mode]=e.target.value;panelStatus();};
+  $('mkTakes').onclick=e=>{
+   const b=e.target.closest('[data-mk-take]');if(!b)return;
+   stopReplay();if(sculpture.isPlaying())stopPerformance();
+   selection[mode]=b.dataset.mkTake;panelStatus();
+  };
   $('mkPlay').onclick=play;
-  $('mkDelete').onclick=()=>{const t=chosen();if(!t||!confirm(tr('Delete this take?','删除这段演奏？')))return;const a=list();a.splice(a.indexOf(t),1);persist(mode);refresh();};
-  $('mkSave').onclick=()=>{const t=chosen();if(t)saveBlob(new Blob([JSON.stringify({format:'jingan-mix',version:1,collection:mode,take:t})],{type:'application/json'}),'Jingan-Mix-'+new Date(t.date).toISOString().slice(0,10)+'.atlasmix');};
+  $('mkDelete').onclick=()=>{const x=chosen();if(x?.type!=='mix'||!confirm(tr('Delete this take?','删除这段演奏？')))return;const a=list();a.splice(a.indexOf(x.take),1);persist(mode);refresh();};
+  $('mkSave').onclick=()=>{const x=chosen(),t=x?.type==='mix'?x.take:null;if(t)saveBlob(new Blob([JSON.stringify({format:'jingan-mix',version:1,collection:mode,take:t})],{type:'application/json'}),'Jingan-Mix-'+new Date(t.date).toISOString().slice(0,10)+'.atlasmix');};
   $('mkOpen').onchange=async e=>{const input=e.target,file=input.files[0];if(!file)return;try{
    if(file.size>260000)throw Error();
    const obj=JSON.parse(await file.text());if(obj.format!=='jingan-mix'||obj.version!==1||!clean(obj.take))throw Error();
    if(obj.collection!==mode){toast(tr('Switch to the take’s original collection, then import it again.','请切换到演奏所用的收藏后重新导入。'));return;}
    if(merge([obj.take]))toast(tr('Mix notebook is full.','混音笔记本已满。'));
   }catch{toast(tr('Choose a valid .atlasmix take file.','请选择有效的 .atlasmix 演奏文件。'));}finally{input.value='';}};
-  panelStatus();
+  warm();panelStatus();
  }
  function keyboard(e){
   if(e.type==='keyup'){const token=downKeys.get(e.code);if(token){downKeys.delete(e.code);release(token);}return;}
@@ -782,7 +838,7 @@ const mixKeys=(()=>{
   const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.detail!==0)return;
   const [r,c]=b.dataset.mk.split(':').map(Number),token='accessible-'+uid();start(token,descriptor(r,c));setTimeout(()=>release(token),420);
  });
- return {panel,connect,stop,latchOn,latchOff,slider,merge,export:c=>list(c).map(clean)};
+ return {panel,connect,stop,update:refresh,latchOn,latchOff,slider,merge,export:c=>list(c).map(clean)};
 })();
 
 function renderMix(){
@@ -894,7 +950,7 @@ const sculpture = (() => {
    if(!take||typeof take.id!=='string'||!/^[a-zA-Z0-9-]{5,90}$/.test(take.id)||seen.has(take.id)||!Number.isSafeInteger(take.number)||take.number<1||take.number>1e8)continue;
    const path=cleanPath(take.path,TAKE_POINTS);if(path.length<2)continue;
    const sources=Array.isArray(take.sources)?[...new Set(take.sources.slice(0,500).filter(id=>typeof id==='string'&&/^[a-zA-Z0-9-]{5,90}$/.test(id)))]:null;
-   seen.add(take.id);s.takes.push({id:take.id,number:take.number,path,sources});
+   seen.add(take.id);s.takes.push({id:take.id,number:take.number,path,sources,...(Number.isFinite(take.date)&&take.date>0?{date:take.date}:{})});
   }
   if(!Array.isArray(d.takes)&&s.route.length>1)s.takes.push({id:'legacy-route',number:1,path:compact(s.route),sources:null});
   s.nextTake=Math.max(1,...s.takes.map(t=>t.number+1),Number.isSafeInteger(d.nextTake)&&d.nextTake>0&&d.nextTake<=1e8?d.nextTake:1);
@@ -1089,8 +1145,8 @@ const sculpture = (() => {
   for(const v of group.voices.values()){try{v.src.stop(c.currentTime+.09);}catch{}}
   setTimeout(()=>{for(const v of group.voices.values()){v.src.disconnect();v.pan.disconnect();v.gain.disconnect();}group.master.disconnect();group.comp.disconnect();},160);
  }
- function bandStart(){
-  silence();stopSolo();stopMix();if(typeof updateDeck==='function')updateDeck();
+ function bandStart(fromMix=false){
+  silence();stopSolo();if(!fromMix){stopMix();if(typeof updateDeck==='function')updateDeck();}
   const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),epoch:c.currentTime+.06};
   g.master.gain.value=.8;g.master.connect(g.comp);g.comp.connect(c.destination);band=g;
   g.ready=c.resume().catch(()=>{if(band===g){stop();toast(tr('Tap again to enable sound.','请再次轻点以开启声音。'));}});return g;
@@ -1147,7 +1203,7 @@ const sculpture = (() => {
    if(g.captureTake&&route.length>1){
     if(s.takes.length<TAKE_LIMIT){
      const id=globalThis.crypto?.randomUUID?.()||('take-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-     s.takes.push({id,number:s.nextTake++,path:compact(route),sources:g.sources});s.chosen=id;
+     s.takes.push({id,number:s.nextTake++,date:Date.now(),path:compact(route),sources:g.sources});s.chosen=id;
     }else toast(tr('Take library is full. Back up the collection and delete a take to save another.','演奏记录已满。请备份收藏并删除一条记录，再保存新的演奏。'));
    }
    if(!save(g.collection)&&g.captureTake)toast(tr('This browser could not save the takes permanently. Back up workshop takes before closing.','此浏览器无法永久保存演奏记录，请在关闭前备份工作坊演奏。'));
@@ -1157,7 +1213,8 @@ const sculpture = (() => {
   ui();draw();
  }
  function stop(){
-  if(touch)finish(false);cancelAnimationFrame(raf);raf=0;run=null;silence();if(host){ui();draw();}
+  if(touch)finish(false);const wasPlaying=!!run;cancelAnimationFrame(raf);raf=0;run=null;silence();if(host&&view==='atlas'){ui();draw();}
+  if(wasPlaying&&view==='mix')mixKeys.update();
  }
  function pos(e){const rect=glass.getBoundingClientRect();return frame($('mainMap'),camera).geo(clamp(e.clientX-rect.left,0,w),clamp(e.clientY-rect.top,0,h));}
  function down(e){if(touch||!e.isPrimary||e.button!==0)return;e.preventDefault();glass.focus({preventScroll:true});start(pos(e),e.pointerId);if(touch)glass.setPointerCapture(e.pointerId);}
@@ -1177,17 +1234,28 @@ const sculpture = (() => {
   let lo=0,hi=path.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(path[mid].t<=t)lo=mid;else hi=mid;}
   const a=path[lo],b=path[hi],u=(t-a.t)/Math.max(.00001,b.t-a.t);return {lon:a.lon+(b.lon-a.lon)*u,lat:a.lat+(b.lat-a.lat)*u};
  }
- async function play(){
-  stop();const take=takeOf(),path=takePath(),sources=replaySources(take);if(path.length<2||!sources.length)return;tool='perform';cur=path[0];
-  const job={path};run=job;ui();draw();
+ async function play(id=null,fromMix=false){
+  stop();const take=id?session().takes.find(t=>t.id===id):takeOf();
+  const path=id?(take?.path||[]):takePath();
+  const sources=fromMix&&!take?.sources?records():replaySources(take);
+  if(path.length<2||!sources.length){
+   if(fromMix)toast(tr('No recordings from this route are available in this collection.','此收藏中没有可播放的路线录音。'));
+   return;
+  }
+  if(!fromMix)tool='perform';cur=path[0];
+  const job={path};run=job;if(fromMix)mixKeys.update();else{ui();draw();}
   try{
-   const group=bandStart();const flags=await Promise.all(sources.map(r=>addVoice(group,r)));
+   const group=bandStart(fromMix),flags=await Promise.all(sources.map(r=>addVoice(group,r)));
    if(run!==job||band!==group)return;
    if(!flags.some(Boolean))throw Error();
-   const start=group.c.currentTime;const length=Math.max(.2,path[path.length-1].t);
-   const tick=()=>{if(run!==job)return;let t=Math.max(0,group.c.currentTime-start);
-    if(t>=length&&!repeat){cur=path[path.length-1];stop();return;}if(repeat)t%=length;
-    cur=pathPoint(path,t);for(const v of group.voices.values())positionVoice(v,cur,group.c);draw();raf=requestAnimationFrame(tick);
+   const start=group.c.currentTime,length=Math.max(.2,path.at(-1).t);
+   const tick=()=>{
+    if(run!==job)return;let t=Math.max(0,group.c.currentTime-start);
+    const looping=!fromMix&&repeat;
+    if(t>=length&&!looping){cur=path.at(-1);stop();return;}
+    if(looping)t%=length;
+    cur=pathPoint(path,t);for(const v of group.voices.values())positionVoice(v,cur,group.c);
+    if(!fromMix)draw();raf=requestAnimationFrame(tick);
    };tick();
   }catch{if(run===job){stop();toast(tr('Unable to play this route. Check the recordings and try again.','无法回放此路线，请检查录音后重试。'));}}
  }
@@ -1204,7 +1272,7 @@ const sculpture = (() => {
   showDialog(tr('Start a fresh stone?','重新雕刻？'),'<p>'+tr('Clear this collection’s carving and scratch route? Saved takes, recordings and notes stay.','清除雕刻痕迹和试演路线？已保存的演奏、录音和笔记都会保留。')+'</p><div class="actionrow"><button id="scResetYes" class="primary">'+tr('Start fresh','重新开始')+'</button><button id="scResetNo" class="secondary">'+tr('Cancel','取消')+'</button></div>');
   $('scResetYes').onclick=()=>{closeDialog();tool='carve';cur=null;restore({...fresh(),takes:session().takes,chosen:session().chosen,nextTake:session().nextTake},mode);};$('scResetNo').onclick=closeDialog;
  }
- return {render,stop,merge,export:c=>clean(session(c))};
+ return {render,stop,merge,export:c=>clean(session(c)),takes:()=>session().takes,traceThumbnail,isPlaying:()=>!!run,playFromMix:id=>play(id,true)};
 })();
 function sculptureRender(){sculpture.render();}
 function stopPerformance(){sculpture.stop();}
