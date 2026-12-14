@@ -36,6 +36,13 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 .mapwrap.sc-covered .maplabel{background:#303a32e8;color:#ececda;border-color:#778072}
 .mapwrap.sc-covered .maplabeldot{background:#dea568}
 @media(max-width:620px){.sculpture-toolbar,.sculpture-controls{padding:8px}.sculpture-modes button,.sculpture-controls button{padding:6px 8px;min-height:36px}.sculpture-help{padding:0 9px 8px}.sculpture-controls .sc-meta{margin-left:0}.sculpture-title{font-size:16px}.sc-starter{font-size:21px}}
+ .sc-tray{display:flex;flex:1 0 100%;gap:8px;overflow-x:auto;padding:4px 3px 8px;scroll-padding:6px}
+ .sculpture-controls .sc-take{display:grid;flex:0 0 110px;gap:3px;padding:5px;justify-items:stretch;background:#fffef8;text-align:left}
+ .sculpture-controls .sc-take[aria-pressed=true]{background:#e8f0dc;border-color:#51714c;box-shadow:inset 0 0 0 1px #51714c}
+ .sc-take span{display:flex;justify-content:space-between;align-items:center}.sc-take small{color:var(--mute);font-size:11px}
+ .sculpture-controls .sc-take svg{display:block;width:100%;height:55px;background:#edf0e5;border-radius:3px;stroke-width:1.8}
+ .sc-take .trace-grid{stroke:#a7b79d;stroke-width:.45;opacity:.55}.sc-take polyline{stroke:#365a3e;stroke-width:1.8}
+ .sc-take .trace-start{fill:#fffef8;stroke:#365a3e}.sc-take .trace-end{fill:#c06e30;stroke:#754220}
  .online-rooms,.mk-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
  .online-rooms{margin-top:10px;font-size:13px}.online-rooms a{padding:3px 9px;color:var(--forest);border:1px solid var(--line);border-radius:4px}.online-rooms [aria-current]{background:var(--forest);color:#fff}
  .mixkeys{margin:12px 0 22px;padding:16px;background:#fffef8;border:1px solid var(--line);border-radius:8px}
@@ -44,6 +51,7 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
  .mk-row button{touch-action:none;min-width:0;min-height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border:1px solid #bdc8b8;border-radius:5px;background:#f0f3e9;line-height:1.1;padding:3px}
  .mk-row.field button{background:#f7e6d1}.mk-row button.on{background:var(--forest);color:white}
  .mk-row span{font-size:11px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mk-voices{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.mk-voices button[aria-pressed=true]{background:var(--forest);color:#fff}
  .mk-open input{max-width:155px}.mk-controls label{font-size:13px}.mixkeys select{max-width:100%}
  </style></head>
 <body>
@@ -489,6 +497,36 @@ const mixKeys=(()=>{
    [...rows[3].slice(0,7)].map(c=>'Key'+c.toUpperCase()).concat('Comma','Period','Slash')];
  const scales={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],pent:[0,2,4,7,9]};
  const names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+ // Original looped, band-limited multisamples. No external SF2, recording or network fetch.
+ const patches={
+  choirAh:{label:['Choir Ah','合唱 Ah'],attack:.045,release:.11,amp:.095,vib:9,h:[1,.58,.68,.44,.16,.18,.1,.065,.025]},
+  choirOo:{label:['Choir Oo','合唱 Oo'],attack:.055,release:.115,amp:.096,vib:6,h:[1,.77,.21,.11,.048,.033,.017]},
+  warmPad:{label:['Warm Pad','暖色合成铺底'],attack:.092,release:.15,amp:.09,vib:4,h:[1,.28,.49,.15,.19,.08,.09,.045,.06,.017]},
+  shimmer:{label:['Shimmer Pad','微光合成铺底'],attack:.075,release:.175,amp:.082,vib:13,h:[1,.43,.12,.32,.15,.21,.19,.12,.05,.04,.022]},
+  flute:{label:['Breathy Flute','气息长笛'],attack:.026,release:.064,amp:.11,vib:9,h:[1,.16,.085,.034,.018,.009]}
+ };
+ let preset=pref('mix-voice','choirAh');if(!Object.hasOwn(patches,preset))preset='choirAh';
+ const sampleBank=new Map();
+ function patchBuffer(c,voice,midi){
+  const a=patches[voice],anchor=clamp(48+12*Math.round((midi-48)/12),36,108),key=voice+':'+anchor;
+  if(!sampleBank.has(key)){
+   const baseHz=440*2**((anchor-69)/12), cycles=Math.max(8,Math.round(baseHz*.32));
+   const n=Math.max(512,Math.round(c.sampleRate*cycles/baseHz)),hz=cycles*c.sampleRate/n;
+   const buffer=c.createBuffer(1,n,c.sampleRate), wave=buffer.getChannelData(0);
+   let peak=.001;
+   for(let i=0;i<n;i++){
+    const p=2*Math.PI*cycles*i/n, beat=2*Math.PI*i/n;let x=0;
+    for(let h=1;h<=a.h.length&&h*hz<c.sampleRate*.27;h++){
+     x+=a.h[h-1]*(Math.sin(h*p)+.24*Math.sin(h*p+beat*(h%3+1)+h*.9)+.16*Math.sin(h*p-2*beat+h*.4));
+    }
+    if(voice==='flute')for(let j=3;j<14;j++)x+=.003*Math.sin((cycles*2+j)*beat+j*j);
+    wave[i]=x;peak=Math.max(peak,Math.abs(x));
+   }
+   for(let i=0;i<n;i++)wave[i]*=.85/peak;
+   sampleBank.set(key,{buffer,hz});
+  }
+  return sampleBank.get(key);
+ }
  const held=new Map(), live=new Map(), replay=new Map(), sustain=new Map();
  const history=new Map(), maxTakes=24, maxSpans=400, idle=1600, maxTime=180;
  let take=null,timer=0,deadline=0,playing=null,generation=0,bus=null,bank=0,selection={},downKeys=new Map();
@@ -500,13 +538,21 @@ const mixKeys=(()=>{
  function descriptor(row,col){
   if(row===3){const r=records()[bank*10+col];return r?{kind:'field',value:r.id,level:clamp(gains.get(r.id)??.6,0,1),code:codes[row][col]}:null;}
   const intervals=scales[scale], midi=48+(2-row)*12+root+12*Math.floor(col/intervals.length)+intervals[col%intervals.length];
-  return {kind:'note',value:midi,level:1,code:codes[row][col]};
+  return {kind:'note',value:midi,level:1,voice:preset,code:codes[row][col]};
  }
  function clean(raw){
   if(!raw||typeof raw.id!=='string'||!soundId(raw.id)||!Number.isFinite(raw.date)||!Array.isArray(raw.spans))return null;
   const spans=raw.spans.slice(0,maxSpans).filter(s=>s&&Number.isFinite(s.at)&&Number.isFinite(s.len)&&Number.isFinite(s.level)&&s.at>=0&&s.at<maxTime&&s.len>0&&s.len<=maxTime+1&&
    (s.kind==='field'?soundId(s.value):s.kind==='note'&&Number.isInteger(s.value)&&s.value>=36&&s.value<=108))
-   .map(s=>({kind:s.kind,value:s.value,at:s.at,len:Math.min(s.len,maxTime-s.at),level:clamp(s.level,0,1),...(s.kind==='field'&&Number.isInteger(s.rev)?{rev:s.rev}:{} )})).sort((a,b)=>a.at-b.at);
+   .map(s=>{
+    const len=Math.min(s.len,maxTime-s.at),d={kind:s.kind,value:s.value,at:s.at,len,level:clamp(s.level,0,1)};
+    if(s.kind==='note')d.voice=Object.hasOwn(patches,s.voice)?s.voice:'legacy';
+    else{
+     if(Number.isInteger(s.rev))d.rev=s.rev;
+     if(Array.isArray(s.moves))d.moves=s.moves.slice(0,76).filter(x=>Array.isArray(x)&&Number.isFinite(x[0])&&x[0]>=0&&x[0]<len&&Number.isFinite(x[1])).map(([t,v])=>[t,clamp(v,0,1)]).sort((a,b)=>a[0]-b[0]);
+    }
+    return d;
+   }).sort((a,b)=>a.at-b.at);
   return spans.length?{id:raw.id,date:raw.date,spans}:null;
  }
  function list(c=mode){
@@ -536,21 +582,55 @@ const mixKeys=(()=>{
   return bus;
  }
  function sound(d,buffer,at,end){
-  const c=context(),g=c.createGain(),node=d.kind==='note'?c.createOscillator():c.createBufferSource();
-  if(d.kind==='note'){node.type='triangle';node.frequency.value=440*2**((d.value-69)/12);}
+  const c=context(),g=c.createGain(),note=d.kind==='note',patch=note?patches[d.voice]:null;
+  const node=note&&!patch?c.createOscillator():c.createBufferSource();
+  let osc=null,wobble=null;
+  if(patch){
+   const sample=patchBuffer(c,d.voice,d.value);node.buffer=sample.buffer;node.loop=true;
+   node.playbackRate.value=440*2**((d.value-69)/12)/sample.hz;
+   if(node.detune){osc=c.createOscillator();wobble=c.createGain();osc.frequency.value=patch===patches.shimmer?3.2:4.7;wobble.gain.value=patch.vib;osc.connect(wobble);wobble.connect(node.detune);osc.start(at);}
+  }else if(note){node.type='triangle';node.frequency.value=440*2**((d.value-69)/12);}
   else{node.buffer=buffer;node.loop=true;}
-  const level=d.kind==='note'?.085:d.level*.36;
-  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(level,at+(end?Math.min(.012,(end-at)/2):.012));
-  node.connect(g);g.connect(mixBus());node.onended=()=>{node.disconnect();g.disconnect();};
-  if(d.kind==='field')node.start(at,0);else node.start(at);
-  function stop(t=c.currentTime){
+  const initial=note?(patch?.amp??.085):d.level*.36;
+  let target=initial;const fade=patch?.release??.012;
+  g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(initial,at+(end?Math.min(patch?.attack??.012,(end-at)/2):(patch?.attack??.012)));
+  node.connect(g);g.connect(mixBus());node.onended=()=>{node.disconnect();g.disconnect();if(osc){try{osc.stop();}catch{}osc.disconnect();wobble.disconnect();}};
+  if(!note||patch)node.start(at,0);else node.start(at);
+  function level(v,t=c.currentTime){
+   target=v*.36;
+   if(g.gain.cancelAndHoldAtTime)g.gain.cancelAndHoldAtTime(t);
+   else g.gain.cancelScheduledValues(t);
+   g.gain.setTargetAtTime(target,t,.012);
+  }
+  function stop(t=c.currentTime,cut=false){
    if(t<at){try{node.stop(t);}catch{}return;}
    if(g.gain.cancelAndHoldAtTime)g.gain.cancelAndHoldAtTime(t);
-   else{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(level,t);}
-   g.gain.linearRampToValueAtTime(0,t+.012);try{node.stop(t+.013);}catch{}
+   else{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(target,t);}
+   const tail=cut?.012:fade;
+   g.gain.linearRampToValueAtTime(0,t+tail);try{node.stop(t+tail+.002);}catch{}
   }
-  if(end)stop(end);
-  return {stop};
+  if(end){
+   // Predetermined gain automation: do not cancel a just-scheduled slider curve at note-off.
+   if(!note)for(const [offset,v] of d.moves||[]){const time=at+offset;
+    if(time<end){target=v*.36;g.gain.setTargetAtTime(target,time,.012);}
+   }
+   g.gain.setTargetAtTime(0,end,Math.max(.003,fade/4));node.stop(end+fade+.014);
+  }
+  return {stop,level};
+ }
+ function slider(id,v){
+  if(voices.has(id))voices.get(id).gain.gain.setTargetAtTime(v*.32,context().currentTime,.012);
+  const mark=span=>{
+   if(!take||!span||!take.spans.includes(span))return;
+   const t=Math.max(0,+(age()-span.at).toFixed(3));
+   const changes=span.moves??(span.moves=[]), last=changes.at(-1);
+   if(last&&t-last[0]<.04)changes[changes.length-1]=[t,v];
+   else if(changes.length<76)changes.push([t,v]);
+   else changes[75]=[t,v];
+  };
+  mark(sustain.get(id));
+  for(const [token,h] of held)if(h.d.kind==='field'&&h.d.value===id){h.d.level=v;mark(h.span);live.get(token)?.level(v);}
  }
  function recordOn(d){
   clearTimeout(timer);
@@ -567,7 +647,7 @@ const mixKeys=(()=>{
  }
  function stopReplay(){
   generation++;if(playing?.timer)clearTimeout(playing.timer);playing=null;
-  for(const v of replay.values())v.stop();replay.clear();
+  for(const v of replay.values())v.stop(undefined,true);replay.clear();
  }
  function stop(){
   for(const k of [...held.keys()])release(k);
@@ -640,7 +720,8 @@ const mixKeys=(()=>{
  }
  function panel(){
   const banks=Math.max(1,Math.ceil(records().length/10));bank=clamp(bank,0,banks-1);
-  return '<section class="mixkeys" aria-labelledby="mixKeysHeading"><div class="paneltitle"><h3 id="mixKeysHeading">'+tr('Play the mix','键盘演奏')+'</h3></div><p>'+tr('Hold Z through / for field sounds. Release to stop; press again to start from the beginning. Play the three rows above like Scale Rows, with the highest octave on top.','按住 Z 到 / 播放田野录音，松开即停止，再按从头播放。上方三行可演奏三个八度，最上方音区最高。')+'</p><div class="mk-controls"><label>'+tr('Tonic','主音')+' <select id="mkRoot">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>'+tr('Scale','音阶')+' <select id="mkScale"><option value="major">'+tr('Major','大调')+'</option><option value="minor">'+tr('Natural minor','自然小调')+'</option><option value="pent">'+tr('Major pentatonic','大调五声')+'</option></select></label>'+(banks>1?'<label>'+tr('Sound bank','声音组')+' <select id="mkBank">'+Array.from({length:banks},(_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')+'</select></label>':'')+'</div><div class="mk-grid">'+rows.map((row,r)=>'<div class="mk-row'+(r===3?' field':'')+'">'+[...row].map((key,c)=>'<button data-mk="'+r+':'+c+'" '+(!descriptor(r,c)?'disabled':'')+' type="button"><kbd>'+esc(key.toUpperCase())+'</kbd><span>'+keyLabel(r,c)+'</span></button>').join('')+'</div>').join('')+'</div><div class="mk-controls"><span id="mkStatus" role="status"></span><label>'+tr('Mix takes','混音记录')+' <select id="mkTakes"></select></label><button id="mkPlay" class="secondary">'+tr('Replay','回放')+'</button><button id="mkSave" class="secondary">'+tr('Share take file','分享演奏文件')+'</button><label class="secondary mk-open">'+tr('Open take file','打开演奏文件')+' <input type="file" id="mkOpen" accept=".atlasmix,application/json"></label><button id="mkDelete" class="secondary">'+tr('Delete take','删除记录')+'</button></div><p class="soft">'+tr('Every phrase saves after a short pause. Share the small take file with someone using the same sound collection, or export a workshop backup to include its recordings.','短暂停顿后会自动保存。可将演奏文件分享给使用同一收藏的同伴，也可导出工作坊备份以包含原始录音。')+'</p></section>';
+  const patchControls='<div class="mk-voices" role="group" aria-label="'+tr('Instrument voice','音色')+'">'+Object.entries(patches).map(([id,p])=>'<button type="button" class="secondary" data-mk-voice="'+id+'" aria-pressed="'+(id===preset)+'">'+tr(...p.label)+'</button>').join('')+'</div>';
+  return '<section class="mixkeys" aria-labelledby="mixKeysHeading"><div class="paneltitle"><h3 id="mixKeysHeading">'+tr('Play the mix','键盘演奏')+'</h3></div><p>'+tr('Hold Z through / for field sounds. Release to stop; press again to start from the beginning. Play the three rows above like Scale Rows, with the highest octave on top.','按住 Z 到 / 播放田野录音，松开即停止，再按从头播放。上方三行可演奏三个八度，最上方音区最高。')+'</p><div class="mk-controls"><label>'+tr('Tonic','主音')+' <select id="mkRoot">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>'+tr('Scale','音阶')+' <select id="mkScale"><option value="major">'+tr('Major','大调')+'</option><option value="minor">'+tr('Natural minor','自然小调')+'</option><option value="pent">'+tr('Major pentatonic','大调五声')+'</option></select></label>'+(banks>1?'<label>'+tr('Sound bank','声音组')+' <select id="mkBank">'+Array.from({length:banks},(_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')+'</select></label>':'')+'</div>'+patchControls+'<div class="mk-grid">'+rows.map((row,r)=>'<div class="mk-row'+(r===3?' field':'')+'">'+[...row].map((key,c)=>'<button data-mk="'+r+':'+c+'" '+(!descriptor(r,c)?'disabled':'')+' type="button"><kbd>'+esc(key.toUpperCase())+'</kbd><span>'+keyLabel(r,c)+'</span></button>').join('')+'</div>').join('')+'</div><div class="mk-controls"><span id="mkStatus" role="status"></span><label>'+tr('Mix takes','混音记录')+' <select id="mkTakes"></select></label><button id="mkPlay" class="secondary">'+tr('Replay','回放')+'</button><button id="mkSave" class="secondary">'+tr('Share take file','分享演奏文件')+'</button><label class="secondary mk-open">'+tr('Open take file','打开演奏文件')+' <input type="file" id="mkOpen" accept=".atlasmix,application/json"></label><button id="mkDelete" class="secondary">'+tr('Delete take','删除记录')+'</button></div><p class="soft">'+tr('Every phrase saves after a short pause. Share the small take file with someone using the same sound collection, or export a workshop backup to include its recordings.','短暂停顿后会自动保存。可将演奏文件分享给使用同一收藏的同伴，也可导出工作坊备份以包含原始录音。')+'</p></section>';
  }
  function panelStatus(){
   const menu=$('mkTakes');if(!menu)return;
@@ -663,6 +744,11 @@ const mixKeys=(()=>{
   for(const [id,val,fn] of [['mkRoot',root,v=>{root=+v;setPref('mix-root',v);}],['mkScale',scale,v=>{scale=v;setPref('mix-scale',v);}],['mkBank',bank,v=>{bank=+v;}]])if($(id)){
    $(id).value=val;$(id).onchange=e=>{fn(e.target.value);renderMix();};
   }
+  for(const b of $('mix').querySelectorAll('[data-mk-voice]'))b.onclick=()=>{
+   if(!Object.hasOwn(patches,b.dataset.mkVoice))return;
+   preset=b.dataset.mkVoice;setPref('mix-voice',preset);
+   for(const x of $('mix').querySelectorAll('[data-mk-voice]'))x.setAttribute('aria-pressed',String(x===b));
+  };
   $('mkTakes').onchange=e=>{selection[mode]=e.target.value;panelStatus();};
   $('mkPlay').onclick=play;
   $('mkDelete').onclick=()=>{const t=chosen();if(!t||!confirm(tr('Delete this take?','删除这段演奏？')))return;const a=list();a.splice(a.indexOf(t),1);persist(mode);refresh();};
@@ -696,14 +782,14 @@ const mixKeys=(()=>{
   const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.detail!==0)return;
   const [r,c]=b.dataset.mk.split(':').map(Number),token='accessible-'+uid();start(token,descriptor(r,c));setTimeout(()=>release(token),420);
  });
- return {panel,connect,stop,latchOn,latchOff,merge,export:c=>list(c).map(clean)};
+ return {panel,connect,stop,latchOn,latchOff,slider,merge,export:c=>list(c).map(clean)};
 })();
 
 function renderMix(){
  const arr=records();$('mix').innerHTML='<div class="mixwrap"><div class="paneltitle"><h2>'+tr('Mix desk','混音台')+'</h2><select id="mixCollection" aria-label="'+tr('Collection','收藏集')+'"><option value="demo">'+tr('Demo walk','示例声景')+'</option><option value="work">'+tr('Our workshop','工作坊作品')+'</option></select></div><p>'+tr('Start a loop, bring in another sound, then adjust their levels together.','先循环播放一段录音，再叠加另一段，调节音量，聆听混合后的声景。')+'</p>'+mixKeys.panel()+'<div class="channels">'+arr.map(r=>'<article class="channel" style="'+palette(r)+'"><span class="kicker">'+tr(kinds[r.kind].en,kinds[r.kind].zh)+' · '+(r.demo?tr('Demo','示例'):alias(r.team))+'</span><strong>'+esc(titleOf(r))+'</strong><button data-layer="'+esc(r.id)+'" class="chip '+(voices.has(r.id)?'on':'')+'" '+(launching.has(r.id)?'disabled':'')+' aria-pressed="'+voices.has(r.id)+'">'+icon(voices.has(r.id)?'stop':'play')+(voices.has(r.id)?tr('Stop loop','停止循环'):tr('Play loop','循环播放'))+'</button><label>'+tr('Level','音量')+' <output>'+Math.round((gains.get(r.id)??.6)*100)+'%</output></label><input type="range" aria-label="'+esc(titleOf(r))+' volume" data-level="'+esc(r.id)+'" min="0" max="100" value="'+Math.round((gains.get(r.id)??.6)*100)+'"></article>').join('')+'</div>'+(arr.length?'<div class="mixfoot"><button class="secondary" id="silence">'+icon('stop')+tr('Stop all','全部停止')+'</button><span class="soft">'+voices.size+' '+tr('active loops','段正在循环')+'</span></div>':'<button id="mixAdd" class="primary">'+tr('Add the first recording','添加第一段录音')+'</button>')+'</div>';
  mixKeys.connect();$('mixCollection').value=mode;$('mixCollection').onchange=e=>setMode(e.target.value);
  $('mix').querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>toggleLayer(arr.find(r=>r.id===b.dataset.layer)));
- $('mix').querySelectorAll('[data-level]').forEach(s=>s.oninput=()=>{const id=s.dataset.level,v=Number(s.value)/100;gains.set(id,v);s.previousElementSibling.querySelector('output').value=s.value+'%';if(voices.has(id))voices.get(id).gain.gain.setTargetAtTime(v*.32,context().currentTime,.025);});
+ $('mix').querySelectorAll('[data-level]').forEach(s=>s.oninput=()=>{const id=s.dataset.level,v=Number(s.value)/100;gains.set(id,v);s.previousElementSibling.querySelector('output').value=s.value+'%';mixKeys.slider(id,v);});
  if($('silence'))$('silence').onclick=()=>{stopMix();renderMix();};if($('mixAdd'))$('mixAdd').onclick=()=>openForm();
 }
 function render(){
@@ -858,12 +944,13 @@ const sculpture = (() => {
   photos=add('div','sc-photos');stone=add('canvas','sc-stone');glass=add('canvas','sc-surface');hint=add('div','sc-starter');
   for(const el of [photos,stone,hint])el.setAttribute('aria-hidden','true');glass.tabIndex=0;glass.setAttribute('aria-describedby','scHelp');
   host.append(photos,stone,glass,hint);mask=stone.getContext('2d');ink=glass.getContext('2d');
-  foot=add('div','sculpture-controls');foot.innerHTML='<select id="scTakes" hidden></select><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
+  foot=add('div','sculpture-controls');foot.innerHTML='<div id="scTray" class="sc-tray" role="group" hidden></div><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
   help=add('p','sculpture-help');help.id='scHelp';host.after(foot,help);
   bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;render();}};
   foot.onclick=e=>act(e.target.closest('[data-act]')?.dataset.act);
-  foot.querySelector('#scTakes').onchange=e=>{
-   const id=e.target.value;stop();session().chosen=id;cur=takeOf()?.path[0]||null;save();ui();draw();
+  foot.querySelector('#scTray').onclick=e=>{
+   const b=e.target.closest('[data-take]');if(!b||touch)return;
+   const id=b.dataset.take;stop();session().chosen=id;cur=takeOf()?.path[0]||null;save();ui();draw();
   };
   glass.onpointerdown=down;glass.onpointermove=move;glass.onpointerup=end;
   glass.onpointercancel=glass.onlostpointercapture=e=>{if(touch?.id===e.pointerId)stop();};glass.onkeydown=key;
@@ -911,6 +998,27 @@ const sculpture = (() => {
   if(photos.dataset.key!==ids){photos.replaceChildren();photos.dataset.key=ids;for(const r of rs){const im=document.createElement('img');im.alt='';im.src=picture(r);im.onerror=()=>im.hidden=true;photos.append(im);}}
   rs.forEach((r,i)=>{const [x,y]=f.xy(r.lon,r.lat);photos.children[i].style.left=x+'px';photos.children[i].style.top=y+'px';});
  }
+ function traceThumbnail(path){
+  const midLon=(geo.bounds.west+geo.bounds.east)/2,midLat=(geo.bounds.south+geo.bounds.north)/2;
+  const k=Math.min(91/((geo.bounds.east-geo.bounds.west)*cos),49/(geo.bounds.north-geo.bounds.south));
+  const points=path.map(p=>[50+(p.lon-midLon)*cos*k,29-(p.lat-midLat)*k].map(v=>v.toFixed(1)));
+  const a=points[0],b=points.at(-1);
+  return '<svg viewBox="0 0 100 58" aria-hidden="true" focusable="false"><path class="trace-grid" d="M10 14.5H90M10 29H90M10 43.5H90M25 6V52M50 6V52M75 6V52"/><polyline points="'+points.map(a=>a.join(',')).join(' ')+'"/><circle class="trace-start" cx="'+a[0]+'" cy="'+a[1]+'" r="2.1"/><circle class="trace-end" cx="'+b[0]+'" cy="'+b[1]+'" r="2.4"/></svg>';
+ }
+ function updateTray(s){
+  const tray=foot.querySelector('#scTray'), visible=tool==='perform';
+  tray.hidden=!visible;if(!visible)return;
+  tray.setAttribute('aria-label',tr('Performance take tray','演奏轨迹托盘'));
+  const signature=[mode,lang,...s.takes.map(t=>t.id)].join('|');
+  if(tray.dataset.signature!==signature){
+   tray.dataset.signature=signature;
+   tray.innerHTML=s.takes.length?s.takes.map(t=>{
+    const label=tr('Take '+t.number,'演奏 '+t.number),duration=t.path.at(-1).t.toFixed(1)+'s';
+    return '<button class="sc-take" data-take="'+esc(t.id)+'" aria-label="'+esc(label+', '+duration)+'">'+traceThumbnail(t.path)+'<span><b>'+esc(label)+'</b><small>'+esc(duration)+'</small></span></button>';
+   }).join(''):'<span class="soft">'+tr('Draw a route to save your first take here.','画一条路线，首次演奏会自动保存在这里。')+'</span>';
+  }
+  for(const b of tray.querySelectorAll('[data-take]')){b.setAttribute('aria-pressed',String(b.dataset.take===s.chosen));b.disabled=!!touch;}
+ }
  function ui(){
   if(!host)return;const s=session(),rs=records(),n=found.size,full=tool==='map';
   const signature=[lang,tool,!!touch,!!run,repeat,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
@@ -919,10 +1027,8 @@ const sculpture = (() => {
   const labels={map:tr('Map','地图'),carve:tr('Carve','雕刻'),perform:tr('Perform','演奏')};
   for(const b of bar.querySelectorAll('[data-tool]')){b.textContent=labels[b.dataset.tool];b.setAttribute('aria-pressed',String(tool===b.dataset.tool));}
   const button=a=>foot.querySelector('[data-act="'+a+'"]');const b=button('play');
-  const picked=takeOf(s), path=takePath(s), takes=foot.querySelector('#scTakes');
-  takes.hidden=tool!=='perform';takes.disabled=!s.takes.length||!!touch; takes.setAttribute('aria-label',tr('Saved performances','已保存的演奏'));
-  takes.replaceChildren(...(s.takes.length?s.takes.map(t=>new Option(tr('Take '+t.number,'演奏 '+t.number)+' · '+Math.max(.1,t.path.at(-1).t).toFixed(1)+'s',t.id)):[new Option(tr('No saved takes','暂无演奏记录'),'')]));
-  takes.value=s.chosen??'';
+  const picked=takeOf(s), path=takePath(s);
+  updateTray(s);
   b.innerHTML=icon(run?'stop':'play')+esc(run?tr('Stop replay','停止回放'):tr('Replay','回放'));b.disabled=!run&&(path.length<2||!replaySources(picked).length);
   button('loop').textContent=tr('Loop replay','循环回放');button('loop').setAttribute('aria-pressed',String(repeat));button('loop').disabled=path.length<2;
   const forget=button('forget');forget.textContent=tr('Delete take','删除本次演奏');forget.hidden=tool!=='perform'||!picked;forget.disabled=!!touch||!!run;
@@ -930,7 +1036,7 @@ const sculpture = (() => {
   foot.querySelector('.sc-meta').textContent=tool==='perform'&&touch?tr('Capturing take…','正在记录演奏…'):tool==='perform'&&picked?tr(s.takes.length+' saved on this browser','此浏览器已保存 '+s.takes.length+' 次演奏'):tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音');
   hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
   hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
-  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each performance is saved automatically on this browser. Use the menu to replay earlier takes. With a keyboard, arrows move and Space starts or ends a take.','轻点或拖动即可演奏附近的声音。每次演奏都会自动保存在此浏览器中，可从菜单选择回放。使用键盘时，方向键移动，空格键开始或结束。');
+  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each performance is saved automatically on this browser. Select a drawing in the tray, then press Replay. With a keyboard, arrows move and Space starts or ends a take.','轻点或拖动即可演奏附近的声音。每次演奏都会自动保存在此浏览器中，可从托盘选择轨迹并回放。使用键盘时，方向键移动，空格键开始或结束。');
   glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
   for(const el of [stone,glass,photos])el.hidden=full;
   const map=$('mainMap');map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
