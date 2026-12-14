@@ -18,7 +18,7 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 .sculpture-modes button[aria-pressed=true]{background:var(--forest);color:#fff}
 .sculpture-controls{border-top:1px solid #b5c1ae;gap:7px}
 .sculpture-controls button{padding:7px 11px;border:1px solid #bdc8b8;border-radius:4px;background:#fffef8;font:600 14px var(--sans);display:inline-flex;align-items:center;gap:6px;min-height:34px}
-.sculpture-controls button svg{width:15px;height:15px}
+.sculpture-controls [hidden]{display:none}.sculpture-controls select{max-width:100%;font-size:14px}.sculpture-controls button svg{width:15px;height:15px}
 .sculpture-controls button.sc-play{background:#294936;color:#fff;border-color:#294936}
 .sculpture-controls button[aria-pressed=true].sc-loop{background:#dce8cc;border-color:#94aa85}
 .sculpture-controls .sc-meta{font:500 13px var(--sans);color:var(--mute);margin-left:auto}
@@ -36,11 +36,20 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 .mapwrap.sc-covered .maplabel{background:#303a32e8;color:#ececda;border-color:#778072}
 .mapwrap.sc-covered .maplabeldot{background:#dea568}
 @media(max-width:620px){.sculpture-toolbar,.sculpture-controls{padding:8px}.sculpture-modes button,.sculpture-controls button{padding:6px 8px;min-height:36px}.sculpture-help{padding:0 9px 8px}.sculpture-controls .sc-meta{margin-left:0}.sculpture-title{font-size:16px}.sc-starter{font-size:21px}}
-</style></head>
+ .online-rooms,.mk-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .online-rooms{margin-top:10px;font-size:13px}.online-rooms a{padding:3px 9px;color:var(--forest);border:1px solid var(--line);border-radius:4px}.online-rooms [aria-current]{background:var(--forest);color:#fff}
+ .mixkeys{margin:12px 0 22px;padding:16px;background:#fffef8;border:1px solid var(--line);border-radius:8px}
+ .mixkeys p{margin:6px 0 12px}.mk-grid{display:grid;gap:5px;overflow:auto;margin:12px 0}
+ .mk-row{display:grid;grid-template-columns:repeat(10,minmax(49px,1fr));gap:4px}
+ .mk-row button{touch-action:none;min-width:0;min-height:46px;display:grid;justify-items:center;align-content:center;gap:2px;border:1px solid #bdc8b8;border-radius:5px;background:#f0f3e9;line-height:1.1;padding:3px}
+ .mk-row.field button{background:#f7e6d1}.mk-row button.on{background:var(--forest);color:white}
+ .mk-row span{font-size:11px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mk-open input{max-width:155px}.mk-controls label{font-size:13px}.mixkeys select{max-width:100%}
+ </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 16v4m5-11v18m5-23v28m5-21v14m5-24v34m5-27v20m5-16v12m5-19v26m5-17v8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>MusEDLab</span></div><span class="branddesc" data-en="Field Recordings" data-zh="田野录音"></span><div class="toptools"><button id="guideBtn"><i data-icon="book"></i><span data-en="Field guide" data-zh="工作坊指南"></span></button><button id="langBtn" lang="zh">中文</button></div></div></header>
 <main>
-<div class="intro"><div><div class="eyebrow"><span class="smallline"></span><span data-en="SHANGHAI  /  静安雕塑公园" data-zh="上海  /  JING’AN SCULPTURE PARK"></span></div><h1 data-en="Jing’an Sound Atlas" data-zh="静安声音地图集"></h1><p data-en="A listening map of Jing’an Sculpture Park, made one sound at a time." data-zh="走进静安雕塑公园，用一段段录音绘出大家的声音地图。"></p></div><button class="add" id="addBtn"><i data-icon="plus"></i><span data-en="Add a recording" data-zh="添加录音"></span></button></div>
+<div class="intro"><div><div class="eyebrow"><span class="smallline"></span><span data-en="SHANGHAI  /  静安雕塑公园" data-zh="上海  /  JING’AN SCULPTURE PARK"></span></div><h1 data-en="Jing’an Sound Atlas" data-zh="静安声音地图集"></h1><p data-en="A listening map of Jing’an Sculpture Park, made one sound at a time." data-zh="走进静安雕塑公园，用一段段录音绘出大家的声音地图。"></p><nav id="onlineRooms" class="online-rooms" hidden></nav></div><button class="add" id="addBtn"><i data-icon="plus"></i><span data-en="Add a recording" data-zh="添加录音"></span></button></div>
 <nav class="sections"><div role="group" aria-label="View"><button id="atlasTab" class="active"><i data-icon="map"></i><span data-en="Sound map" data-zh="声音地图"></span></button><button id="mixTab"><i data-icon="sliders"></i><span data-en="Mix desk" data-zh="混音台"></span></button></div><button class="filebtn" id="filesBtn"><i data-icon="folder"></i><span data-en="Workshop files" data-zh="工作坊文件"></span></button></nav>
 <section class="atlas" id="atlas"><div class="mapcol"><div class="mapwrap"><div class="mapbox" id="mainMap"></div><div class="maplabel"><span class="maplabeldot"></span><span data-en="Park map" data-zh="园区地图"></span></div><div class="north"><b> N </b><svg width="14" height="19" viewBox="0 0 14 19"><path d="M7 1L13 17L7 13Z" fill="#203c32"/><path d="M7 1L1 17L7 13Z" fill="#b3c4ac" stroke="#203c32" stroke-width=".9"/></svg></div><div class="zoomtools"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetMap" aria-label="Fit park"><i data-icon="fit"></i></button></div><div class="scale" id="scale"></div><a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 <div class="deck"><button class="play" id="playBtn"></button><div class="deckinfo"><div class="deckmeta" id="deckMeta"></div><strong id="deckTitle"></strong></div><div class="wavewrap"><canvas id="wave"></canvas><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Playback position"></div><span class="time" id="clock">0:00</span></div></div>
@@ -168,11 +177,13 @@ function photoGPS(bytes) {
 
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function pref(key,defaultValue){try{return localStorage.getItem('jasa-'+key)||defaultValue;}catch{return defaultValue;}}
-function setPref(key,value){try{localStorage.setItem('jasa-'+key,value);}catch{}}
-const pageLanguage=new URLSearchParams(location.search).get('lang');
-let lang=['en','zh'].includes(pageLanguage)?pageLanguage:pref('lang','en');
-let mode='demo', view='atlas', selected='', workshop=[], db=null, dbOK=false;
+const params=new URLSearchParams(location.search);
+const webRoom=/^[123]$/.test(params.get('room')||'')?params.get('room'):'';
+const roomSlot=webRoom?'-room-'+webRoom:location.pathname.startsWith('/room/')?'-lan-'+(location.pathname.split('/')[2]||''):'';
+const prefKey=key=>'jasa-'+(key==='lang'?'':roomSlot?roomSlot.slice(1)+'-':'')+key;
+function pref(key,defaultValue){try{return localStorage.getItem(prefKey(key))||defaultValue;}catch{return defaultValue;}}
+function setPref(key,value){try{localStorage.setItem(prefKey(key),value);}catch{}}
+let lang=['en','zh'].includes(params.get('lang'))?params.get('lang'):pref('lang','en'), mode='demo', view=params.get('view')==='mix'?'mix':'atlas', selected='', workshop=[], db=null, dbOK=false;
 const tr=(en,zh)=>lang==='zh'?zh:en;
 const kinds={
   nature:{en:'Nature',zh:'自然',color:'#4e6f3f',light:'#e0ead2',icon:'bird'},
@@ -351,7 +362,7 @@ async function fetchMedia(r,kind){
  return res.blob();
 }
 function openDB(){return new Promise((resolve,reject)=>{
- const req=indexedDB.open('JinganSoundAtlas',1);req.onupgradeneeded=()=>req.result.createObjectStore('stops',{keyPath:'id'});
+ const req=indexedDB.open('JinganSoundAtlas'+(webRoom?roomSlot:''),1);req.onupgradeneeded=()=>req.result.createObjectStore('stops',{keyPath:'id'});
  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });}
 function readAll(){return new Promise((resolve,reject)=>{const q=db.transaction('stops').objectStore('stops').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
@@ -368,13 +379,13 @@ async function roomSync(refresh=true){
  }finally{syncing=false;}
 }
 function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
-async function bundle(records,{route=null}={}){
+async function bundle(records,{route=null,mix=null}={}){
  const parts=[],rows=[];
  for(const r of records){
   const {audio,photo,version,...meta}=r,a=await audioBlob(r),p=await photoBlob(r);
   rows.push({...meta,version:version||0,audioSize:a.size,audioType:a.type,photoSize:p.size,photoType:p.type});parts.push(a,p);
  }
- const manifest=new TextEncoder().encode(JSON.stringify({version:1,rows,route})),head=new Uint8Array(12);
+ const manifest=new TextEncoder().encode(JSON.stringify({version:1,rows,route,mix})),head=new Uint8Array(12);
  head.set(new TextEncoder().encode(FILE_MAGIC));new DataView(head.buffer).setUint32(8,manifest.length);
  return new Blob([head,manifest,...parts],{type:'application/octet-stream'});
 }
@@ -392,7 +403,7 @@ async function unpack(file){
   ids.add(v.id);const audio=file.slice(off,off+v.audioSize,v.audioType);off+=v.audioSize;const photo=file.slice(off,off+v.photoSize,'image/jpeg');off+=v.photoSize;
   rows.push({id:v.id,title:v.title,team:v.team,kind:v.kind,lat:v.lat,lon:v.lon,placement:v.placement==='gps'?'gps':'manual',duration:v.duration,created:v.created,saw:v.saw||'',heard:v.heard||'',together:v.together||'',version:v.version||0,audio,photo});
  }
- if(off!==file.size)throw Error('Invalid file length');return {rows,route:m.route};
+ if(off!==file.size)throw Error('Invalid file length');return {rows,route:m.route,mix:m.mix};
 }
 async function storeRows(rows,{merge=false,remove=null}={}){
  if(room){
@@ -423,7 +434,7 @@ let solo=null,soloSeq=0,position=0,raf=0;
 const voices=new Map(),launching=new Set(),gains=new Map();let mixVersion=0;
 function stopSolo(reset=true){soloSeq++;if(solo){if(!reset)position=solo.offset+context().currentTime-solo.start;solo.node.onended=null;solo.node.stop();solo.node.disconnect();solo=null;}if(reset)position=0;}
 function silence(id){const v=voices.get(id);if(v){v.node.stop();v.node.disconnect();v.gain.disconnect();voices.delete(id);}}
-function stopMix(){mixVersion++;launching.clear();for(const id of [...voices.keys()])silence(id);}
+function stopMix(){mixKeys.stop();mixVersion++;launching.clear();for(const id of [...voices.keys()])silence(id);}
 async function toggleSolo(){
  const r=active();if(!r)return;if(solo){stopSolo(false);updateDeck();return;}
  stopPerformance();const ticket=++soloSeq;
@@ -433,10 +444,10 @@ async function toggleSolo(){
  }catch{toast(tr('This browser could not play that recording.','浏览器无法播放这段录音。'));}
 }
 async function toggleLayer(r){
- if(launching.has(r.id))return;if(voices.has(r.id)){silence(r.id);renderMix();return;}
+ if(launching.has(r.id))return;if(voices.has(r.id)){mixKeys.latchOff(r.id);silence(r.id);renderMix();return;}
  const version=mixVersion;launching.add(r.id);renderMix();
  try{await context().resume();const b=await getBuffer(r);if(version!==mixVersion||view!=='mix')return;
- const node=context().createBufferSource(),g=context().createGain();node.buffer=b;node.loop=true;g.gain.value=(gains.get(r.id)??.6)*.32;node.connect(g);g.connect(context().destination);voices.set(r.id,{node,gain:g});node.start();
+ const node=context().createBufferSource(),g=context().createGain();node.buffer=b;node.loop=true;g.gain.value=(gains.get(r.id)??.6)*.32;node.connect(g);g.connect(context().destination);voices.set(r.id,{node,gain:g});node.start();mixKeys.latchOn(r);
  }catch{toast(tr('Unable to play this layer.','无法播放此音轨。'));}finally{if(version===mixVersion)launching.delete(r.id);if(view==='mix')renderMix();}
 }
 function drawWave(){
@@ -470,26 +481,250 @@ function renderAtlas(){
  $('detail').innerHTML=r?.demo?'<div class="listenbox"><div class="kicker">'+icon('ear')+tr('Listening prompt','聆听提示')+'</div><p>'+prompts[r.demo]+'</p></div>':r?'<div class="listenbox"><div class="kicker">'+icon('pin')+alias(r.team)+' · '+(r.placement==='gps'?tr('Photo GPS','照片定位'):tr('Placed by hand','手动定位'))+'</div><img class="spotphoto" alt="'+esc(titleOf(r))+'" src="'+picture(r)+'">'+notes(r)+'<button id="editStop" class="linkbtn">'+tr('Edit recording, notes or pin','编辑录音、笔记或标记')+'</button></div>':'';
  if($('editStop'))$('editStop').onclick=()=>openForm(r);drawMap();updateDeck();
 }
+const mixKeys=(()=>{
+ const rows=['1234567890','qwertyuiop','asdfghjkl;','zxcvbnm,./'];
+ const codes=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],
+   [...rows[1]].map(c=>'Key'+c.toUpperCase()),
+   [...rows[2].slice(0,9)].map(c=>'Key'+c.toUpperCase()).concat('Semicolon'),
+   [...rows[3].slice(0,7)].map(c=>'Key'+c.toUpperCase()).concat('Comma','Period','Slash')];
+ const scales={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],pent:[0,2,4,7,9]};
+ const names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+ const held=new Map(), live=new Map(), replay=new Map(), sustain=new Map();
+ const history=new Map(), maxTakes=24, maxSpans=400, idle=1600, maxTime=180;
+ let take=null,timer=0,deadline=0,playing=null,generation=0,bus=null,bank=0,selection={},downKeys=new Map();
+ let root=Math.min(11,Math.max(0,parseInt(pref('mix-root','0'))||0)),scale=pref('mix-scale','major');
+ if(!Object.hasOwn(scales,scale))scale='major';
+ function refresh(){if(view==='mix')panelStatus();}
+ const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+ const soundId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{5,90}$/.test(id);
+ function descriptor(row,col){
+  if(row===3){const r=records()[bank*10+col];return r?{kind:'field',value:r.id,level:clamp(gains.get(r.id)??.6,0,1),code:codes[row][col]}:null;}
+  const intervals=scales[scale], midi=48+(2-row)*12+root+12*Math.floor(col/intervals.length)+intervals[col%intervals.length];
+  return {kind:'note',value:midi,level:1,code:codes[row][col]};
+ }
+ function clean(raw){
+  if(!raw||typeof raw.id!=='string'||!soundId(raw.id)||!Number.isFinite(raw.date)||!Array.isArray(raw.spans))return null;
+  const spans=raw.spans.slice(0,maxSpans).filter(s=>s&&Number.isFinite(s.at)&&Number.isFinite(s.len)&&Number.isFinite(s.level)&&s.at>=0&&s.at<maxTime&&s.len>0&&s.len<=maxTime+1&&
+   (s.kind==='field'?soundId(s.value):s.kind==='note'&&Number.isInteger(s.value)&&s.value>=36&&s.value<=108))
+   .map(s=>({kind:s.kind,value:s.value,at:s.at,len:Math.min(s.len,maxTime-s.at),level:clamp(s.level,0,1),...(s.kind==='field'&&Number.isInteger(s.rev)?{rev:s.rev}:{} )})).sort((a,b)=>a.at-b.at);
+  return spans.length?{id:raw.id,date:raw.date,spans}:null;
+ }
+ function list(c=mode){
+  if(!history.has(c)){let arr;try{arr=JSON.parse(pref('mix-takes-'+c,'[]'));}catch{}
+   history.set(c,(Array.isArray(arr)?arr:[]).slice(0,maxTakes).map(clean).filter(Boolean));}
+  return history.get(c);
+ }
+ function chosen(){const arr=list();return arr.find(t=>t.id===selection[mode])||arr.at(-1);}
+ function persist(c){try{localStorage.setItem(prefKey('mix-takes-'+c),JSON.stringify(list(c)));return true;}catch{return false;}}
+ const uid=()=>globalThis.crypto?.randomUUID?.()||('mix-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+ const age=()=>Math.max(0,(performance.now()-take.start)/1000);
+ function flush(){
+  clearTimeout(timer);clearTimeout(deadline);
+  if(!take)return;
+  const old=take;take=null;
+  const entry=clean({id:uid(),date:Date.now(),spans:old.spans});
+  if(entry){
+   if(list(old.c).length>=maxTakes)toast(tr('Mix notebook is full. Export and delete a take before saving another.','混音笔记本已满，请先导出并删除一条记录。'));
+   else{list(old.c).push(entry);selection[old.c]=entry.id;
+    if(!persist(old.c))toast(tr('Browser storage unavailable. Export your take before closing.','浏览器暂无法保存，请在关闭前导出演奏。'));}
+  }
+  refresh();
+ }
+ function mixBus(){
+  const c=context();
+  if(!bus){bus=c.createDynamicsCompressor();bus.threshold.value=-15;bus.ratio.value=10;bus.connect(c.destination);}
+  return bus;
+ }
+ function sound(d,buffer,at,end){
+  const c=context(),g=c.createGain(),node=d.kind==='note'?c.createOscillator():c.createBufferSource();
+  if(d.kind==='note'){node.type='triangle';node.frequency.value=440*2**((d.value-69)/12);}
+  else{node.buffer=buffer;node.loop=true;}
+  const level=d.kind==='note'?.085:d.level*.36;
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(level,at+(end?Math.min(.012,(end-at)/2):.012));
+  node.connect(g);g.connect(mixBus());node.onended=()=>{node.disconnect();g.disconnect();};
+  if(d.kind==='field')node.start(at,0);else node.start(at);
+  function stop(t=c.currentTime){
+   if(t<at){try{node.stop(t);}catch{}return;}
+   if(g.gain.cancelAndHoldAtTime)g.gain.cancelAndHoldAtTime(t);
+   else{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(level,t);}
+   g.gain.linearRampToValueAtTime(0,t+.012);try{node.stop(t+.013);}catch{}
+  }
+  if(end)stop(end);
+  return {stop};
+ }
+ function recordOn(d){
+  clearTimeout(timer);
+  if(!take){take={c:mode,start:performance.now(),spans:[]};deadline=setTimeout(stopMix,maxTime*1000);}
+  if(take.spans.length>=maxSpans-1){stopMix();toast(tr('Take saved. Play again to start a new take.','已保存，请继续演奏以开始新记录。'));take={c:mode,start:performance.now(),spans:[]};deadline=setTimeout(stopMix,maxTime*1000);}
+  const span={...d,at:+age().toFixed(3),len:0};take.spans.push(span);return span;
+ }
+ function release(token){
+  const h=held.get(token);if(!h)return;
+  held.delete(token);if(take&&take.spans.includes(h.span))h.span.len=Math.max(.025,+(age()-h.span.at).toFixed(3));
+  const v=live.get(token);if(v){v.stop();live.delete(token);}
+  if(!held.size&&!sustain.size&&take){clearTimeout(timer);timer=setTimeout(flush,idle);}
+  refresh();
+ }
+ function stopReplay(){
+  generation++;if(playing?.timer)clearTimeout(playing.timer);playing=null;
+  for(const v of replay.values())v.stop();replay.clear();
+ }
+ function stop(){
+  for(const k of [...held.keys()])release(k);
+  for(const id of [...sustain.keys()])latchOff(id);
+  downKeys.clear();flush();stopReplay();refresh();
+ }
+ function start(token,d){
+  if(!d||held.has(token))return;
+  if(playing)stopReplay();
+  const r=d.kind==='field'?records().find(x=>x.id===d.value):null;
+  const h={d,span:recordOn(r?{...d,rev:r.version||0}:d)};held.set(token,h);refresh();
+  let c;try{c=context();}catch{release(token);return;}
+  const ready=c.resume(),buffer=r?getBuffer(r):Promise.resolve(null);
+  Promise.all([ready,buffer]).then(([,buf])=>{
+   if(held.get(token)!==h||view!=='mix')return;
+   live.set(token,sound(d,buf,c.currentTime));
+  }).catch(()=>{if(held.get(token)===h){release(token);toast(tr('This sound could not play.','无法播放此声音。'));}});
+ }
+ function latchOn(r){
+  if(sustain.has(r.id))return;
+  if(playing)stopReplay();
+  sustain.set(r.id,recordOn({kind:'field',value:r.id,level:gains.get(r.id)??.6,rev:r.version||0}));
+  refresh();
+ }
+ function latchOff(id){
+  const span=sustain.get(id);if(!span)return;
+  sustain.delete(id);if(take&&take.spans.includes(span))span.len=Math.max(.025,+(age()-span.at).toFixed(3));
+  if(!held.size&&!sustain.size&&take){clearTimeout(timer);timer=setTimeout(flush,idle);}
+  refresh();
+ }
+ async function play(){
+  if(playing){stopReplay();refresh();return;}
+  const picked=chosen(); if(!picked)return;
+  stopMix();
+  const job=++generation;playing={};refresh();
+  try{
+   const c=context();const ready=c.resume(), buf=new Map();
+   const missing=new Set();
+   await Promise.all([ready,...picked.spans.filter(s=>s.kind==='field').map(s=>s.value).filter((id,i,a)=>a.indexOf(id)===i).map(async id=>{
+    const r=records().find(x=>x.id===id);if(!r){missing.add(id);return;}
+    try{buf.set(id,await getBuffer(r));}catch{missing.add(id);}
+   })]);
+   if(job!==generation||view!=='mix')return;
+   const startTime=c.currentTime+.045;
+   let longest=0, count=0;
+   for(const [i,s] of picked.spans.entries()){
+    if(s.kind==='field'&&!buf.has(s.value))continue;
+    replay.set(i,sound(s,buf.get(s.value),startTime+s.at,startTime+s.at+s.len));
+    longest=Math.max(longest,s.at+s.len);count++;
+   }
+   if(missing.size)toast(tr('Some field sounds are missing. Import the original workshop collection to hear them.','部分田野录音缺失。请导入原工作坊收藏。'));
+   if(!count){stopReplay();refresh();return;}
+   playing.timer=setTimeout(()=>{if(job===generation){replay.clear();playing=null;refresh();}},(longest+.12)*1000);
+  }catch{stopReplay();refresh();toast(tr('Could not replay this take.','无法回放这段演奏。'));}
+ }
+ function merge(items,c=mode){
+  const saved=list(c), seen=new Set(saved.map(t=>t.id));let skipped=0;
+  for(const raw of (Array.isArray(items)?items:[]).slice(0,maxTakes)){
+   const t=clean(raw);if(!t||seen.has(t.id))continue;
+   if(saved.length>=maxTakes){skipped++;continue;}
+   saved.push(t);selection[c]=t.id;seen.add(t.id);
+  }
+  if(!persist(c)&&items?.length)toast(tr('Browser storage unavailable. Export before closing.','浏览器暂无法保存，请在关闭前导出。'));
+  refresh();return skipped;
+ }
+ function keyLabel(r,c){
+  if(r===3){const rec=records()[bank*10+c];return rec?esc(titleOf(rec)):'—';}
+  const midi=descriptor(r,c).value;
+  return names[midi%12]+(Math.floor(midi/12)-1)+' · '+(c%scales[scale].length+1);
+ }
+ function panel(){
+  const banks=Math.max(1,Math.ceil(records().length/10));bank=clamp(bank,0,banks-1);
+  return '<section class="mixkeys" aria-labelledby="mixKeysHeading"><div class="paneltitle"><h3 id="mixKeysHeading">'+tr('Play the mix','键盘演奏')+'</h3></div><p>'+tr('Hold Z through / for field sounds. Release to stop; press again to start from the beginning. Play the three rows above like Scale Rows, with the highest octave on top.','按住 Z 到 / 播放田野录音，松开即停止，再按从头播放。上方三行可演奏三个八度，最上方音区最高。')+'</p><div class="mk-controls"><label>'+tr('Tonic','主音')+' <select id="mkRoot">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>'+tr('Scale','音阶')+' <select id="mkScale"><option value="major">'+tr('Major','大调')+'</option><option value="minor">'+tr('Natural minor','自然小调')+'</option><option value="pent">'+tr('Major pentatonic','大调五声')+'</option></select></label>'+(banks>1?'<label>'+tr('Sound bank','声音组')+' <select id="mkBank">'+Array.from({length:banks},(_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')+'</select></label>':'')+'</div><div class="mk-grid">'+rows.map((row,r)=>'<div class="mk-row'+(r===3?' field':'')+'">'+[...row].map((key,c)=>'<button data-mk="'+r+':'+c+'" '+(!descriptor(r,c)?'disabled':'')+' type="button"><kbd>'+esc(key.toUpperCase())+'</kbd><span>'+keyLabel(r,c)+'</span></button>').join('')+'</div>').join('')+'</div><div class="mk-controls"><span id="mkStatus" role="status"></span><label>'+tr('Mix takes','混音记录')+' <select id="mkTakes"></select></label><button id="mkPlay" class="secondary">'+tr('Replay','回放')+'</button><button id="mkSave" class="secondary">'+tr('Share take file','分享演奏文件')+'</button><label class="secondary mk-open">'+tr('Open take file','打开演奏文件')+' <input type="file" id="mkOpen" accept=".atlasmix,application/json"></label><button id="mkDelete" class="secondary">'+tr('Delete take','删除记录')+'</button></div><p class="soft">'+tr('Every phrase saves after a short pause. Share the small take file with someone using the same sound collection, or export a workshop backup to include its recordings.','短暂停顿后会自动保存。可将演奏文件分享给使用同一收藏的同伴，也可导出工作坊备份以包含原始录音。')+'</p></section>';
+ }
+ function panelStatus(){
+  const menu=$('mkTakes');if(!menu)return;
+  const t=chosen(), items=list();
+  const stamp=items.map(item=>item.id).join(',');
+  if(menu.dataset.list!==stamp){
+   menu.dataset.list=stamp;menu.replaceChildren(...(items.length?items.map((x,i)=>new Option(tr('Take '+(i+1),'演奏 '+(i+1))+' · '+(Math.max(...x.spans.map(s=>s.at+s.len))).toFixed(1)+'s',x.id)):[new Option(tr('No takes yet','暂无演奏'),'')]));
+  }
+  menu.value=t?.id||'';menu.disabled=!t||!!playing;
+  $('mkPlay').disabled=!t;$('mkSave').disabled=!t;$('mkDelete').disabled=!t||!!playing;
+  $('mkPlay').textContent=playing?tr('Stop replay','停止回放'):tr('Replay','回放');
+  const msg=take?tr('Capturing…','正在记录…'):playing?tr('Replaying…','正在回放…'):tr(items.length+' saved','已保存 '+items.length+' 段');
+  if($('mkStatus').textContent!==msg)$('mkStatus').textContent=msg;
+  for(const b of $('mix').querySelectorAll('[data-mk]')){
+   const [r,c]=b.dataset.mk.split(':').map(Number), d=descriptor(r,c);
+   b.classList.toggle('on',!!d&&[...held.values()].some(h=>h.d.code===d.code));
+  }
+ }
+ function connect(){
+  for(const [id,val,fn] of [['mkRoot',root,v=>{root=+v;setPref('mix-root',v);}],['mkScale',scale,v=>{scale=v;setPref('mix-scale',v);}],['mkBank',bank,v=>{bank=+v;}]])if($(id)){
+   $(id).value=val;$(id).onchange=e=>{fn(e.target.value);renderMix();};
+  }
+  $('mkTakes').onchange=e=>{selection[mode]=e.target.value;panelStatus();};
+  $('mkPlay').onclick=play;
+  $('mkDelete').onclick=()=>{const t=chosen();if(!t||!confirm(tr('Delete this take?','删除这段演奏？')))return;const a=list();a.splice(a.indexOf(t),1);persist(mode);refresh();};
+  $('mkSave').onclick=()=>{const t=chosen();if(t)saveBlob(new Blob([JSON.stringify({format:'jingan-mix',version:1,collection:mode,take:t})],{type:'application/json'}),'Jingan-Mix-'+new Date(t.date).toISOString().slice(0,10)+'.atlasmix');};
+  $('mkOpen').onchange=async e=>{const input=e.target,file=input.files[0];if(!file)return;try{
+   if(file.size>260000)throw Error();
+   const obj=JSON.parse(await file.text());if(obj.format!=='jingan-mix'||obj.version!==1||!clean(obj.take))throw Error();
+   if(obj.collection!==mode){toast(tr('Switch to the take’s original collection, then import it again.','请切换到演奏所用的收藏后重新导入。'));return;}
+   if(merge([obj.take]))toast(tr('Mix notebook is full.','混音笔记本已满。'));
+  }catch{toast(tr('Choose a valid .atlasmix take file.','请选择有效的 .atlasmix 演奏文件。'));}finally{input.value='';}};
+  panelStatus();
+ }
+ function keyboard(e){
+  if(e.type==='keyup'){const token=downKeys.get(e.code);if(token){downKeys.delete(e.code);release(token);}return;}
+  if(view!=='mix'||$('modal').open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.closest?.('input, select, textarea, [contenteditable]'))return;
+  if(e.code==='Escape'){stopMix();return;}
+  for(let r=0;r<codes.length;r++){const col=codes[r].indexOf(e.code);if(col<0)continue;const d=descriptor(r,col);if(!d)return;
+   e.preventDefault();if(!e.repeat&&!downKeys.has(e.code)){
+    const token='key-'+e.code;downKeys.set(e.code,token);start(token,d);
+   }return;
+  }
+ }
+ window.addEventListener('keydown',keyboard);window.addEventListener('keyup',keyboard);
+ window.addEventListener('blur',()=>{if(view==='mix')stopMix();});
+ window.addEventListener('pointerdown',e=>{
+  const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.button!==0)return;
+  e.preventDefault();const [r,c]=b.dataset.mk.split(':').map(Number);start('pointer-'+e.pointerId,descriptor(r,c));
+ });
+ for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>release('pointer-'+e.pointerId));
+ window.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.detail!==0)return;
+  const [r,c]=b.dataset.mk.split(':').map(Number),token='accessible-'+uid();start(token,descriptor(r,c));setTimeout(()=>release(token),420);
+ });
+ return {panel,connect,stop,latchOn,latchOff,merge,export:c=>list(c).map(clean)};
+})();
+
 function renderMix(){
- const arr=records();$('mix').innerHTML='<div class="mixwrap"><div class="paneltitle"><h2>'+tr('Mix desk','混音台')+'</h2><select id="mixCollection" aria-label="'+tr('Collection','收藏集')+'"><option value="demo">'+tr('Demo walk','示例声景')+'</option><option value="work">'+tr('Our workshop','工作坊作品')+'</option></select></div><p>'+tr('Start a loop, bring in another sound, then adjust their levels together.','先循环播放一段录音，再叠加另一段，调节音量，聆听混合后的声景。')+'</p><div class="channels">'+arr.map(r=>'<article class="channel" style="'+palette(r)+'"><span class="kicker">'+tr(kinds[r.kind].en,kinds[r.kind].zh)+' · '+(r.demo?tr('Demo','示例'):alias(r.team))+'</span><strong>'+esc(titleOf(r))+'</strong><button data-layer="'+esc(r.id)+'" class="chip '+(voices.has(r.id)?'on':'')+'" '+(launching.has(r.id)?'disabled':'')+' aria-pressed="'+voices.has(r.id)+'">'+icon(voices.has(r.id)?'stop':'play')+(voices.has(r.id)?tr('Stop loop','停止循环'):tr('Play loop','循环播放'))+'</button><label>'+tr('Level','音量')+' <output>'+Math.round((gains.get(r.id)??.6)*100)+'%</output></label><input type="range" aria-label="'+esc(titleOf(r))+' volume" data-level="'+esc(r.id)+'" min="0" max="100" value="'+Math.round((gains.get(r.id)??.6)*100)+'"></article>').join('')+'</div>'+(arr.length?'<div class="mixfoot"><button class="secondary" id="silence">'+icon('stop')+tr('Stop all','全部停止')+'</button><span class="soft">'+voices.size+' '+tr('active loops','段正在循环')+'</span></div>':'<button id="mixAdd" class="primary">'+tr('Add the first recording','添加第一段录音')+'</button>')+'</div>';
- $('mixCollection').value=mode;$('mixCollection').onchange=e=>setMode(e.target.value);
+ const arr=records();$('mix').innerHTML='<div class="mixwrap"><div class="paneltitle"><h2>'+tr('Mix desk','混音台')+'</h2><select id="mixCollection" aria-label="'+tr('Collection','收藏集')+'"><option value="demo">'+tr('Demo walk','示例声景')+'</option><option value="work">'+tr('Our workshop','工作坊作品')+'</option></select></div><p>'+tr('Start a loop, bring in another sound, then adjust their levels together.','先循环播放一段录音，再叠加另一段，调节音量，聆听混合后的声景。')+'</p>'+mixKeys.panel()+'<div class="channels">'+arr.map(r=>'<article class="channel" style="'+palette(r)+'"><span class="kicker">'+tr(kinds[r.kind].en,kinds[r.kind].zh)+' · '+(r.demo?tr('Demo','示例'):alias(r.team))+'</span><strong>'+esc(titleOf(r))+'</strong><button data-layer="'+esc(r.id)+'" class="chip '+(voices.has(r.id)?'on':'')+'" '+(launching.has(r.id)?'disabled':'')+' aria-pressed="'+voices.has(r.id)+'">'+icon(voices.has(r.id)?'stop':'play')+(voices.has(r.id)?tr('Stop loop','停止循环'):tr('Play loop','循环播放'))+'</button><label>'+tr('Level','音量')+' <output>'+Math.round((gains.get(r.id)??.6)*100)+'%</output></label><input type="range" aria-label="'+esc(titleOf(r))+' volume" data-level="'+esc(r.id)+'" min="0" max="100" value="'+Math.round((gains.get(r.id)??.6)*100)+'"></article>').join('')+'</div>'+(arr.length?'<div class="mixfoot"><button class="secondary" id="silence">'+icon('stop')+tr('Stop all','全部停止')+'</button><span class="soft">'+voices.size+' '+tr('active loops','段正在循环')+'</span></div>':'<button id="mixAdd" class="primary">'+tr('Add the first recording','添加第一段录音')+'</button>')+'</div>';
+ mixKeys.connect();$('mixCollection').value=mode;$('mixCollection').onchange=e=>setMode(e.target.value);
  $('mix').querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>toggleLayer(arr.find(r=>r.id===b.dataset.layer)));
  $('mix').querySelectorAll('[data-level]').forEach(s=>s.oninput=()=>{const id=s.dataset.level,v=Number(s.value)/100;gains.set(id,v);s.previousElementSibling.querySelector('output').value=s.value+'%';if(voices.has(id))voices.get(id).gain.gain.setTargetAtTime(v*.32,context().currentTime,.025);});
  if($('silence'))$('silence').onclick=()=>{stopMix();renderMix();};if($('mixAdd'))$('mixAdd').onclick=()=>openForm();
 }
 function render(){
- translate();$('atlas').hidden=view!=='atlas';$('mix').hidden=view!=='mix';
+ translate();
+ const rooms=$('onlineRooms');rooms.hidden=!(/^https?:$/.test(location.protocol)&&!room);
+ if(!rooms.hidden){
+  rooms.replaceChildren(...['1','2','3'].map(n=>{
+   const url=new URL(location.href);url.searchParams.set('room',n);url.searchParams.set('lang',lang);
+   const a=document.createElement('a');a.href=url.href;a.textContent=tr('Room '+n,'房间 '+n);
+   if(n===webRoom)a.setAttribute('aria-current','page');return a;
+  }),Object.assign(document.createElement('span'),{textContent:tr('Saved in this browser · export to share','保存在此浏览器 · 导出分享')}));
+ }
+$('atlas').hidden=view!=='atlas';$('mix').hidden=view!=='mix';
  for(const [id,v] of [['atlasTab','atlas'],['mixTab','mix']]){$(id).classList.toggle('active',v===view);$(id).setAttribute('aria-pressed',v===view);}
  if(view==='atlas')renderAtlas();else renderMix();
 }
 $('atlasTab').onclick=()=>setView('atlas');$('mixTab').onclick=()=>setView('mix');$('demoBtn').onclick=()=>setMode('demo');$('workBtn').onclick=()=>setMode('work');
 $('langBtn').onclick=()=>{
- lang=lang==='en'?'zh':'en';
- setPref('lang',lang);
- if(location.protocol==='https:'||location.protocol==='http:'){
-  const url=new URL(location.href);
-  url.searchParams.set('lang',lang);
-  history.replaceState(null,'',url);
+ lang=lang==='en'?'zh':'en';setPref('lang',lang);
+ if(/^https?:$/.test(location.protocol)){
+  const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);
  }
  render();
 };
@@ -554,7 +789,8 @@ $('addBtn').onclick=()=>openForm();
 
 // WGS84 carving strokes and audio routes use the same projection as the map.
 const sculpture = (() => {
- const fresh=()=>({version:1,all:false,strokes:[],route:[]});
+ const TAKE_LIMIT=24, TAKE_POINTS=1800;
+ const fresh=()=>({version:2,all:false,strokes:[],route:[],takes:[],nextTake:1,chosen:null});
  const states=new Map(), found=new Set(),seamBuffers=new WeakMap();
  const met=111195, clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
  const ok=p=>p&&Number.isFinite(p.lon)&&Number.isFinite(p.lat)&&Math.abs(p.lon-base.lon)<.025&&Math.abs(p.lat-base.lat)<.025;
@@ -566,16 +802,52 @@ const sculpture = (() => {
    const points=st.points.slice(0,budget).filter(a=>Array.isArray(a)&&ok({lon:a[0],lat:a[1]})).map(a=>[+a[0].toFixed(7),+a[1].toFixed(7)]);
    if(points.length)s.strokes.push({radius:clamp(st.radius,3,110),points});budget-=points.length;
   }
-  let last=-.001;
-  for(const p of (Array.isArray(d.route)?d.route:[]).slice(0,12000)){
-   if(ok(p)&&Number.isFinite(p.t)&&p.t>last&&p.t>=0&&p.t<=1800){s.route.push({...point(p),t:p.t});last=p.t;}
+  s.route=cleanPath(d.route);
+  const seen=new Set();
+  for(const take of (Array.isArray(d.takes)?d.takes:[]).slice(0,TAKE_LIMIT)){
+   if(!take||typeof take.id!=='string'||!/^[a-zA-Z0-9-]{5,90}$/.test(take.id)||seen.has(take.id)||!Number.isSafeInteger(take.number)||take.number<1||take.number>1e8)continue;
+   const path=cleanPath(take.path,TAKE_POINTS);if(path.length<2)continue;
+   const sources=Array.isArray(take.sources)?[...new Set(take.sources.slice(0,500).filter(id=>typeof id==='string'&&/^[a-zA-Z0-9-]{5,90}$/.test(id)))]:null;
+   seen.add(take.id);s.takes.push({id:take.id,number:take.number,path,sources});
   }
-  if(s.route.length){const off=s.route[0].t;for(const p of s.route)p.t-=off;}return s;
+  if(!Array.isArray(d.takes)&&s.route.length>1)s.takes.push({id:'legacy-route',number:1,path:compact(s.route),sources:null});
+  s.nextTake=Math.max(1,...s.takes.map(t=>t.number+1),Number.isSafeInteger(d.nextTake)&&d.nextTake>0&&d.nextTake<=1e8?d.nextTake:1);
+  s.chosen=s.takes.some(t=>t.id===d.chosen)?d.chosen:(s.takes.at(-1)?.id??null);
+  return s;
+ }
+ function compact(path){
+  if(path.length<=TAKE_POINTS)return path;
+  return Array.from({length:TAKE_POINTS},(_,i)=>path[Math.round(i*(path.length-1)/(TAKE_POINTS-1))]);
+ }
+ function cleanPath(input,limit=12000){
+  const path=[];let last=-.001;
+  for(const p of (Array.isArray(input)?input:[]).slice(0,limit)){
+   if(ok(p)&&Number.isFinite(p.t)&&p.t>last&&p.t>=0&&p.t<=1800){path.push({...point(p),t:p.t});last=p.t;}
+  }
+  if(path.length){const off=path[0].t;for(const p of path)p.t-=off;}return path;
  }
  function session(c=mode){
   if(!states.has(c)){let d;try{d=JSON.parse(pref('sculpture-'+c,'null'));}catch{} states.set(c,clean(d));}return states.get(c);
  }
- function save(c=mode){setPref('sculpture-'+c,JSON.stringify(session(c)));}
+ function save(c=mode){
+  try{localStorage.setItem(prefKey('sculpture-'+c),JSON.stringify(session(c)));return true;}
+  catch{return false;}
+ }
+ function merge(d,c='work'){
+  if(c===mode)stop();const before=session(c), incoming=clean(d);
+  const seen=new Set(before.takes.map(t=>t.id));const merged=before.takes.slice();let next=before.nextTake,skipped=0;
+  for(const t of incoming.takes){
+   if(seen.has(t.id))continue;
+   if(merged.length>=TAKE_LIMIT){skipped++;continue;}
+   const number=merged.some(x=>x.number===t.number)?next:t.number;
+   merged.push({...t,number});seen.add(t.id);next=Math.max(next,number+1);
+  }
+  restore({...incoming,takes:merged,nextTake:next,chosen:before.chosen??incoming.chosen},c);
+  return skipped;
+ }
+ const takeOf=(s=session())=>s.takes.find(t=>t.id===s.chosen);
+ const takePath=(s=session())=>takeOf(s)?.path||s.route;
+ const replaySources=(take)=>records().filter(r=>take?.sources?take.sources.includes(r.id):found.has(r.id));
  function restore(d,c='work'){if(c===mode)stop();states.set(c,clean(d));save(c);if(c===mode){sig='';render();}}
  let tool='carve',host,stone,glass,photos,hint,bar,foot,help,mask,ink,slab,stamp;
  let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false;
@@ -586,10 +858,13 @@ const sculpture = (() => {
   photos=add('div','sc-photos');stone=add('canvas','sc-stone');glass=add('canvas','sc-surface');hint=add('div','sc-starter');
   for(const el of [photos,stone,hint])el.setAttribute('aria-hidden','true');glass.tabIndex=0;glass.setAttribute('aria-describedby','scHelp');
   host.append(photos,stone,glass,hint);mask=stone.getContext('2d');ink=glass.getContext('2d');
-  foot=add('div','sculpture-controls');foot.innerHTML='<button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
+  foot=add('div','sculpture-controls');foot.innerHTML='<select id="scTakes" hidden></select><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
   help=add('p','sculpture-help');help.id='scHelp';host.after(foot,help);
   bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;render();}};
   foot.onclick=e=>act(e.target.closest('[data-act]')?.dataset.act);
+  foot.querySelector('#scTakes').onchange=e=>{
+   const id=e.target.value;stop();session().chosen=id;cur=takeOf()?.path[0]||null;save();ui();draw();
+  };
   glass.onpointerdown=down;glass.onpointermove=move;glass.onpointerup=end;
   glass.onpointercancel=glass.onlostpointercapture=e=>{if(touch?.id===e.pointerId)stop();};glass.onkeydown=key;
   glass.onblur=()=>{if(touch?.id==='key')stop();};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
@@ -638,19 +913,24 @@ const sculpture = (() => {
  }
  function ui(){
   if(!host)return;const s=session(),rs=records(),n=found.size,full=tool==='map';
-  const signature=[lang,tool,!!touch,!!run,repeat,n,rs.length,s.all,!!s.strokes.length,s.route.length>1].join();
+  const signature=[lang,tool,!!touch,!!run,repeat,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
   if(uiSig===signature)return;uiSig=signature;
   $('scTitle').textContent=tr('Sound sculpture','声音雕塑');bar.querySelector('[role=group]').setAttribute('aria-label',tr('Map interaction','地图互动方式'));
   const labels={map:tr('Map','地图'),carve:tr('Carve','雕刻'),perform:tr('Perform','演奏')};
   for(const b of bar.querySelectorAll('[data-tool]')){b.textContent=labels[b.dataset.tool];b.setAttribute('aria-pressed',String(tool===b.dataset.tool));}
   const button=a=>foot.querySelector('[data-act="'+a+'"]');const b=button('play');
-  b.innerHTML=icon(run?'stop':'play')+esc(run?tr('Stop route','停止回放'):tr('Play route','回放路线'));b.disabled=!run&&(!n||s.route.length<2);
-  button('loop').textContent=tr('Loop route','循环路线');button('loop').setAttribute('aria-pressed',String(repeat));button('loop').disabled=s.route.length<2;
+  const picked=takeOf(s), path=takePath(s), takes=foot.querySelector('#scTakes');
+  takes.hidden=tool!=='perform';takes.disabled=!s.takes.length||!!touch; takes.setAttribute('aria-label',tr('Saved performances','已保存的演奏'));
+  takes.replaceChildren(...(s.takes.length?s.takes.map(t=>new Option(tr('Take '+t.number,'演奏 '+t.number)+' · '+Math.max(.1,t.path.at(-1).t).toFixed(1)+'s',t.id)):[new Option(tr('No saved takes','暂无演奏记录'),'')]));
+  takes.value=s.chosen??'';
+  b.innerHTML=icon(run?'stop':'play')+esc(run?tr('Stop replay','停止回放'):tr('Replay','回放'));b.disabled=!run&&(path.length<2||!replaySources(picked).length);
+  button('loop').textContent=tr('Loop replay','循环回放');button('loop').setAttribute('aria-pressed',String(repeat));button('loop').disabled=path.length<2;
+  const forget=button('forget');forget.textContent=tr('Delete take','删除本次演奏');forget.hidden=tool!=='perform'||!picked;forget.disabled=!!touch||!!run;
   button('all').textContent=tr('Reveal all','全部揭开');button('all').disabled=s.all;button('reset').textContent=tr('Fresh stone','重新雕刻');button('reset').disabled=!s.all&&!s.strokes.length&&!s.route.length;
-  foot.querySelector('.sc-meta').textContent=tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音');
+  foot.querySelector('.sc-meta').textContent=tool==='perform'&&touch?tr('Capturing take…','正在记录演奏…'):tool==='perform'&&picked?tr(s.takes.length+' saved on this browser','此浏览器已保存 '+s.takes.length+' 次演奏'):tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音');
   hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
   hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
-  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each gesture records a new route. Keyboard: arrows move, Space begins or finishes.','轻点或拖动以演奏附近的声音，每次手势录制一条新路线。方向键移动，空格键开始或结束。');
+  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each performance is saved automatically on this browser. Use the menu to replay earlier takes. With a keyboard, arrows move and Space starts or ends a take.','轻点或拖动即可演奏附近的声音。每次演奏都会自动保存在此浏览器中，可从菜单选择回放。使用键盘时，方向键移动，空格键开始或结束。');
   glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
   for(const el of [stone,glass,photos])el.hidden=full;
   const map=$('mainMap');map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
@@ -665,7 +945,7 @@ const sculpture = (() => {
  }
  function draw(){
   if(!ink||tool==='map'||view!=='atlas')return;ink.clearRect(0,0,w,h);
-  const f=frame($('mainMap'),camera),s=session(),route=touch?.route||s.route;
+  const f=frame($('mainMap'),camera),s=session(),route=touch?.route||run?.path||(tool==='perform'?takePath(s):s.route);
   if(route.length>1&&(tool==='perform'||touch||run)){
    ink.save();ink.lineJoin='round';ink.lineCap='round';ink.beginPath();
    route.forEach((p,i)=>{const [x,y]=f.xy(p.lon,p.lat);if(i)ink.lineTo(x,y);else ink.moveTo(x,y);});
@@ -751,13 +1031,20 @@ const sculpture = (() => {
    stroke={radius,points:[]};s.strokes.push(stroke);
   }
   try{bandStart();}catch{toast(tr('Audio is unavailable in this browser.','此浏览器无法播放声音。'));}
-  touch={id,collection:mode,began:performance.now(),stroke,radius,route:[]};capture(p,true);
+  touch={id,collection:mode,began:performance.now(),stroke,radius,route:[],captureTake:tool==='perform',sources:[...found]};capture(p,true);
  }
  function finish(allowTail=false){
   const g=touch;if(!g)return;touch=null;const s=session(g.collection);const route=g.route;
   if(route.length){const endTime=Math.max((performance.now()-g.began)/1000,.75);
    const tail=route[route.length-1];if(endTime>tail.t+.001&&route.length<12000)route.push({...tail,t:+Math.min(1800,endTime).toFixed(3)});
-   s.route=route;save(g.collection);
+   s.route=route;
+   if(g.captureTake&&route.length>1){
+    if(s.takes.length<TAKE_LIMIT){
+     const id=globalThis.crypto?.randomUUID?.()||('take-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+     s.takes.push({id,number:s.nextTake++,path:compact(route),sources:g.sources});s.chosen=id;
+    }else toast(tr('Take library is full. Back up the collection and delete a take to save another.','演奏记录已满。请备份收藏并删除一条记录，再保存新的演奏。'));
+   }
+   if(!save(g.collection)&&g.captureTake)toast(tr('This browser could not save the takes permanently. Back up workshop takes before closing.','此浏览器无法永久保存演奏记录，请在关闭前备份工作坊演奏。'));
    if(g.collection==='work'&&typeof window.saveAtlasRoute==='function')window.saveAtlasRoute();
   }
   if(allowTail&&band&&performance.now()-g.began<370){const old=band;setTimeout(()=>{if(band===old)silence();},600);}else silence();
@@ -785,10 +1072,10 @@ const sculpture = (() => {
   const a=path[lo],b=path[hi],u=(t-a.t)/Math.max(.00001,b.t-a.t);return {lon:a.lon+(b.lon-a.lon)*u,lat:a.lat+(b.lat-a.lat)*u};
  }
  async function play(){
-  stop();const path=session().route;if(path.length<2||!found.size)return;tool='perform';cur=path[0];
+  stop();const take=takeOf(),path=takePath(),sources=replaySources(take);if(path.length<2||!sources.length)return;tool='perform';cur=path[0];
   const job={path};run=job;ui();draw();
   try{
-   const group=bandStart();const flags=await Promise.all(records().filter(r=>found.has(r.id)).map(r=>addVoice(group,r)));
+   const group=bandStart();const flags=await Promise.all(sources.map(r=>addVoice(group,r)));
    if(run!==job||band!==group)return;
    if(!flags.some(Boolean))throw Error();
    const start=group.c.currentTime;const length=Math.max(.2,path[path.length-1].t);
@@ -801,29 +1088,34 @@ const sculpture = (() => {
  function act(a){
   if(a==='play'){if(run)stop();else play();return;}
   if(a==='loop'){repeat=!repeat;ui();return;}
+  if(a==='forget'){
+   const s=session(), take=takeOf(s);if(!take||!confirm(tr('Delete this saved take? Other takes stay saved.','删除这次演奏？其他演奏会保留。')))return;
+   s.takes=s.takes.filter(t=>t.id!==take.id);s.chosen=s.takes.at(-1)?.id??null;
+   if(!s.chosen)s.route=[];cur=takeOf(s)?.path[0]||null;save();ui();draw();return;
+  }
   if(a==='all'){stop();session().all=true;save();sig='';render();return;}
   if(a!=='reset')return;stop();
-  showDialog(tr('Start a fresh stone?','重新雕刻？'),'<p>'+tr('Clear this collection’s carving and its current route? Your recordings and notes stay in the collection.','清除此收藏的雕刻痕迹和当前路线？录音和笔记将保留在收藏中。')+'</p><div class="actionrow"><button id="scResetYes" class="primary">'+tr('Start fresh','重新开始')+'</button><button id="scResetNo" class="secondary">'+tr('Cancel','取消')+'</button></div>');
-  $('scResetYes').onclick=()=>{closeDialog();tool='carve';cur=null;restore(fresh(),mode);};$('scResetNo').onclick=closeDialog;
+  showDialog(tr('Start a fresh stone?','重新雕刻？'),'<p>'+tr('Clear this collection’s carving and scratch route? Saved takes, recordings and notes stay.','清除雕刻痕迹和试演路线？已保存的演奏、录音和笔记都会保留。')+'</p><div class="actionrow"><button id="scResetYes" class="primary">'+tr('Start fresh','重新开始')+'</button><button id="scResetNo" class="secondary">'+tr('Cancel','取消')+'</button></div>');
+  $('scResetYes').onclick=()=>{closeDialog();tool='carve';cur=null;restore({...fresh(),takes:session().takes,chosen:session().chosen,nextTake:session().nextTake},mode);};$('scResetNo').onclick=closeDialog;
  }
- return {render,stop,restore,export:c=>clean(session(c))};
+ return {render,stop,merge,export:c=>clean(session(c))};
 })();
 function sculptureRender(){sculpture.render();}
 function stopPerformance(){sculpture.stop();}
 function getSculptureState(collection='work'){return sculpture.export(collection);}
-function setSculptureState(data,collection='work'){sculpture.restore(data,collection);}
+function setSculptureState(data,collection='work'){return sculpture.merge(data,collection);}
 
 let shareURL='',roomOffline=false;
 function files(){
  startDialog();
- showDialog(tr('Workshop files','工作坊文件'),'<div class="formgrid">'+(room?'<div><h3>'+tr('Three-computer room','三台电脑共享房间')+'</h3><p class="help">'+tr('Open this link on each computer on the host’s Wi-Fi. Recordings and field notes are shared. Each computer plays its own mix.','让三台电脑连接主机所在的无线网络，并打开此链接。录音和笔记会同步，每台电脑可独立演奏。')+'</p><label class="field">'+tr('Room link','房间链接')+'<input id="roomLink" readonly value="'+esc(shareURL||location.href)+'"></label></div>':'<div><h3>'+tr('Single-device studio','单设备工作室')+'</h3><p class="help">'+tr('For three computers, unzip the workshop kit and launch Start-Workshop.command on the host Mac. Open the printed room link on the other two computers.','如需三台电脑协作，请解压工作坊套件，在主机 Mac 上打开 Start-Workshop.command，再用另外两台电脑打开显示的房间链接。')+'</p></div>')+'<div><h3>'+tr('Back up this collection','备份收藏')+'</h3><p class="help">'+tr('The file includes all workshop photos, sounds, field notes and this computer’s current workshop path.','该文件包含工作坊的照片、声音、观察笔记和本机当前的工作坊路径。')+'</p><button '+(!workshop.length?'disabled':'')+' id="export" class="secondary">'+tr('Download workshop file','下载工作坊文件')+'</button></div><div><h3>'+tr('Bring in a collection','导入收藏')+'</h3><p class="help">'+tr('New recordings join the current collection. Existing recording IDs are skipped. An included path opens on this computer.','新录音会加入当前收藏。已有录音会被跳过。文件中的演奏路径会在本机打开。')+'</p><label class="field">'+tr('Workshop file','工作坊文件')+'<input type="file" id="import" accept=".soundwalk"></label></div><p id="fileStatus" role="status" class="help"></p></div>');
+ showDialog(tr('Workshop files','工作坊文件'),'<div class="formgrid">'+(room?'<div><h3>'+tr('Three-computer room','三台电脑共享房间')+'</h3><p class="help">'+tr('Open this link on each computer on the host’s Wi-Fi. Recordings and field notes are shared. Each computer plays its own mix.','让三台电脑连接主机所在的无线网络，并打开此链接。录音和笔记会同步，每台电脑可独立演奏。')+'</p><label class="field">'+tr('Room link','房间链接')+'<input id="roomLink" readonly value="'+esc(shareURL||location.href)+'"></label></div>':'<div><h3>'+tr('Single-device studio','单设备工作室')+'</h3><p class="help">'+tr('For three computers, unzip the workshop kit and launch Start-Workshop.command on the host Mac. Open the printed room link on the other two computers.','如需三台电脑协作，请解压工作坊套件，在主机 Mac 上打开 Start-Workshop.command，再用另外两台电脑打开显示的房间链接。')+'</p></div>')+'<div><h3>'+tr('Back up this collection','备份收藏')+'</h3><p class="help">'+tr('The file includes all workshop photos, sounds, field notes and saved workshop routes and Mix Desk takes from this browser.','该文件包含工作坊的照片、声音、观察笔记和此浏览器中已保存的地图与混音台演奏。')+'</p><button '+(!workshop.length?'disabled':'')+' id="export" class="secondary">'+tr('Download workshop file','下载工作坊文件')+'</button></div><div><h3>'+tr('Bring in a collection','导入收藏')+'</h3><p class="help">'+tr('New recordings join the current collection. Existing recording IDs are skipped. Included takes join this browser’s collection.','新录音会加入当前收藏。已有录音会被跳过。文件中的演奏会加入此浏览器中的收藏。')+'</p><label class="field">'+tr('Workshop file','工作坊文件')+'<input type="file" id="import" accept=".soundwalk"></label></div><p id="fileStatus" role="status" class="help"></p></div>');
  if(!room&&/^https?:$/.test(location.protocol)){
    const a=document.createElement('a');a.href='Jingan-Sound-Atlas-Workshop.zip';a.download='Jingan-Sound-Atlas-Workshop.zip';a.className='secondary';a.textContent=tr('Download the three-computer kit','下载三台电脑共享套件');$('modalBody').querySelector('.formgrid>div').append(a);
  }
  if($('roomLink'))$('roomLink').onclick=e=>e.target.select();
  $('export').onclick=async e=>{const btn=e.currentTarget,st=$('fileStatus');btn.disabled=true;try{
- const pkg=await bundle(workshop,{route:getSculptureState('work')});saveBlob(pkg,'Jingan-Workshop-'+new Date().toISOString().slice(0,10)+'.soundwalk');st.textContent=tr('Workshop file ready.','工作坊文件已就绪。');}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}};
- $('import').onchange=async e=>{const input=e.currentTarget,f=input.files[0],st=$('fileStatus');if(!f)return;input.disabled=true;try{const pack=await unpack(f),before=workshop.length;await storeRows(pack.rows,{merge:true});if(pack.route)setSculptureState(pack.route,'work');view='atlas';setMode('work');st.textContent=tr('Recordings added: ','新增录音：')+(workshop.length-before);}catch(err){st.textContent=err.message;}finally{input.disabled=false;input.value='';}};
+ const pkg=await bundle(workshop,{route:getSculptureState('work'),mix:mixKeys.export('work')});saveBlob(pkg,'Jingan-Workshop-'+new Date().toISOString().slice(0,10)+'.soundwalk');st.textContent=tr('Workshop file ready.','工作坊文件已就绪。');}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}};
+ $('import').onchange=async e=>{const input=e.currentTarget,f=input.files[0],st=$('fileStatus');if(!f)return;input.disabled=true;try{const pack=await unpack(f),before=workshop.length;await storeRows(pack.rows,{merge:true});const skipped=(pack.route?setSculptureState(pack.route,'work'):0)+(pack.mix?mixKeys.merge(pack.mix,'work'):0);view='atlas';setMode('work');st.textContent=tr('Recordings added: ','新增录音：')+(workshop.length-before)+(skipped?tr(' · Takes not imported (library full): ',' · 演奏记录已满，未导入：')+skipped:'');}catch(err){st.textContent=err.message;}finally{input.disabled=false;input.value='';}};
 }
 function guide(){
  startDialog();showDialog(tr('Workshop field guide','工作坊指南'),'<div class="guide">'+
