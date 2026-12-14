@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#193d32"><title>Jing’an Sound Atlas · MusEDLab</title><style>:root{--forest:#183d31;--ink:#20382e;--green:#396047;--paper:#f9f8f3;--line:#d7dbcf;--mute:#56675c;--orange:#d9562b;--display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:"Avenir Next",Avenir,"PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #e58436;outline-offset:3px}button{border:0;background:none}button:disabled{opacity:.5;cursor:default}button svg,i svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}i{display:inline-flex;align-items:center;font-style:normal}h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+.top{background:var(--forest);color:#fbfbef}.topin,main{max-width:1490px;margin:auto;padding-inline:clamp(18px,4.3vw,75px)}.topin{height:64px;display:flex;align-items:center;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-weight:680;letter-spacing:-1px;font-size:23px}.brand svg{width:35px;height:34px;color:#e9a36e}.branddesc{border-left:1px solid #728b7c;padding-left:20px;color:#d4dfce;font-size:14px}.toptools{display:flex;align-items:center;margin-left:auto;gap:19px}.toptools button{color:inherit;display:flex;align-items:center;gap:8px;font-size:14px}.toptools button:last-child{padding:3px 10px;border:1px solid #769080;border-radius:4px}.intro{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:32px 0 28px}.eyebrow{display:flex;align-items:center;gap:10px;color:#5e715e;font:600 11.5px/1.4 var(--sans);letter-spacing:1.9px}.smallline{width:23px;height:2px;background:var(--orange)}h1{font:500 clamp(44px,5vw,78px)/1.08 var(--display);letter-spacing:-.05em;margin:8px 0}.intro p{color:var(--mute);font-size:clamp(15px,1.3vw,18px)}.add,.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--forest);color:white;border-radius:5px;padding:12px 20px;font-weight:600}.add{background:#c74b24;box-shadow:0 2px 2px #42300012;white-space:nowrap}.add:hover{background:#aa3c19}.sections{border-bottom:1px solid #bfc8bb;display:flex;justify-content:space-between;align-items:stretch;margin-bottom:20px}.sections>div{display:flex;gap:23px}.sections button{display:inline-flex;align-items:center;gap:8px;padding:9px 0 13px;color:var(--mute);font-size:15px}.sections button.active{color:var(--forest);box-shadow:inset 0 -3px var(--forest);font-weight:650}.sections .filebtn{font-size:14px}.atlas{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:24px;align-items:start}.mapcol{min-width:0;border:1px solid #bcc8b8;border-radius:8px;overflow:hidden}.mapwrap,.locator{position:relative;background:#e6e8da;overflow:hidden}.mapwrap{height:clamp(380px,45vh,560px)}.mapbox{position:absolute;inset:0;touch-action:none;user-select:none;cursor:grab}.mapbox.drag{cursor:grabbing}.mapbox>svg,.locator>svg{display:block;width:100%;height:100%}.maplabel,.zoomtools,.north,.scale,.credit{position:absolute}.maplabel{top:15px;left:15px;display:flex;align-items:center;gap:7px;background:#fffef5ef;border:1px solid #c6cebf;border-radius:4px;padding:5px 10px;font-size:13px;font-weight:650;box-shadow:0 1px 3px #233b2b12;pointer-events:none}.maplabeldot{width:8px;height:8px;border-radius:50%;background:#6b8661}.north{right:19px;top:13px;display:grid;justify-items:center;font:600 11px var(--sans);gap:2px;pointer-events:none}.zoomtools{left:13px;bottom:14px;display:flex;box-shadow:0 1px 4px #203b2922;background:#fffef4;border:1px solid #bbc6b6;border-radius:5px}.zoomtools button{height:34px;width:34px;display:grid;place-items:center;font-size:22px}.zoomtools button+button{border-left:1px solid #d5dbca}.scale{bottom:16px;right:17px;font:10px var(--sans);text-align:center;border:solid #5d705c;border-width:0 1px 2px;line-height:1.5}.credit{bottom:0;right:0;background:#faf9eece;color:#455745;padding:0 4px;font-size:10px}.deck{background:var(--forest);color:#fffef0;padding:17px 20px;display:flex;align-items:center;gap:15px;min-height:88px}.play{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#173d30;background:#f4f4d9}.play svg{width:21px;height:21px}.deckinfo{min-width:90px;max-width:42%}.deckmeta,.kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}.deckmeta{color:#c0d2ad}.deck strong{font:500 21px/1.25 var(--display);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.wavewrap{height:38px;position:relative;flex:1;min-width:26px}.wavewrap canvas{width:100%;height:100%;display:block}.wavewrap input{position:absolute;inset:0;opacity:0;width:100%;margin:0;cursor:pointer}.wavewrap:focus-within{outline:2px solid #f3bb7e}.time{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#e3e8cf}
+.collection{min-width:0;border:1px solid var(--line);border-radius:8px;background:#fffef8;padding:19px 20px 0}.coltitle,.rowhead,.paneltitle{display:flex;align-items:center;justify-content:space-between;gap:10px}h2{font:500 28px/1.15 var(--display);letter-spacing:-.035em}.count{border:1px solid #d2d8c5;border-radius:20px;font:600 13px var(--sans);min-width:27px;text-align:center;padding:4px 7px;background:#f0f3e9}.switch{display:flex;margin:17px 0 9px;background:#eef0e7;padding:3px;border-radius:5px}.switch button{width:50%;font-size:14px;padding:6px 3px;border-radius:4px}.switch button.active{background:#fffefb;color:var(--ink);box-shadow:0 1px 3px #213b282b;font-weight:650}.scope{font-size:13px;color:var(--mute);padding:1px 0 12px}.record{width:100%;display:flex;align-items:center;text-align:left;padding:11px 7px;gap:12px;border-top:1px solid #dfe2d6;position:relative}.record:hover,.record.selected{background:#f0f3e9}.record.selected{box-shadow:inset 3px 0 var(--green)}.thumb{width:49px;height:49px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:var(--tint)}.thumb svg{width:30px;height:30px;stroke:var(--tone);stroke-width:1.4}.thumb img{width:100%;height:100%;object-fit:cover}.recordtext{display:grid;gap:2px;min-width:0}.recordtext strong{font-size:16px;line-height:1.35;overflow-wrap:anywhere}.recordtext small,.soft{color:var(--mute);font-size:13px}.record .idx{margin-left:auto;font:600 12px ui-monospace,monospace;color:#677667}.listenbox{border-top:1px solid var(--line);margin:5px -20px 0;padding:16px 20px;background:#f4f4e9;border-radius:0 0 8px 8px}.listenbox .kicker{display:flex;align-items:center;gap:7px;font-size:11px;color:#5c6d55}.listenbox p{font:italic 18px/1.35 var(--display);margin:7px 0 0}.listenbox button{margin-top:8px}.empty{padding:22px 6px 26px;color:var(--mute)}.empty h3{font:24px var(--display);color:var(--ink);margin-bottom:6px}.empty p{margin-bottom:14px}.linkbtn{font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:0}.mixwrap{background:#f1f3e9;border:1px solid var(--line);border-radius:8px;padding:24px}.mixwrap>p{margin:7px 0 19px;color:var(--mute)}.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}.channel{background:#fffef8;border:1px solid var(--line);border-top:4px solid var(--tone);border-radius:6px;padding:18px}.channel strong{display:block;margin:8px 0}.channel input{width:100%;accent-color:var(--forest)}.channel label{display:flex;align-items:center;justify-content:space-between;font-size:14px}.chip,.secondary,.iconbtn{border:1px solid #bdc8b8;border-radius:5px;padding:8px 12px;background:#fffef8;display:inline-flex;align-items:center;justify-content:center;gap:6px}.chip.on{color:white;background:var(--forest)}.paneltitle{align-items:flex-start}.paneltitle select,select{border:1px solid #bdc8b8;border-radius:5px;padding:8px 26px 8px 10px;background-color:#fffef8;color:var(--ink)}.mixfoot{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin:26px 0 20px;padding:15px 0;font-size:13px;color:var(--mute)}footer span{display:inline-flex;align-items:center;gap:5px}footer button{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;color:var(--ink);width:min(590px,calc(100% - 24px));max-height:90dvh;box-shadow:0 15px 75px #14271e44}dialog::backdrop{background:#14271fb0}.dialoghead{position:sticky;top:0;z-index:2;padding:16px 20px;background:#fcfbf6;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.iconbtn{padding:7px}.dialoghead h2{font-size:27px}#modalBody{padding:19px 20px 23px}.formgrid{display:grid;gap:14px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px;align-content:start;font-size:15px;font-weight:600}.field input,.field select{min-width:0;width:100%;border:1px solid #bdc7b7;border-radius:4px;background:white;padding:9px 10px;color:var(--ink);font-weight:400;font-size:16px}.field input[type=file]{font-size:14px;padding:8px}.field input::file-selector-button{color:var(--forest);background:#ebefe4;border:0;border-radius:3px;padding:6px 9px;margin-right:6px}.field small,.help{font-size:14px;color:var(--mute);font-weight:400}.help{margin:4px 0}.locator{height:205px;border:1px solid var(--line);border-radius:5px;touch-action:manipulation;cursor:crosshair}.formactions,.actionrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.formactions{justify-content:flex-end}.formactions .danger{margin-right:auto;color:#98472e}.photoPrev{width:100%;max-height:205px;object-fit:contain;background:#eef1e7;border-radius:4px}.guide h3,.files h3{font:23px var(--display);margin:18px 0 6px}.guide h3:first-child,.files h3:first-child{margin-top:0}.guide p,.files p{margin:0 0 10px}.guide a,.files a{color:var(--green)}.files .secondary{margin:0 5px 5px 0}.notice{color:#90401e;font-size:14px;min-height:1.2em}.notice:empty{display:none}#toast{position:fixed;z-index:10;bottom:18px;left:50%;transform:translateX(-50%);background:#173b30;color:white;border-radius:5px;padding:9px 16px;box-shadow:0 2px 10px #0002;min-width:0;max-width:min(90%,520px);text-align:center;font-size:14px;pointer-events:none}#toast:empty{display:none}button,a,input{-webkit-tap-highlight-color:transparent}.visuallyhidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.spotphoto{display:block;width:100%;max-height:230px;object-fit:contain;margin:9px 0;background:#e2e9db;border-radius:5px}.warn{color:#98472e}body:has(dialog[open]){overflow:hidden}
+@media(min-width:1550px){.mapwrap{height:550px}}@media(max-width:900px){.atlas{gap:14px;grid-template-columns:minmax(0,1.4fr) minmax(245px,1fr)}.collection{padding:15px 14px 0}.listenbox{margin-inline:-14px;padding:13px 14px}.deck{padding:13px;gap:10px}.record{gap:7px}.deck strong{font-size:18px}.time{font-size:12px}}
+@media(max-width:700px){.topin{height:53px;gap:10px}.brand{font-size:21px}.branddesc{display:none}.toptools{gap:12px}.intro{padding:22px 0 14px;align-items:flex-start;flex-wrap:wrap;gap:12px}h1{font-size:clamp(39px,10vw,58px)}.intro p{font-size:15px;line-height:1.35}.add{padding:8px 13px;font-size:14px}.sections{margin-bottom:13px}.sections>div{gap:15px}.sections button{font-size:14px;gap:5px}.sections .filebtn{font-size:13px}.sections button svg{width:16px}.atlas{grid-template-columns:1fr}.mapwrap{height:clamp(310px,45vh,410px)}.deck{min-height:70px}.deckmeta{font-size:10px}.play{width:40px;height:40px}.collection{padding:16px 16px 0}.listenbox{margin-inline:-16px;padding:14px 16px}.collection h2{font-size:26px}.switch{margin-top:12px}.toptools button{font-size:13px}.twocol{grid-template-columns:1fr}.mixwrap{padding:16px}.paneltitle{flex-wrap:wrap}footer{font-size:12px}.maplabel{top:9px;left:9px}.brand svg{width:29px}}
+
+.guide h3,.formgrid h3{font:500 21px var(--display);margin:4px 0 6px}.guide p+h3{margin-top:20px}.guide a{color:#306747}.field textarea{font:inherit;font-weight:400;line-height:1.4;padding:8px 10px;border:1px solid #bdc7b7;border-radius:4px;resize:vertical;width:100%;min-height:52px}.note{font-size:14px;padding-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}.note b{display:block;color:#425a48;font-size:13px}.note div{line-height:1.4}.field input[readonly]{font-family:ui-monospace,monospace;font-size:13px}
+
+.sculpture-toolbar,.sculpture-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#fbfbf4}
+.sculpture-toolbar{justify-content:space-between;border-bottom:1px solid #c8cec0}
+.sculpture-title{display:flex;align-items:center;gap:7px;font:600 17px var(--display)}
+.sculpture-title svg{width:21px;height:21px}
+.sculpture-modes{display:inline-flex;background:#e9ede1;border-radius:5px;padding:3px;gap:1px}
+.sculpture-modes button{padding:6px 11px;border-radius:3px;font:600 14px var(--sans)}
+.sculpture-modes button[aria-pressed=true]{background:var(--forest);color:#fff}
+.sculpture-controls{border-top:1px solid #b5c1ae;gap:7px}
+.sculpture-controls button{padding:7px 11px;border:1px solid #bdc8b8;border-radius:4px;background:#fffef8;font:600 14px var(--sans);display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.sculpture-controls button svg{width:15px;height:15px}
+.sculpture-controls button.sc-play{background:#294936;color:#fff;border-color:#294936}
+.sculpture-controls button[aria-pressed=true].sc-loop{background:#dce8cc;border-color:#94aa85}
+.sculpture-controls .sc-meta{font:500 13px var(--sans);color:var(--mute);margin-left:auto}
+.sculpture-help{margin:0;padding:1px 14px 10px;background:#fbfbf4;font:14px/1.4 var(--sans);color:var(--mute)}
+.sc-photos,.sc-stone,.sc-surface{position:absolute;inset:0;width:100%;height:100%}
+.sc-photos,.sc-stone{pointer-events:none}
+.sc-photos img{position:absolute;width:46px;height:36px;object-fit:cover;border:2px solid #fbf5de;border-radius:3px;box-shadow:0 2px 5px #18231e70;transform:translate(10px,-100%) rotate(3deg)}
+.sc-surface{touch-action:none;cursor:crosshair;outline-offset:-4px!important}
+.sc-starter{position:absolute;pointer-events:none;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;color:#e9e5ce;text-shadow:0 1px 5px #151b15;text-wrap:balance;font:italic 24px/1.2 var(--display);width:min(70%,330px)}
+.sc-starter .sc-chisel{display:block;margin:0 auto 6px;width:42px;height:32px;opacity:.75}
+.mapwrap.sc-active .maplabel,.mapwrap.sc-active .north,.mapwrap.sc-active .scale,.mapwrap.sc-active .zoomtools,.mapwrap.sc-active .credit{z-index:2}
+.mapwrap.sc-covered .north{color:#e3e6d9}
+.mapwrap.sc-covered .north svg{filter:drop-shadow(0 0 1px #d6e1cb)}
+.mapwrap.sc-covered .scale{color:#eff0de;border-color:#dde2ce;text-shadow:0 1px 3px #28362c}
+.mapwrap.sc-covered .maplabel{background:#303a32e8;color:#ececda;border-color:#778072}
+.mapwrap.sc-covered .maplabeldot{background:#dea568}
+@media(max-width:620px){.sculpture-toolbar,.sculpture-controls{padding:8px}.sculpture-modes button,.sculpture-controls button{padding:6px 8px;min-height:36px}.sculpture-help{padding:0 9px 8px}.sculpture-controls .sc-meta{margin-left:0}.sculpture-title{font-size:16px}.sc-starter{font-size:21px}}
+</style></head>
+<body>
+<header class="top"><div class="topin"><div class="brand"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 16v4m5-11v18m5-23v28m5-21v14m5-24v34m5-27v20m5-16v12m5-19v26m5-17v8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>MusEDLab</span></div><span class="branddesc" data-en="Field Recordings" data-zh="田野录音"></span><div class="toptools"><button id="guideBtn"><i data-icon="book"></i><span data-en="Field guide" data-zh="工作坊指南"></span></button><button id="langBtn" lang="zh">中文</button></div></div></header>
+<main>
+<div class="intro"><div><div class="eyebrow"><span class="smallline"></span><span data-en="SHANGHAI  /  静安雕塑公园" data-zh="上海  /  JING’AN SCULPTURE PARK"></span></div><h1 data-en="Jing’an Sound Atlas" data-zh="静安声音地图集"></h1><p data-en="A listening map of Jing’an Sculpture Park, made one sound at a time." data-zh="走进静安雕塑公园，用一段段录音绘出大家的声音地图。"></p></div><button class="add" id="addBtn"><i data-icon="plus"></i><span data-en="Add a recording" data-zh="添加录音"></span></button></div>
+<nav class="sections"><div role="group" aria-label="View"><button id="atlasTab" class="active"><i data-icon="map"></i><span data-en="Sound map" data-zh="声音地图"></span></button><button id="mixTab"><i data-icon="sliders"></i><span data-en="Mix desk" data-zh="混音台"></span></button></div><button class="filebtn" id="filesBtn"><i data-icon="folder"></i><span data-en="Workshop files" data-zh="工作坊文件"></span></button></nav>
+<section class="atlas" id="atlas"><div class="mapcol"><div class="mapwrap"><div class="mapbox" id="mainMap"></div><div class="maplabel"><span class="maplabeldot"></span><span data-en="Park map" data-zh="园区地图"></span></div><div class="north"><b> N </b><svg width="14" height="19" viewBox="0 0 14 19"><path d="M7 1L13 17L7 13Z" fill="#203c32"/><path d="M7 1L1 17L7 13Z" fill="#b3c4ac" stroke="#203c32" stroke-width=".9"/></svg></div><div class="zoomtools"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetMap" aria-label="Fit park"><i data-icon="fit"></i></button></div><div class="scale" id="scale"></div><a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div class="deck"><button class="play" id="playBtn"></button><div class="deckinfo"><div class="deckmeta" id="deckMeta"></div><strong id="deckTitle"></strong></div><div class="wavewrap"><canvas id="wave"></canvas><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Playback position"></div><span class="time" id="clock">0:00</span></div></div>
+<aside class="collection"><div class="coltitle"><h2 data-en="Field collection" data-zh="声音收藏"></h2><span id="count" class="count"></span></div><div class="switch" role="group" aria-label="Collection"><button id="demoBtn" data-en="Demo walk" data-zh="示例声景"></button><button id="workBtn" data-en="Our workshop" data-zh="工作坊作品"></button></div><div class="scope" id="scope"></div><div id="list"></div><div id="detail"></div></aside></section>
+<section id="mix" hidden></section>
+<footer><span><i data-icon="pin"></i> <span data-en="Jing’an Sculpture Park · Shanghai" data-zh="上海 · 静安雕塑公园"></span></span><button id="aboutBtn" data-en="About this atlas" data-zh="关于地图集"></button></footer>
+</main><dialog id="modal"><div class="dialoghead"><h2 id="modalTitle"></h2><button id="closeModal" class="iconbtn"></button></div><div id="modalBody"></div></dialog><div id="toast" role="status"></div>
+<script>/* Geographic data © OpenStreetMap contributors, ODbL 1.0. Coordinates are WGS84 longitude, latitude. */
+window.JINGAN_MAP = {"bounds":{"west":121.4559,"south":31.23455,"east":121.46215,"north":31.2389},"crs":"EPSG:4326","features":[{"kind":"block","id":431113259,"points":[[121.459536,31.235753],[121.461453,31.236431],[121.461816,31.234861],[121.460022,31.234335],[121.45981,31.235228],[121.459536,31.235753]],"zh":"静安华庭上海壹街区"},{"kind":"block","id":431888200,"points":[[121.454486,31.233956],[121.45559,31.23429],[121.456527,31.234849],[121.455756,31.236528],[121.454103,31.235976],[121.454214,31.23574],[121.453619,31.235513],[121.453247,31.235386],[121.452929,31.23519],[121.452922,31.234935],[121.452928,31.234703],[121.453353,31.234683],[121.454359,31.234624],[121.454486,31.233956]],"zh":"国际丽都城"},{"kind":"block","id":431889984,"points":[[121.456534,31.238495],[121.456786,31.238345],[121.456893,31.238233],[121.456936,31.238117],[121.456922,31.237855],[121.456925,31.237542],[121.456932,31.237411],[121.457107,31.237125],[121.456797,31.236936],[121.456555,31.236857],[121.45638,31.237237],[121.456284,31.237676],[121.456146,31.238208],[121.456534,31.238495]],"zh":"达安城"},{"kind":"block","id":451328469,"points":[[121.455015,31.233875],[121.455449,31.233148],[121.45685,31.233676],[121.456687,31.233988],[121.456404,31.234564],[121.45568,31.234165],[121.455394,31.23404],[121.455015,31.233875]],"zh":"西王小区"},{"kind":"block","id":475044373,"points":[[121.460794,31.238708],[121.46193,31.236868],[121.462043,31.236819],[121.463765,31.237424],[121.463267,31.238236],[121.46266,31.239525],[121.462552,31.239588],[121.460846,31.238772],[121.460794,31.238708]],"zh":"三徳小区"},{"kind":"block","id":558030406,"points":[[121.461638,31.240763],[121.461089,31.240445],[121.460261,31.240238],[121.460192,31.240165],[121.460155,31.240084],[121.460141,31.239992],[121.460727,31.238801],[121.462429,31.239649],[121.462445,31.239704],[121.461836,31.240697],[121.461782,31.240734],[121.46171,31.240759],[121.461638,31.240763]],"zh":"新昌城"},{"kind":"block","id":1200057288,"points":[[121.457956,31.234469],[121.457561,31.23431],[121.457263,31.234913],[121.457707,31.235078],[121.457956,31.234469]],"zh":"上外静安外国语中学"},{"kind":"block","id":1200087876,"points":[[121.458411,31.234962],[121.459234,31.235375],[121.459161,31.235514],[121.45944,31.235613],[121.45965,31.235283],[121.458565,31.234738],[121.458411,31.234962]],"zh":"上外静安外国语小学"},{"kind":"block","id":1200088722,"points":[[121.461262,31.234553],[121.461773,31.234703],[121.461849,31.234689],[121.462062,31.233601],[121.461645,31.233517],[121.461262,31.234553]],"zh":"修德新村"},{"kind":"block","id":1201386144,"points":[[121.457607,31.236571],[121.45634,31.236172],[121.456171,31.236536],[121.456199,31.236601],[121.45683,31.236829],[121.457189,31.237061],[121.457554,31.236672],[121.457607,31.236571]],"zh":"育才初级中学"},{"kind":"block","id":1460069700,"points":[[121.458321,31.237814],[121.458036,31.237702],[121.457862,31.237612],[121.457633,31.237466],[121.457415,31.23732],[121.457301,31.237237],[121.457236,31.237233],[121.45717,31.237273],[121.457083,31.237399],[121.457051,31.237538],[121.457045,31.237731],[121.457059,31.238063],[121.457036,31.238193],[121.456979,31.238301],[121.456904,31.238396],[121.456715,31.238532],[121.457287,31.239051],[121.457413,31.239141],[121.457577,31.239208],[121.458321,31.237814]],"zh":"博华广场"},{"kind":"park","id":404696024,"points":[[121.458476,31.237736],[121.458131,31.237608],[121.457782,31.237439],[121.45748,31.237259],[121.457189,31.237061],[121.457554,31.236672],[121.457607,31.236571],[121.457768,31.23626],[121.457585,31.236178],[121.457735,31.235926],[121.457133,31.235699],[121.456623,31.235481],[121.456778,31.23533],[121.457014,31.235],[121.459316,31.23583],[121.459349,31.235842],[121.459432,31.235872],[121.461343,31.236579],[121.461418,31.236722],[121.461391,31.236888],[121.460825,31.237881],[121.460552,31.238354],[121.460434,31.238428],[121.460276,31.238403],[121.458476,31.237736]],"name":"Jing'an Sculpture Garden","zh":"静安雕塑公园"},{"kind":"grass","id":407469555,"points":[[121.459161,31.236945],[121.459352,31.237133],[121.459491,31.237001],[121.459553,31.236835],[121.459457,31.236594],[121.459304,31.236484],[121.459293,31.236356],[121.459371,31.236124],[121.458941,31.236434],[121.45899,31.236521],[121.459006,31.236725],[121.459175,31.236867],[121.459161,31.236945]]},{"kind":"grass","id":407469557,"points":[[121.460036,31.236907],[121.460179,31.236924],[121.460361,31.236946],[121.460385,31.236802],[121.460039,31.236765],[121.460036,31.236907]]},{"kind":"grass","id":437450614,"points":[[121.459718,31.236165],[121.459774,31.236242],[121.459862,31.236229],[121.459912,31.2361],[121.459886,31.23609],[121.459718,31.236165]]},{"kind":"grass","id":437450615,"points":[[121.460125,31.236349],[121.460128,31.236428],[121.460156,31.23647],[121.460313,31.23645],[121.460398,31.236395],[121.460269,31.236318],[121.460125,31.236349]]},{"kind":"grass","id":437450616,"points":[[121.460342,31.236431],[121.460398,31.236395],[121.460575,31.2364],[121.460584,31.236434],[121.460565,31.236489],[121.460395,31.236476],[121.460342,31.236431]]},{"kind":"grass","id":437450617,"points":[[121.460395,31.236476],[121.460437,31.236511],[121.460565,31.236489],[121.460395,31.236476]]},{"kind":"grass","id":437450618,"points":[[121.460742,31.236483],[121.460747,31.236584],[121.460765,31.236583],[121.460768,31.236553],[121.460774,31.236481],[121.460746,31.236483],[121.460742,31.236483]]},{"kind":"grass","id":437450619,"points":[[121.460768,31.236553],[121.460774,31.236481],[121.460746,31.236483],[121.460742,31.236483],[121.460746,31.23643],[121.460988,31.236489],[121.460963,31.236522],[121.460833,31.236556],[121.460815,31.23656],[121.460768,31.236553]]},{"kind":"building","id":369342452,"points":[[121.461536,31.235086],[121.461562,31.235043],[121.461573,31.23501],[121.461581,31.234961],[121.461577,31.234927],[121.461555,31.234867],[121.46153,31.234828],[121.461464,31.234791],[121.46141,31.234772],[121.461366,31.234878],[121.46137,31.234942],[121.461381,31.234976],[121.461409,31.235019],[121.461433,31.235045],[121.461477,31.235071],[121.461536,31.235086]]},{"kind":"building","id":369342454,"points":[[121.461004,31.235213],[121.461099,31.235264],[121.461083,31.235287],[121.461143,31.235319],[121.461163,31.235292],[121.46125,31.235339],[121.461223,31.235376],[121.461331,31.235434],[121.461348,31.235411],[121.461424,31.235452],[121.461474,31.235384],[121.461442,31.235367],[121.461484,31.235309],[121.461222,31.235167],[121.461207,31.235187],[121.461075,31.235116],[121.461004,31.235213]]},{"kind":"building","id":369342455,"points":[[121.4599,31.23529],[121.460021,31.235337],[121.460163,31.235388],[121.460287,31.235401],[121.460376,31.235407],[121.460467,31.235409],[121.460551,31.235404],[121.460651,31.235389],[121.460637,31.235259],[121.460522,31.235274],[121.460436,31.235278],[121.460317,31.23528],[121.46025,31.235277],[121.460184,31.235265],[121.460108,31.235241],[121.460063,31.235226],[121.459961,31.235177],[121.4599,31.23529]]},{"kind":"building","id":369342456,"points":[[121.456319,31.235013],[121.456378,31.23495],[121.456337,31.234922],[121.456404,31.23485],[121.456274,31.234762],[121.456243,31.234795],[121.456211,31.234773],[121.456237,31.234745],[121.456114,31.234662],[121.456098,31.234679],[121.456053,31.234649],[121.456079,31.234621],[121.45595,31.234534],[121.455935,31.23455],[121.455901,31.234527],[121.45592,31.234506],[121.455778,31.234409],[121.455643,31.234555],[121.456319,31.235013]]},{"kind":"building","id":369342457,"points":[[121.456153,31.235377],[121.456224,31.235258],[121.456164,31.235231],[121.456194,31.235181],[121.456018,31.235104],[121.456005,31.235126],[121.455842,31.235054],[121.455865,31.235016],[121.455701,31.234944],[121.455662,31.235007],[121.455608,31.234983],[121.455539,31.235098],[121.455628,31.235137],[121.455613,31.235162],[121.455761,31.235228],[121.455786,31.235187],[121.455949,31.235259],[121.455925,31.235299],[121.456076,31.235365],[121.456086,31.235348],[121.456153,31.235377]]},{"kind":"building","id":369342494,"points":[[121.460656,31.235988],[121.460756,31.23589],[121.460427,31.235643],[121.460327,31.235741],[121.460656,31.235988]]},{"kind":"building","id":369342496,"points":[[121.458442,31.234474],[121.458595,31.234554],[121.45868,31.234434],[121.458528,31.234355],[121.458442,31.234474]]},{"kind":"building","id":369342504,"points":[[121.459216,31.234767],[121.459491,31.234913],[121.459667,31.23467],[121.459391,31.234525],[121.459216,31.234767]]},{"kind":"building","id":369342527,"points":[[121.459017,31.234782],[121.459153,31.234575],[121.458902,31.234455],[121.458767,31.234663],[121.459017,31.234782]]},{"kind":"building","id":369342545,"points":[[121.460596,31.234658],[121.461281,31.234832],[121.461313,31.234739],[121.460628,31.234565],[121.460596,31.234658]]},{"kind":"building","id":369342563,"points":[[121.461366,31.234878],[121.461281,31.234832],[121.461313,31.234739],[121.46141,31.234772],[121.461366,31.234878]]},{"kind":"building","id":369342584,"points":[[121.462344,31.236321],[121.462517,31.235909],[121.462313,31.235846],[121.462159,31.236211],[121.46214,31.236258],[121.462344,31.236321]]},{"kind":"building","id":369342603,"points":[[121.460963,31.236087],[121.461364,31.235853],[121.461332,31.235813],[121.461376,31.235787],[121.461326,31.235723],[121.460935,31.235951],[121.460983,31.236011],[121.460928,31.236043],[121.460963,31.236087]]},{"kind":"building","id":431888199,"points":[[121.455227,31.235985],[121.455246,31.236097],[121.455389,31.236134],[121.455602,31.236035],[121.45583,31.235995],[121.455981,31.235873],[121.45588,31.23578],[121.455637,31.235926],[121.455451,31.235985],[121.455227,31.235985]]},{"kind":"building","id":431889979,"points":[[121.45648,31.237143],[121.456701,31.237219],[121.456754,31.237106],[121.456719,31.237091],[121.456738,31.237048],[121.456768,31.236982],[121.456633,31.236942],[121.456583,31.237055],[121.456526,31.237033],[121.45648,31.237143]]},{"kind":"building","id":431889980,"points":[[121.456532,31.23758],[121.456752,31.237656],[121.456806,31.237543],[121.45677,31.237528],[121.45682,31.237418],[121.456685,31.237379],[121.456635,31.237492],[121.456578,31.23747],[121.456532,31.23758]]},{"kind":"building","id":431889981,"points":[[121.456572,31.238043],[121.456809,31.23805],[121.456814,31.237928],[121.456775,31.237924],[121.456778,31.237807],[121.456635,31.237809],[121.456633,31.23793],[121.456571,31.237926],[121.456572,31.238043]]},{"kind":"building","id":431889982,"points":[[121.456346,31.238347],[121.456581,31.238317],[121.45656,31.238197],[121.456521,31.238199],[121.456499,31.238083],[121.456359,31.238107],[121.456382,31.238226],[121.456321,31.238232],[121.456346,31.238347]]},{"kind":"building","id":431889983,"points":[[121.456701,31.237219],[121.456914,31.237292],[121.456986,31.237131],[121.456738,31.237048],[121.456719,31.237091],[121.456754,31.237106],[121.456701,31.237219]]},{"kind":"building","id":437447885,"points":[[121.457099,31.234829],[121.457014,31.234761],[121.456997,31.234666],[121.45719,31.234294],[121.457479,31.234404],[121.457232,31.234879],[121.457099,31.234829]],"name":"Shanghai Pudong Development Bank","zh":"上海浦东发展银行"},{"kind":"building","id":437447886,"points":[[121.457451,31.234853],[121.457483,31.234793],[121.457446,31.234778],[121.457473,31.234728],[121.457588,31.234772],[121.45757,31.234805],[121.457732,31.234867],[121.457756,31.23482],[121.457791,31.234834],[121.457732,31.234946],[121.457704,31.234935],[121.457697,31.234948],[121.457451,31.234853]]},{"kind":"building","id":440180214,"points":[[121.460034,31.23456],[121.460117,31.234505],[121.460227,31.234475],[121.460519,31.234551],[121.460492,31.234632],[121.460451,31.234752],[121.46039,31.234627],[121.460074,31.23474],[121.460135,31.234865],[121.459961,31.23481],[121.460034,31.23456]]},{"kind":"building","id":440180215,"points":[[121.460135,31.234865],[121.460451,31.234752],[121.46039,31.234627],[121.460074,31.23474],[121.460135,31.234865]]},{"kind":"building","id":745219322,"points":[[121.458521,31.238676],[121.458462,31.238657],[121.458416,31.23876],[121.458475,31.238779],[121.458459,31.238816],[121.458724,31.238901],[121.458805,31.238716],[121.458541,31.238631],[121.458521,31.238676]],"name":"St. Teresa Church","zh":"大田路天主堂"},{"kind":"building","id":745219323,"points":[[121.457628,31.238257],[121.457244,31.238126],[121.457007,31.238634],[121.457391,31.238765],[121.457628,31.238257]]},{"kind":"building","id":745219324,"points":[[121.457291,31.237335],[121.457163,31.237616],[121.457249,31.237645],[121.457125,31.237917],[121.457837,31.238155],[121.457928,31.237955],[121.457876,31.237938],[121.457949,31.23778],[121.45783,31.23774],[121.457871,31.23765],[121.457631,31.23757],[121.457646,31.237538],[121.457452,31.237474],[121.457485,31.2374],[121.457291,31.237335]]},{"kind":"building","id":859088438,"points":[[121.462304,31.237021],[121.462354,31.236927],[121.462132,31.23684],[121.462072,31.236831],[121.462009,31.23684],[121.461954,31.23687],[121.461917,31.236917],[121.461836,31.237063],[121.461957,31.237112],[121.462039,31.236967],[121.462082,31.236935],[121.462304,31.237021]]},{"kind":"building","id":859088439,"points":[[121.461791,31.237151],[121.461833,31.23717],[121.461853,31.237139],[121.461917,31.237168],[121.461935,31.23714],[121.461871,31.237111],[121.46183,31.237091],[121.461791,31.237151]]},{"kind":"building","id":859088440,"points":[[121.462006,31.237235],[121.462141,31.237299],[121.462194,31.237217],[121.462059,31.237153],[121.462006,31.237235]]},{"kind":"building","id":859088442,"points":[[121.462076,31.23714],[121.462215,31.237191],[121.462283,31.237057],[121.462144,31.237005],[121.462076,31.23714]]},{"kind":"building","id":859088448,"points":[[121.46192,31.237384],[121.462037,31.237443],[121.462122,31.237322],[121.462005,31.237262],[121.46192,31.237384]]},{"kind":"building","id":859088449,"points":[[121.462072,31.237458],[121.4622,31.237519],[121.46228,31.237396],[121.462151,31.237335],[121.462072,31.237458]]},{"kind":"building","id":859088450,"points":[[121.461983,31.237634],[121.462108,31.237682],[121.46217,31.237565],[121.462045,31.237516],[121.461983,31.237634]]},{"kind":"building","id":859088451,"points":[[121.461808,31.237556],[121.461932,31.237617],[121.462019,31.237486],[121.461895,31.237425],[121.461808,31.237556]]},{"kind":"building","id":859088453,"points":[[121.461616,31.237485],[121.461763,31.237547],[121.46182,31.237449],[121.461672,31.237387],[121.461616,31.237485]]},{"kind":"building","id":859088456,"points":[[121.462129,31.237721],[121.462308,31.237798],[121.462375,31.237684],[121.462196,31.237607],[121.462129,31.237721]]},{"kind":"building","id":859088460,"points":[[121.461483,31.2376],[121.461698,31.237682],[121.461757,31.237571],[121.461541,31.237489],[121.461483,31.2376]]},{"kind":"building","id":859088461,"points":[[121.461389,31.237756],[121.461604,31.237838],[121.461671,31.23771],[121.461456,31.237628],[121.461389,31.237756]]},{"kind":"building","id":859088475,"points":[[121.461193,31.238051],[121.46125,31.238078],[121.461379,31.23788],[121.461412,31.23787],[121.461441,31.237871],[121.461476,31.237817],[121.461433,31.237813],[121.461372,31.237826],[121.461322,31.237853],[121.461193,31.238051]]},{"kind":"building","id":859088476,"points":[[121.461439,31.237904],[121.461557,31.23796],[121.461611,31.237877],[121.461493,31.237821],[121.461439,31.237904]]},{"kind":"building","id":859088477,"points":[[121.461338,31.237979],[121.461515,31.238059],[121.461556,31.237993],[121.461379,31.237913],[121.461338,31.237979]]},{"kind":"building","id":859088478,"points":[[121.461276,31.238089],[121.461488,31.238192],[121.461547,31.238104],[121.461335,31.238],[121.461276,31.238089]]},{"kind":"building","id":859088479,"points":[[121.461579,31.237979],[121.461676,31.238019],[121.461727,31.237929],[121.461631,31.237889],[121.461579,31.237979]]},{"kind":"building","id":859088480,"points":[[121.46169,31.238029],[121.46179,31.238073],[121.461847,31.237977],[121.461746,31.237933],[121.46169,31.238029]]},{"kind":"building","id":859088481,"points":[[121.461808,31.238082],[121.461936,31.238132],[121.461989,31.238034],[121.46186,31.237984],[121.461808,31.238082]]},{"kind":"building","id":859088482,"points":[[121.461962,31.238145],[121.462074,31.238191],[121.462129,31.238092],[121.462017,31.238046],[121.461962,31.238145]]},{"kind":"building","id":859088484,"points":[[121.462045,31.238285],[121.462339,31.238412],[121.462385,31.238334],[121.462091,31.238206],[121.462045,31.238285]]},{"kind":"building","id":859088496,"points":[[121.462035,31.238319],[121.461987,31.238407],[121.462267,31.238521],[121.462316,31.238434],[121.462035,31.238319]]},{"kind":"building","id":859088497,"points":[[121.461951,31.238418],[121.461905,31.238502],[121.462202,31.238622],[121.462249,31.238538],[121.461951,31.238418]]},{"kind":"building","id":859088498,"points":[[121.462017,31.238565],[121.461983,31.238624],[121.462099,31.238674],[121.462134,31.238616],[121.462017,31.238565]]},{"kind":"building","id":859088499,"points":[[121.461879,31.238505],[121.461846,31.238556],[121.461951,31.238604],[121.461983,31.238552],[121.461879,31.238505]]},{"kind":"building","id":859088505,"points":[[121.461406,31.238425],[121.461526,31.238482],[121.461592,31.238381],[121.461473,31.238324],[121.461406,31.238425]]},{"kind":"building","id":859088506,"points":[[121.461487,31.238301],[121.461624,31.238374],[121.461702,31.238268],[121.461565,31.238195],[121.461487,31.238301]]},{"kind":"building","id":859088507,"points":[[121.461142,31.238225],[121.461267,31.238285],[121.461354,31.238152],[121.46123,31.238092],[121.461142,31.238225]]},{"kind":"building","id":859088508,"points":[[121.461276,31.238309],[121.461404,31.238372],[121.461498,31.238232],[121.46137,31.238169],[121.461276,31.238309]]},{"kind":"building","id":859088509,"points":[[121.461087,31.238468],[121.461161,31.238503],[121.461264,31.238341],[121.461191,31.238307],[121.461087,31.238468]]},{"kind":"building","id":859088510,"points":[[121.461298,31.23855],[121.461442,31.238619],[121.461513,31.238511],[121.461369,31.238442],[121.461298,31.23855]]},{"kind":"building","id":859088511,"points":[[121.460965,31.238416],[121.46104,31.238451],[121.461151,31.238279],[121.461075,31.238244],[121.460965,31.238416]]},{"kind":"building","id":859088512,"points":[[121.461335,31.238695],[121.461433,31.238743],[121.46149,31.238656],[121.461392,31.238609],[121.461335,31.238695]]},{"kind":"building","id":859088513,"points":[[121.46118,31.238623],[121.461309,31.238684],[121.461356,31.238611],[121.461227,31.23855],[121.46118,31.238623]]},{"kind":"building","id":859088514,"points":[[121.46098,31.23853],[121.461152,31.238607],[121.46119,31.238545],[121.461018,31.238468],[121.46098,31.23853]]},{"kind":"building","id":859088515,"points":[[121.460847,31.238619],[121.461066,31.238717],[121.461125,31.238621],[121.460907,31.238522],[121.460847,31.238619]]},{"kind":"building","id":859088516,"points":[[121.460819,31.238729],[121.46101,31.238818],[121.461061,31.238737],[121.460871,31.238648],[121.460819,31.238729]]},{"kind":"building","id":859088519,"points":[[121.46212,31.238737],[121.462239,31.238792],[121.462302,31.238694],[121.462183,31.238638],[121.46212,31.238737]]},{"kind":"building","id":859088520,"points":[[121.462065,31.238801],[121.46219,31.238869],[121.462227,31.238818],[121.462103,31.23875],[121.462065,31.238801]]},{"kind":"building","id":859088527,"points":[[121.461558,31.238171],[121.461979,31.23836],[121.462067,31.238215],[121.461646,31.238027],[121.461558,31.238171]]},{"kind":"building","id":859088528,"points":[[121.461633,31.238422],[121.461829,31.238532],[121.461934,31.238394],[121.461739,31.238284],[121.461633,31.238422]]},{"kind":"building","id":859088529,"points":[[121.46151,31.238557],[121.462017,31.238818],[121.462092,31.238711],[121.461586,31.238449],[121.46151,31.238557]]},{"kind":"building","id":859088530,"points":[[121.461915,31.23897],[121.461994,31.238851],[121.461552,31.238633],[121.461472,31.238752],[121.461915,31.23897]]},{"kind":"building","id":859088532,"points":[[121.461991,31.238955],[121.462601,31.239248],[121.462671,31.239142],[121.462061,31.238849],[121.461991,31.238955]]},{"kind":"building","id":859088534,"points":[[121.461114,31.238776],[121.461806,31.239131],[121.461892,31.239009],[121.4612,31.238654],[121.461114,31.238776]]},{"kind":"building","id":859088535,"points":[[121.461066,31.238832],[121.461757,31.23919],[121.461788,31.239145],[121.461097,31.238787],[121.461066,31.238832]]},{"kind":"building","id":1200032239,"points":[[121.457841,31.234879],[121.458252,31.235038],[121.458184,31.235167],[121.457773,31.235008],[121.457841,31.234879]]},{"kind":"building","id":1200057148,"points":[[121.457857,31.234607],[121.457546,31.234482],[121.457624,31.23434],[121.45773,31.234383],[121.45772,31.234403],[121.457924,31.234486],[121.457857,31.234607]]},{"kind":"building","id":1200057153,"points":[[121.458225,31.234487],[121.458156,31.234451],[121.458167,31.234435],[121.458068,31.234382],[121.457962,31.23453],[121.458015,31.234556],[121.458096,31.234496],[121.458185,31.234542],[121.458225,31.234487]]},{"kind":"building","id":1200057154,"points":[[121.459018,31.23506],[121.458542,31.234819],[121.458467,31.234928],[121.458943,31.235168],[121.459018,31.23506]]},{"kind":"building","id":1200057155,"points":[[121.457971,31.234549],[121.458451,31.234792],[121.458377,31.234899],[121.457896,31.234656],[121.457971,31.234549]]},{"kind":"building","id":1200057156,"points":[[121.458318,31.235165],[121.459159,31.235467],[121.459186,31.235414],[121.459074,31.235318],[121.458819,31.235228],[121.458597,31.235112],[121.458575,31.235104],[121.458383,31.235034],[121.458318,31.235165]]},{"kind":"building","id":1200057157,"points":[[121.459267,31.235193],[121.459347,31.235222],[121.45934,31.235236],[121.459411,31.235261],[121.459397,31.235291],[121.459458,31.235313],[121.459446,31.235338],[121.459521,31.235365],[121.459496,31.235417],[121.45941,31.235387],[121.459359,31.235493],[121.459259,31.235457],[121.459289,31.235396],[121.459336,31.235413],[121.459357,31.235369],[121.459278,31.235341],[121.459304,31.235288],[121.459233,31.235263],[121.459267,31.235193]]},{"kind":"building","id":1200441256,"points":[[121.458271,31.23501],[121.458081,31.234933],[121.458132,31.234841],[121.458316,31.234928],[121.458271,31.23501]]},{"kind":"building","id":1200441257,"points":[[121.458132,31.234841],[121.457994,31.234772],[121.457934,31.234876],[121.458081,31.234933],[121.458132,31.234841]]},{"kind":"building","id":1200441258,"points":[[121.457864,31.23472],[121.457961,31.234769],[121.457998,31.234717],[121.4579,31.234668],[121.457864,31.23472]]},{"kind":"building","id":1547612118,"points":[[121.455544,31.23882],[121.455596,31.238737],[121.456059,31.238951],[121.456007,31.239034],[121.455544,31.23882]]},{"kind":"museum","id":425762388,"points":[[121.457283,31.237073],[121.457437,31.237188],[121.457615,31.237316],[121.457804,31.237434],[121.457935,31.237492],[121.458176,31.237603],[121.458354,31.237671],[121.458532,31.237242],[121.458623,31.237045],[121.458724,31.236844],[121.458742,31.236805],[121.45856,31.23672],[121.458533,31.236756],[121.458344,31.236681],[121.458347,31.23677],[121.458338,31.236816],[121.458311,31.236904],[121.458279,31.236975],[121.4582,31.237022],[121.458125,31.237029],[121.458069,31.237012],[121.45799,31.236961],[121.457939,31.236887],[121.457903,31.236799],[121.457895,31.236721],[121.457915,31.23663],[121.457951,31.236545],[121.458026,31.236434],[121.458034,31.236427],[121.458113,31.236366],[121.4582,31.236315],[121.458319,31.236285],[121.458338,31.236279],[121.458113,31.236093],[121.458034,31.236147],[121.457975,31.2362],[121.457901,31.236276],[121.457854,31.236347],[121.457807,31.236445],[121.457768,31.23657],[121.457765,31.236668],[121.457768,31.236732],[121.457678,31.236752],[121.457681,31.236637],[121.457552,31.236775],[121.457283,31.237073]],"name":"Shanghai Natural History Museum","zh":"上海自然博物馆"},{"kind":"water","id":437450607,"points":[[121.458858,31.236384],[121.458907,31.236427],[121.459324,31.236076],[121.459275,31.236034],[121.458858,31.236384]]},{"kind":"water","id":437454741,"points":[[121.458321,31.23667],[121.458322,31.236622],[121.458293,31.236571],[121.458311,31.236525],[121.458315,31.236503],[121.458378,31.236458],[121.458442,31.236392],[121.458341,31.236297],[121.458315,31.236294],[121.458217,31.236324],[121.45813,31.236371],[121.458045,31.236456],[121.458106,31.236487],[121.458166,31.236552],[121.458232,31.23658],[121.458269,31.236654],[121.458321,31.23667]]},{"kind":"road","id":12107082,"points":[[121.462007,31.236003],[121.461888,31.236404],[121.461815,31.236649],[121.461693,31.236933],[121.460874,31.238382],[121.460669,31.238725],[121.460234,31.239594],[121.46,31.240039],[121.45989,31.240288]],"name":"North Chengdu Road","zh":"成都北路","class":"primary"},{"kind":"road","id":12262310,"points":[[121.457606,31.24598],[121.457609,31.245683],[121.457632,31.245331],[121.457692,31.245009],[121.457863,31.244405],[121.457963,31.244152],[121.458036,31.244007],[121.458673,31.242429],[121.459379,31.240774],[121.459648,31.240175],[121.460385,31.238811],[121.461018,31.237758],[121.461506,31.236853],[121.461604,31.23661],[121.461676,31.236379],[121.461738,31.236107],[121.461926,31.235191],[121.4621,31.234213],[121.462155,31.23397],[121.462262,31.233496],[121.462304,31.233252],[121.462348,31.232985],[121.462371,31.232729],[121.462399,31.232036],[121.462507,31.230521],[121.462563,31.22993],[121.462658,31.229298],[121.462735,31.228934],[121.462796,31.22872],[121.462902,31.228431],[121.46301,31.228185],[121.463177,31.227881],[121.463395,31.227568],[121.463583,31.227338]],"name":"North-South Elevated Road","zh":"南北高架路","class":"trunk"},{"kind":"road","id":39223965,"points":[[121.456029,31.241621],[121.456454,31.241035],[121.456815,31.240535],[121.456839,31.240501],[121.457246,31.239885],[121.457551,31.239421],[121.457602,31.239325],[121.458054,31.238491],[121.458094,31.238418],[121.458421,31.237767]],"name":"Datian Road","zh":"大田路","class":"residential"},{"kind":"road","id":39223967,"points":[[121.461764,31.240971],[121.462532,31.239666],[121.462665,31.23962],[121.462865,31.239218],[121.462942,31.239026],[121.463153,31.23858],[121.463236,31.238404],[121.463279,31.238313],[121.463606,31.237827],[121.463881,31.237368]],"name":"Xinchang Road","zh":"新昌路","class":"residential"},{"kind":"road","id":39838882,"points":[[121.45755,31.232879],[121.457769,31.233095],[121.458123,31.233277],[121.458889,31.233673],[121.459379,31.233913],[121.459429,31.233939],[121.459927,31.234197],[121.460004,31.234251],[121.460073,31.234296],[121.460725,31.234498],[121.461683,31.234783],[121.461874,31.234842]],"name":"Fengyang Road","zh":"凤阳路","class":"tertiary"},{"kind":"road","id":47267012,"points":[[121.455541,31.237444],[121.455699,31.237116],[121.455947,31.236575],[121.456135,31.23614],[121.456301,31.235726]],"name":"Shimen No. 2 Road","zh":"石门二路","class":"secondary"},{"kind":"road","id":47267013,"points":[[121.456192,31.236661],[121.456037,31.236991],[121.455696,31.23764],[121.455617,31.237693]],"name":"Shimen No. 2 Road","zh":"石门二路","class":"secondary"},{"kind":"road","id":47267014,"points":[[121.45755,31.232879],[121.457508,31.233156],[121.45721,31.233798],[121.456842,31.234618],[121.45681,31.23485]],"name":"Shimen No. 2 Road","zh":"石门二路","class":"secondary"},{"kind":"road","id":50258377,"points":[[121.462532,31.239666],[121.461741,31.239266],[121.460669,31.238725]],"name":"Shanhaiguan Road","zh":"山海关路","class":"residential"},{"kind":"road","id":50372122,"points":[[121.459493,31.240186],[121.459359,31.240144],[121.458617,31.239967],[121.457718,31.239527],[121.457551,31.239421],[121.457272,31.239242],[121.456867,31.238912],[121.456601,31.238697],[121.456491,31.238594],[121.456031,31.238242],[121.45584,31.238058],[121.455681,31.237832],[121.455617,31.237693]],"name":"Xinzha Road","zh":"新闸路","class":"secondary"},{"kind":"road","id":50855049,"points":[[121.459493,31.240186],[121.460063,31.239224],[121.460441,31.238576],[121.460715,31.238139],[121.46096,31.237747],[121.461351,31.237043],[121.461448,31.236833],[121.461473,31.236763],[121.461549,31.236554]],"name":"North Chengdu Road","zh":"成都北路","class":"primary"},{"kind":"road","id":83563459,"points":[[121.45681,31.23485],[121.456913,31.234888],[121.458127,31.23533],[121.458169,31.235345],[121.458277,31.235382],[121.458303,31.23539]],"name":"West Beijing Road","zh":"北京西路","class":"secondary"},{"kind":"road","id":135719190,"points":[[121.457196,31.237111],[121.457013,31.237374],[121.456973,31.237465],[121.456959,31.237583],[121.456972,31.238076],[121.456954,31.238184],[121.456911,31.238273],[121.456837,31.238352],[121.45655,31.238544],[121.456518,31.238559],[121.456491,31.238594]],"name":"Cixi Road","zh":"慈溪路","class":"residential"},{"kind":"road","id":135719358,"points":[[121.458421,31.237767],[121.458817,31.237933],[121.459118,31.238042],[121.459436,31.238152],[121.459783,31.238276],[121.459971,31.238357],[121.460343,31.238517],[121.460441,31.238576]],"name":"Shanhaiguan Road","zh":"山海关路","class":"residential"},{"kind":"road","id":135719359,"points":[[121.460669,31.238725],[121.460441,31.238576]],"name":"Shanhaiguan Road","zh":"山海关路","class":"residential"},{"kind":"road","id":139756260,"points":[[121.45944,31.235726],[121.459617,31.235423],[121.459723,31.235201],[121.459982,31.234339],[121.460004,31.234251]],"name":"Datian Road","zh":"大田路","class":"residential"},{"kind":"road","id":226907342,"points":[[121.458421,31.237767],[121.458078,31.237612],[121.457719,31.237435],[121.457376,31.237232],[121.457288,31.237173],[121.457196,31.237111],[121.456806,31.236876],[121.456192,31.236661]],"name":"Shanhaiguan Road","zh":"山海关路","class":"residential"},{"kind":"road","id":437445539,"points":[[121.45058,31.232124],[121.451861,31.232608],[121.452578,31.232888],[121.453008,31.233079],[121.453822,31.233416],[121.455095,31.233964],[121.455369,31.234081],[121.455607,31.234183],[121.456375,31.234623],[121.456677,31.234782]],"name":"West Beijing Road","zh":"北京西路","class":"secondary"},{"kind":"road","id":437452572,"points":[[121.46209,31.234881],[121.462211,31.2349]],"name":"Fengyang Road","zh":"凤阳路","class":"tertiary"},{"kind":"road","id":450079470,"points":[[121.462032,31.238826],[121.462685,31.239134]],"class":"service"},{"kind":"road","id":450079478,"points":[[121.461741,31.239266],[121.461947,31.238953],[121.462032,31.238826],[121.462129,31.238679]],"class":"service"},{"kind":"road","id":450616340,"points":[[121.458795,31.234319],[121.458571,31.234631],[121.458169,31.235345]],"class":"service"},{"kind":"road","id":450616344,"points":[[121.458571,31.234631],[121.458018,31.234326],[121.4581,31.234175]],"class":"service"},{"kind":"road","id":450616345,"points":[[121.461549,31.236554],[121.461815,31.236649],[121.463347,31.237165],[121.463584,31.237247],[121.463881,31.237368]],"name":"West Beijing Road","zh":"北京西路","class":"secondary"},{"kind":"road","id":451328470,"points":[[121.456859,31.233663],[121.45685,31.233676],[121.456687,31.233988],[121.456404,31.234564],[121.456375,31.234623]],"class":"service"},{"kind":"road","id":521704034,"points":[[121.461874,31.234842],[121.462022,31.233928],[121.462151,31.233383],[121.462191,31.233129]],"class":"primary"},{"kind":"road","id":654297625,"points":[[121.455696,31.23764],[121.455774,31.237838],[121.455897,31.238018],[121.456089,31.238213],[121.456518,31.238559],[121.456806,31.238748],[121.457325,31.239169],[121.457403,31.239222],[121.457602,31.239325],[121.458388,31.239735],[121.458709,31.239898],[121.458849,31.23993],[121.459353,31.240057],[121.459493,31.240186]],"name":"Xinzha Road","zh":"新闸路","class":"secondary"},{"kind":"road","id":813852683,"points":[[121.4627,31.229839],[121.462497,31.232885],[121.462443,31.23333],[121.462405,31.233629],[121.462349,31.233906],[121.462241,31.234436],[121.46207,31.235222],[121.461861,31.236143],[121.461802,31.236397],[121.461715,31.23665],[121.461612,31.236896],[121.461127,31.237809],[121.460652,31.238545],[121.460336,31.239042],[121.460029,31.239623],[121.459778,31.240132],[121.459509,31.240804],[121.459182,31.241566],[121.458919,31.242189],[121.45881,31.242464],[121.458389,31.243523],[121.458155,31.244083],[121.458018,31.244473],[121.45791,31.24483],[121.457818,31.24521],[121.457775,31.245547],[121.457769,31.245838],[121.457785,31.246092],[121.457816,31.246367],[121.457862,31.246652],[121.457897,31.246805],[121.457934,31.247016],[121.458019,31.24742],[121.458192,31.248218]],"name":"North-South Elevated Road","zh":"南北高架路","class":"trunk"},{"kind":"road","id":1068434170,"points":[[121.461874,31.234842],[121.461953,31.234862]],"name":"Fengyang Road","zh":"凤阳路","class":"tertiary"},{"kind":"road","id":1068434171,"points":[[121.461679,31.236127],[121.461661,31.236026],[121.461732,31.235616],[121.461802,31.235238],[121.461874,31.234842]],"class":"primary"},{"kind":"road","id":1068434194,"points":[[121.461953,31.234862],[121.46209,31.234881]],"name":"Fengyang Road","zh":"凤阳路","class":"tertiary"},{"kind":"road","id":1068434195,"points":[[121.461679,31.236127],[121.461762,31.235972],[121.461953,31.234862]],"name":"North Chengdu Road","zh":"成都北路","class":"primary"},{"kind":"road","id":1068434196,"points":[[121.461953,31.234862],[121.462056,31.234262],[121.462187,31.233634],[121.462251,31.233249],[121.462322,31.232788]],"name":"North Chengdu Road","zh":"成都北路","class":"primary"},{"kind":"road","id":1068890120,"points":[[121.455494,31.237545],[121.455593,31.237495],[121.456022,31.236596],[121.456378,31.235752]],"zh":"石门二路","class":"secondary"},{"kind":"road","id":1068890121,"points":[[121.456677,31.234782],[121.45681,31.23485]],"name":"West Beijing Road","zh":"北京西路","class":"secondary"},{"kind":"road","id":1068890123,"points":[[121.4561,31.236626],[121.456062,31.236706],[121.455648,31.237576],[121.455617,31.237693]],"name":"Shimen No. 2 Road","zh":"石门二路","class":"secondary"},{"kind":"road","id":1068890124,"points":[[121.45681,31.23485],[121.456821,31.234933],[121.456817,31.234962],[121.456808,31.23503],[121.45665,31.235325],[121.456602,31.235433],[121.45655,31.235548],[121.4561,31.236626]],"name":"Shimen No. 2 Road","zh":"石门二路","class":"secondary"},{"kind":"road","id":1068890125,"points":[[121.456192,31.236661],[121.4561,31.236626]],"name":"Shanhaiguan Road","zh":"山海关路","class":"residential"},{"kind":"road","id":1068890126,"points":[[121.4561,31.236626],[121.456022,31.236596]],"name":"Shanhaiguan Road","zh":"山海关路","class":"residential"},{"kind":"road","id":1125986380,"points":[[121.461549,31.236554],[121.461595,31.236403]],"name":"North Chengdu Road","zh":"成都北路","class":"primary"},{"kind":"road","id":1125986381,"points":[[121.458303,31.23539],[121.458733,31.235544],[121.459405,31.235785]],"name":"West Beijing Road","zh":"北京西路","class":"secondary"},{"kind":"road","id":1125986383,"points":[[121.459405,31.235785],[121.45944,31.235726]],"name":"Datian Road","zh":"大田路","class":"residential"},{"kind":"road","id":1125986388,"points":[[121.461595,31.236403],[121.461609,31.236356],[121.461679,31.236127]],"name":"North Chengdu Road","zh":"成都北路","class":"primary"},{"kind":"road","id":1125986389,"points":[[121.459405,31.235785],[121.459493,31.235816],[121.461203,31.236421],[121.461549,31.236554]],"name":"West Beijing Road","zh":"北京西路","class":"secondary"},{"kind":"road","id":1125986390,"points":[[121.456378,31.235752],[121.456719,31.234944],[121.456742,31.234921],[121.45681,31.23485]],"name":"Shimen No. 2 Road","zh":"石门二路","class":"secondary"},{"kind":"road","id":1125986391,"points":[[121.456301,31.235726],[121.456646,31.234868],[121.456677,31.234782]],"name":"Shimen No. 2 Road","zh":"石门二路","class":"secondary"},{"kind":"road","id":1214520066,"points":[[121.462305,31.234921],[121.462199,31.235479],[121.462118,31.235701],[121.462007,31.236003]],"class":"primary"},{"kind":"road","id":1231065642,"points":[[121.462211,31.2349],[121.462007,31.236003]],"name":"North Chengdu Road","zh":"成都北路","class":"primary"},{"kind":"road","id":1289768781,"points":[[121.462118,31.235701],[121.462419,31.235781],[121.462639,31.235839],[121.462635,31.236269],[121.462238,31.236371]],"zh":"华盛大公馆","class":"service"},{"kind":"path","id":407469558,"points":[[121.458885,31.236705],[121.458979,31.236732],[121.458992,31.236622],[121.458948,31.236498],[121.458909,31.236434],[121.458813,31.236459],[121.458814,31.236461],[121.45888,31.236558],[121.458907,31.236643],[121.458885,31.236705]],"class":"steps"},{"kind":"path","id":425933776,"points":[[121.456646,31.234868],[121.456742,31.234921],[121.456817,31.234962],[121.457067,31.235101],[121.457209,31.235221],[121.457537,31.2355],[121.45775,31.23569],[121.457866,31.235793],[121.458096,31.236005],[121.458646,31.236513],[121.458915,31.236766],[121.459182,31.237039],[121.459318,31.237164],[121.459444,31.237289],[121.459805,31.237627],[121.459963,31.237776],[121.46024,31.238072]],"class":"footway"},{"kind":"path","id":425933777,"points":[[121.458421,31.237767],[121.458734,31.237132],[121.458915,31.236766]],"class":"footway"},{"kind":"path","id":437450609,"points":[[121.459318,31.237164],[121.459352,31.237133],[121.459491,31.237001],[121.459553,31.236835],[121.459457,31.236594],[121.459738,31.23664],[121.459763,31.23639],[121.459793,31.236383]],"class":"footway"},{"kind":"path","id":437450610,"points":[[121.460342,31.236431],[121.460395,31.236476],[121.460437,31.236511],[121.460565,31.236489],[121.460584,31.236434],[121.460575,31.2364],[121.460398,31.236395]],"class":"footway"},{"kind":"path","id":437450611,"points":[[121.460768,31.236553],[121.460765,31.236583],[121.460747,31.236584],[121.460746,31.236483],[121.460746,31.23643],[121.460988,31.236489],[121.460963,31.236522],[121.460833,31.236556],[121.460815,31.23656],[121.460768,31.236553]],"class":"footway"},{"kind":"path","id":437450612,"points":[[121.460833,31.236556],[121.460841,31.236595]],"class":"footway"},{"kind":"path","id":437450613,"points":[[121.459774,31.236242],[121.460065,31.236362],[121.460125,31.236349],[121.460269,31.236318],[121.460398,31.236395],[121.460342,31.236431],[121.460313,31.23645],[121.460156,31.23647],[121.460128,31.236428],[121.460125,31.236349]],"class":"footway"},{"kind":"path","id":437452563,"points":[[121.460841,31.236595],[121.460826,31.236661],[121.460877,31.236682],[121.460809,31.236796],[121.460637,31.236772],[121.460429,31.236743],[121.460434,31.236692],[121.460183,31.236671],[121.460169,31.236729],[121.459906,31.236709],[121.459912,31.236653],[121.460183,31.236671]],"class":"footway"},{"kind":"path","id":437452564,"points":[[121.460169,31.236729],[121.460429,31.236743]],"class":"footway"},{"kind":"path","id":437452565,"points":[[121.460637,31.236772],[121.460553,31.236995],[121.460669,31.237026]],"class":"footway"},{"kind":"path","id":442940447,"points":[[121.459493,31.235816],[121.45909,31.236148],[121.458771,31.23641],[121.458646,31.236513]],"class":"footway"},{"kind":"path","id":875146263,"points":[[121.459774,31.236242],[121.459862,31.236229],[121.459912,31.2361],[121.459886,31.23609],[121.459718,31.236165],[121.459774,31.236242]],"class":"footway"},{"kind":"path","id":875146264,"points":[[121.459793,31.236383],[121.459774,31.236242]],"class":"footway"},{"kind":"path","id":1156896105,"points":[[121.458054,31.238491],[121.45812,31.238515],[121.458449,31.238634]],"class":"path"},{"kind":"path","id":1210489070,"points":[[121.460395,31.236476],[121.460565,31.236489],[121.460711,31.236485],[121.460742,31.236483],[121.460746,31.236483],[121.460774,31.236481],[121.460768,31.236553]],"class":"footway"},{"kind":"path","id":1289661574,"points":[[121.458771,31.23641],[121.458814,31.236461]],"class":"footway"},{"kind":"path","id":1289661575,"points":[[121.457905,31.235711],[121.45909,31.236148]],"class":"footway"},{"kind":"path","id":1289661576,"points":[[121.458948,31.236498],[121.459247,31.236523],[121.459457,31.236594]],"class":"footway"},{"kind":"path","id":1289661577,"points":[[121.45775,31.23569],[121.457572,31.23584],[121.456602,31.235433]],"class":"footway"},{"kind":"path","id":1289661578,"points":[[121.457209,31.235221],[121.457446,31.23523],[121.457617,31.235334],[121.45778,31.235575],[121.45775,31.23569]],"class":"footway"},{"kind":"path","id":1289661579,"points":[[121.457866,31.235793],[121.457905,31.235711],[121.457946,31.235626]],"class":"footway"},{"kind":"path","id":1289662402,"points":[[121.458096,31.236005],[121.45785,31.236239],[121.457717,31.236557]],"class":"path"},{"kind":"path","id":1289666058,"points":[[121.459182,31.237039],[121.459044,31.237239],[121.458734,31.237132]],"class":"footway"},{"kind":"path","id":1289666059,"points":[[121.46004,31.238256],[121.460115,31.238233]],"class":"footway"},{"kind":"path","id":1289666060,"points":[[121.460332,31.238233],[121.460349,31.238276]],"class":"footway"},{"kind":"path","id":1289666061,"points":[[121.460425,31.238052],[121.460502,31.238036],[121.460715,31.238139]],"class":"footway"},{"kind":"path","id":1289666062,"points":[[121.459444,31.237289],[121.459077,31.237629],[121.459085,31.237685],[121.459559,31.237888],[121.459706,31.237951],[121.459963,31.237776]],"class":"footway"},{"kind":"path","id":1289666063,"points":[[121.46015,31.238267],[121.460332,31.238233],[121.460454,31.23811],[121.460425,31.238052],[121.460382,31.237963],[121.46024,31.238072],[121.460077,31.238196],[121.460115,31.238233],[121.46015,31.238267]],"class":"pedestrian"},{"kind":"path","id":1289666064,"points":[[121.459559,31.237888],[121.459722,31.237747],[121.459683,31.237719],[121.459805,31.237627]],"class":"footway"},{"kind":"path","id":1289666065,"points":[[121.460502,31.238036],[121.460474,31.238177],[121.460349,31.238276],[121.46014,31.238315],[121.46004,31.238256],[121.459971,31.238357]],"class":"footway"},{"kind":"path","id":1289666066,"points":[[121.460502,31.238036],[121.460982,31.237119],[121.461157,31.236786],[121.461473,31.236763]],"class":"footway"},{"kind":"path","id":1289666566,"points":[[121.460553,31.236995],[121.460168,31.236966],[121.460179,31.236924]],"class":"footway"},{"kind":"path","id":1289667290,"points":[[121.460553,31.236995],[121.460535,31.237257],[121.460175,31.237518],[121.4598,31.237131],[121.459647,31.236943],[121.459828,31.236816],[121.459738,31.23664]],"class":"footway"},{"kind":"treeRow","id":1068890116,"points":[[121.45614,31.236214],[121.456323,31.235776]]},{"kind":"treeRow","id":1068890117,"points":[[121.455728,31.237496],[121.456117,31.236689]]},{"kind":"treeRow","id":1068890118,"points":[[121.455956,31.236646],[121.455617,31.237381]]},{"kind":"treeRow","id":1068890119,"points":[[121.456074,31.236371],[121.455996,31.236544]]},{"kind":"treeRow","id":1125986393,"points":[[121.456359,31.235699],[121.456666,31.234957]]}],"labels":[{"kind":"museum","name":"Natural History Museum","zh":"上海自然博物馆","lon":121.457808,"lat":31.23695,"angle":0},{"kind":"art","name":"Horse sculptures","zh":"群马雕塑","lon":121.460244,"lat":31.2368,"angle":0},{"kind":"metro","name":"Metro exit 1","zh":"地铁1号口","lon":121.45838,"lat":31.23745,"angle":0},{"kind":"street","name":"Shanhaiguan Road","zh":"山海关路","lon":121.457288,"lat":31.237173,"angle":-31},{"kind":"street","name":"North Chengdu Road","zh":"成都北路","lon":121.461351,"lat":31.237043,"angle":68},{"kind":"street","name":"West Beijing Road","zh":"北京西路","lon":121.458169,"lat":31.235345,"angle":-25},{"kind":"street","name":"Shimen No. 2 Road","zh":"石门二路","lon":121.456135,"lat":31.23614,"angle":68}],"credit":"© OpenStreetMap contributors","url":"https://www.openstreetmap.org/copyright","license":"ODbL 1.0","licenseUrl":"https://opendatacommons.org/licenses/odbl/1-0/","source":"https://api.openstreetmap.org/api/0.6/map.json?bbox=121.4555,31.2343,121.4630,31.2391","date":"2026-11-27"};
+
+// WGS84 location from JPEG APP1 or the Exif item in a HEIF container.
+function photoGPS(bytes) {
+  const buf = new Uint8Array(bytes);
+  const d = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const str = (p, n) => String.fromCharCode(...buf.subarray(p, p + n));
+  function tiff(start, end) {
+    if (start + 8 > end) return null;
+    const order = str(start, 2);
+    if (order !== 'II' && order !== 'MM') return null;
+    const le = order === 'II';
+    const u16 = p => d.getUint16(start + p, le), u32 = p => d.getUint32(start + p, le);
+    const inside = (p, n) => p >= 0 && start + p + n <= end;
+    if (u16(2) !== 42) return null;
+    function tags(p) {
+      if (!inside(p, 2)) return {};
+      const count = u16(p), result = {};
+      if (!inside(p+2, count*12)) return {};
+      for (let i=0; i<count; i++) {
+        const e=p+2+i*12, size=({2:1,4:4,5:8})[u16(e+2)], n=u32(e+4);
+        if (!size || n>10000) continue;
+        const v=size*n<=4 ? e+8 : u32(e+8);
+        if (inside(v,n*size)) result[u16(e)]={type:u16(e+2),n,v};
+      }
+      return result;
+    }
+    const ptr=tags(u32(4))[0x8825];
+    if (!ptr || ptr.type!==4) return null;
+    const gps=tags(u32(ptr.v));
+    function coord(ref, data, signs) {
+      if (ref?.type!==2 || !ref.n || data?.type!==5 || data.n!==3) return NaN;
+      const s = str(start+ref.v,1).toUpperCase();
+      if (!signs.includes(s)) return NaN;
+      let sum=0;
+      for (let i=0;i<3;i++) {
+        const p=data.v+i*8, denominator=u32(p+4);
+        if (!denominator) return NaN;
+        sum+=u32(p)/denominator/Math.pow(60,i);
+      }
+      return s===signs[0]?sum:-sum;
+    }
+    const lat=coord(gps[1],gps[2],'NS'), lon=coord(gps[3],gps[4],'EW');
+    return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180 ? {lat,lon} : null;
+  }
+  function boxes(begin,end) {
+    const out=[];
+    for(let p=begin;p+8<=end;) {
+      let size=d.getUint32(p), h=8;
+      if(size===1){ if(p+16>end||d.getUint32(p+8)!==0)break; size=d.getUint32(p+12);h=16; }
+      if(size===0) size=end-p;
+      if(size<h||p+size>end)break;
+      out.push({type:str(p+4,4),p:p+h,end:p+size});p+=size;
+    }
+    return out;
+  }
+  function heif() {
+    const meta=boxes(0,buf.length).find(b=>b.type==='meta');
+    if(!meta)return null;
+    const children=boxes(meta.p+4,meta.end);
+    const info=children.find(b=>b.type==='iinf'), loc=children.find(b=>b.type==='iloc');
+    if(!info||!loc)return null;
+    const ids=new Set();
+    for(const e of boxes(info.p+(buf[info.p]===0?6:8),info.end)) {
+      if(e.type!=='infe')continue;
+      const v=buf[e.p], id=e.p+4;
+      if(v===2&&str(id+4,4)==='Exif')ids.add(d.getUint16(id));
+      if(v===3&&str(id+6,4)==='Exif')ids.add(d.getUint32(id));
+    }
+    if(!ids.size)return null;
+    let p=loc.p;const ver=buf[p];p+=4;
+    if(ver>2)return null;
+    const os=buf[p]>>4,ls=buf[p++]&15,bs=buf[p]>>4,is=ver?buf[p]&15:0;p++;
+    function num(n) {
+      if(n>8||p+n>loc.end)throw Error('Invalid HEIF item');
+      let k=0;for(let j=0;j<n;j++)k=k*256+buf[p++];return k;
+    }
+    const count=num(ver===2?4:2);
+    for(let i=0;i<count;i++){
+      const id=num(ver===2?4:2), method=ver?num(2)&15:0, ref=num(2), base=num(bs), n=num(2);
+      const chunks=[];
+      for(let j=0;j<n;j++){
+        num(is);const off=num(os), len=num(ls);
+        if(!ids.has(id)||ref||method>1)continue;
+        const idat=method===1?children.find(b=>b.type==='idat'):null;
+        if(method===1&&!idat)continue;
+        const at=(idat?.p||0)+base+off, end=idat?.end||buf.length;
+        if(at>=0 && len>0 && at+len<=end)chunks.push(buf.subarray(at,at+len));
+      }
+      if(chunks.length){
+        const total=chunks.reduce((s,c)=>s+c.length,0);
+        if(total<8||total>16*1024*1024)continue;
+        const item=new Uint8Array(total);let k=0;
+        for(const c of chunks){item.set(c,k);k+=c.length;}
+        const offset=4+new DataView(item.buffer).getUint32(0);
+        if(offset<item.length) return photoGPS(item.subarray(offset));
+      }
+    }
+    return null;
+  }
+  try {
+    if(str(0,2)==='II'||str(0,2)==='MM')return tiff(0,buf.length);
+    if(buf[0]===255&&buf[1]===216) {
+      let p=2;
+      while(p+4<=buf.length&&buf[p]===255){
+        while(buf[p]===255)p++;
+        const type=buf[p++];if(type===218||type===217)break;
+        const n=d.getUint16(p);
+        if(n<2||p+n>buf.length)break;
+        if(type===225&&str(p+2,6)==='Exif\0\0'){const gps=tiff(p+8,p+n);if(gps)return gps;}
+        p+=n;
+      }
+    } else if(str(4,4)==='ftyp')return heif();
+  } catch { return null; }
+  return null;
+}
+
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pref(key,defaultValue){try{return localStorage.getItem('jasa-'+key)||defaultValue;}catch{return defaultValue;}}
+function setPref(key,value){try{localStorage.setItem('jasa-'+key,value);}catch{}}
+const pageLanguage=new URLSearchParams(location.search).get('lang');
+let lang=['en','zh'].includes(pageLanguage)?pageLanguage:pref('lang','en');
+let mode='demo', view='atlas', selected='', workshop=[], db=null, dbOK=false;
+const tr=(en,zh)=>lang==='zh'?zh:en;
+const kinds={
+  nature:{en:'Nature',zh:'自然',color:'#4e6f3f',light:'#e0ead2',icon:'bird'},
+  movement:{en:'Movement',zh:'脚步与动作',color:'#b75836',light:'#f5e1cf',icon:'steps'},
+  water:{en:'Water',zh:'水声',color:'#447578',light:'#d9e9e4',icon:'water'},
+  city:{en:'City',zh:'城市',color:'#716490',light:'#e7e1ed',icon:'city'},
+  other:{en:'Other',zh:'其他',color:'#806a36',light:'#eee6cf',icon:'wave'}
+};
+const demos=[
+ {id:'demo-canopy',demo:'bird',title:'Canopy chorus',zh:'树梢合唱',kind:'nature',lat:31.23789,lon:121.45956,duration:8},
+ {id:'demo-steps',demo:'steps',title:'Footsteps on stone',zh:'石径上的脚步',kind:'movement',lat:31.23667,lon:121.46018,duration:7},
+ {id:'demo-water',demo:'water',title:'At the water’s edge',zh:'水边细语',kind:'water',lat:31.23641,lon:121.45877,duration:9}
+];
+const paths={
+ book:'<path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', map:'<path d="M2.5 5.5L9 3l6 3 6.5-2.5v15L15 21l-6-3-6.5 2.5zM9 3v15m6-12v15"/>',
+ sliders:'<path d="M5 3v7m0 4v7M12 3v12m0 4v2M19 3v3m0 4v11M2 11h6m1 5h6m1-9h6"/>',
+ folder:'<path d="M2.5 6q0-1.5 1.5-1.5h5l2 2h9q1.5 0 1.5 1.5v11q0 1-1.5 1H4q-1.5 0-1.5-1z"/>',
+ pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>',
+ fit:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ bird:'<path d="M3 17q4 0 7-5l3-6q2-4 5-2l1 2 3 1-3 1q0 7-7 9-4 2-9 0Zm2 0-2 3 6-2M9 13q3 0 6-3"/><circle cx="16.6" cy="5.5" r=".5"/>',
+ steps:'<g transform="rotate(-22 12 12)"><ellipse cx="8" cy="8" rx="2.6" ry="4.7"/><path d="M5.7 14h4.6q0 4-2.3 4t-2.3-4Z"/><ellipse cx="16.5" cy="12" rx="2.6" ry="4.5"/><path d="M14.3 18h4.5q0 3.8-2.2 3.8T14.3 18Z"/></g>',
+ water:'<path d="M2 8q2.5 3 5 0t5 0 5 0 5 0M2 13q2.5 3 5 0t5 0 5 0 5 0M2 18q2.5 3 5 0t5 0 5 0 5 0"/>',
+ city:'<path d="M3 21V9h7v12m0-17h8v17m0-9h3v9M2 21h20M6 12v1m0 3v1m8-9v1m0 3v1"/>',
+ wave:'<path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/>',ear:'<path d="M5 10a7 7 0 0 1 14 0c0 4-3 5-4 8-.8 3-5 4-7 1m.5-9a3.5 3.5 0 1 1 7 0c0 2.5-2.5 3.2-3 5"/>',
+ play:'<path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/>',pause:'<path d="M8 5v14m8-14v14" stroke-width="4.2"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/>',headphones:'<path d="M4 13v-2a8 8 0 0 1 16 0v2M4 12h3v8H4q-1 0-1-2v-4q0-2 1-2Zm16 0h-3v8h3q1 0 1-2v-4q0-2-1-2Z"/>'
+};
+const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+(paths[name]||'')+'</svg>';
+const records=()=>mode==='demo'?demos:workshop;
+const active=()=>records().find(x=>x.id===selected);
+const titleOf=r=>r.demo?tr(r.title,r.zh):r.title;
+const fmt=v=>{const n=Math.max(0,Math.floor(v||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
+const alias=n=>tr('Explorer '+n,'探索者 '+n);
+const palette=r=>'--tone:'+kinds[r.kind].color+';--tint:'+kinds[r.kind].light;
+const urls=new Map();
+function picture(r){if(room&&!r.demo&&!r.photo)return 'api/media/'+encodeURIComponent(r.id)+'/photo?v='+Number(r.version);if(!r.photo)return '';if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(r.photo));return urls.get(r.id);}
+let toastTimer=0;
+function toast(text){clearTimeout(toastTimer);$('toast').textContent=text;toastTimer=setTimeout(()=>$('toast').textContent='',4800);}
+function translate(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+ document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[lang==='zh'?'zh':'en']);
+ document.querySelectorAll('i[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
+ $('langBtn').textContent=tr('中文','English');$('langBtn').lang=tr('zh','en');
+ for(const [id,en,zh] of [['zoomIn','Zoom in','放大'],['zoomOut','Zoom out','缩小'],['resetMap','Fit park','显示整个公园'],['seek','Playback position','播放进度'],['closeModal','Close','关闭']]){
+   $(id).setAttribute('aria-label',tr(en,zh));$(id).title=tr(en,zh);
+ }
+ $('closeModal').innerHTML=icon('close');
+}
+function showDialog(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;if(!$('modal').open)$('modal').showModal();}
+function closeDialog(){$('modal').close();}
+$('closeModal').onclick=closeDialog;
+$('modal').onclick=e=>{if(e.target===$('modal')&& (e.clientX<$('modal').getBoundingClientRect().left||e.clientX>$('modal').getBoundingClientRect().right||e.clientY<$('modal').getBoundingClientRect().top||e.clientY>$('modal').getBoundingClientRect().bottom))closeDialog();};
+const geo=window.JINGAN_MAP;
+const base={lon:(geo.bounds.east+geo.bounds.west)/2,lat:(geo.bounds.south+geo.bounds.north)/2};
+const cos=Math.cos(base.lat*Math.PI/180);
+let camera={...base,zoom:1};
+const inMap=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=geo.bounds.south&&p.lat<=geo.bounds.north&&p.lon>=geo.bounds.west&&p.lon<=geo.bounds.east;
+function frame(el,cam){
+ const w=el.clientWidth||500,h=el.clientHeight||300;
+ const k=Math.min(w/((geo.bounds.east-geo.bounds.west)*cos),h/(geo.bounds.north-geo.bounds.south))*cam.zoom;
+ return {w,h,k,xy:(lon,lat)=>[(lon-cam.lon)*cos*k+w/2,(cam.lat-lat)*k+h/2],geo:(x,y)=>({lon:cam.lon+(x-w/2)/(cos*k),lat:cam.lat-(y-h/2)/k})};
+}
+function mapSVG(el,cam,items,draft=false){
+ const f=frame(el,cam),id=draft?'pick':'park', zz=cam.zoom;
+ const lineStyle={block:['#dfdfd0','#cfd3c1',1],park:['#bad09a','#8faa81',1.6],grass:['#a9c78c','#a2bd87',.8],building:['#d3d3bf','#bdc2ad',1],museum:['#c8cbb4','#a4ad94',1.3],water:['#a5c8c0','#8db3a9',1.3],path:['none','#fff8da',2.5],treeRow:['none','#91ad7a',2.2],road:['none','#fcfaf0',5]};
+ let s='<svg viewBox="0 0 '+f.w+' '+f.h+'" role="group" aria-label="'+tr('Map of Jing’an Sculpture Park','静安雕塑公园地图')+'"><defs><pattern id="'+id+'-grass" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".8" fill="#527b46" opacity=".19"/><circle cx="8" cy="9" r=".6" fill="#527b46" opacity=".12"/></pattern><pattern id="'+id+'-water" width="12" height="7" patternUnits="userSpaceOnUse"><path d="M1 4q2 1 4 0" fill="none" stroke="#558a84" stroke-width=".7" opacity=".42"/></pattern></defs>';
+ const order=['block','park','grass','water','building','museum','road','path','treeRow'];
+ const scale=Math.sqrt(zz);
+ for(const k of order){
+  for(const feat of geo.features.filter(x=>x.kind===k)){
+   const [fill,stroke,width]=lineStyle[k];const d=feat.points.map(([lon,lat],i)=>{const [x,y]=f.xy(lon,lat);return(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}).join('')+(fill==='none'?'':'Z');
+   const thick=k==='road'&&['primary','secondary','tertiary'].includes(feat.class)?11:width;
+   if(k==='road')s+='<path d="'+d+'" fill="none" stroke="#c9cbb9" stroke-width="'+(thick+2)*scale+'"/>';
+   s+='<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(thick*scale)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+   if(['park','grass','water'].includes(k))s+='<path d="'+d+'" fill="url(#'+id+'-'+(k==='water'?'water':'grass')+')"/>';
+  }
+ }
+ for(const l of geo.labels){
+   if(draft&&l.kind==='metro'||!draft&&l.kind==='metro'&&zz<1.4)continue;
+   const [x,y]=f.xy(l.lon,l.lat);
+   if(x<-35||y<0||x>f.w+35||y>f.h)continue;
+   const street=l.kind==='street';const font=street?(draft?9:11):(draft?9:12);
+   s+='<text transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+ (l.angle||0)+')" text-anchor="middle" fill="'+(street?'#687262':'#415c47')+'" font-size="'+font+'" font-weight="'+(street?500:600)+'" stroke="'+(street?'#eeefe3':'#d4dfc3')+'" stroke-width="2.3" paint-order="stroke" font-family="system-ui,sans-serif">'+esc(lang==='zh'?l.zh:l.name)+'</text>';
+ }
+ if(!draft){
+   const [px,py]=f.xy(121.45844,31.23596);
+   s+='<g transform="translate('+px+' '+py+') rotate(-15)" text-anchor="middle" fill="#466a41" pointer-events="none"><text font-family="Georgia,serif" font-size="17" font-style="italic">Jing’an Sculpture Park</text><text y="16" font-size="11" letter-spacing="2">静安雕塑公园</text></g>';
+ }
+ for(const [i,r] of items.entries()){
+   const [x,y]=f.xy(r.lon,r.lat);const focus=draft||r.id===selected, rk=kinds[r.kind]||kinds.other;
+   const n=draft?'':String(i+1).padStart(2,'0');
+   s+='<g transform="translate('+x+' '+y+')" '+(draft?'':'data-pin="'+esc(r.id)+'" role="button" tabindex="0" aria-label="'+esc(titleOf(r))+'" style="cursor:pointer"')+'><circle cy="-13" r="22" fill="transparent"/>';
+   if(focus)s+='<circle cy="-13" r="22" fill="none" stroke="'+rk.color+'" stroke-width="2" opacity=".5"/>';
+   s+='<path d="M0 1Q-3 -4-7 -7A13.4 13.4 0 1 1 7 -7Q3 -4 0 1Z" stroke="#fffcee" stroke-width="2" fill="'+rk.color+'"/><text y="-12" text-anchor="middle" fill="#fff" font-size="11" font-weight="750" font-family="system-ui,sans-serif">'+(n||'+')+'</text></g>';
+ }
+ el.innerHTML=s+'</svg>';
+ if(!draft){const px=50*f.k/111195;$('scale').style.width=px+'px';$('scale').textContent='50 m';$('zoomIn').disabled=camera.zoom>=4;$('zoomOut').disabled=camera.zoom<=1;}
+}
+function drawMap(){if(view==='atlas'){mapSVG($('mainMap'),camera,records());sculptureRender();}}
+function zoom(v){camera.zoom=Math.max(1,Math.min(4,camera.zoom*v));if(camera.zoom===1)camera={...base,zoom:1};drawMap();}
+$('zoomIn').onclick=()=>zoom(1.45);$('zoomOut').onclick=()=>zoom(1/1.45);$('resetMap').onclick=()=>{camera={...base,zoom:1};drawMap();};
+let gesture=null;
+$('mainMap').onpointerdown=e=>{if(e.target.closest('[data-pin]'))return;gesture={x:e.clientX,y:e.clientY,cam:{...camera},id:e.pointerId};$('mainMap').setPointerCapture(e.pointerId);};
+$('mainMap').onpointermove=e=>{if(!gesture||gesture.id!==e.pointerId||camera.zoom===1)return;const f=frame($('mainMap'),gesture.cam);
+ camera.lon=Math.min(geo.bounds.east,Math.max(geo.bounds.west,gesture.cam.lon-(e.clientX-gesture.x)/(f.k*cos)));
+ camera.lat=Math.min(geo.bounds.north,Math.max(geo.bounds.south,gesture.cam.lat+(e.clientY-gesture.y)/f.k));drawMap();};
+$('mainMap').onpointerup=$('mainMap').onpointercancel=()=>{gesture=null;};
+function pinSelect(e){const pin=e.target.closest('[data-pin]');if(pin)choose(pin.dataset.pin);}
+$('mainMap').onclick=pinSelect;$('mainMap').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pinSelect(e);}};
+
+// Three short, original synthesized listening examples. No recorded park audio is bundled.
+let audioContext;
+function context() {
+  audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+  return audioContext;
+}
+const sounds=new Map();
+const waveforms=new Map();
+const loading=new Map();
+function demoBuffer(kind) {
+  const sr=24000, duration={bird:8,steps:7,water:9}[kind], buffer=context().createBuffer(1,sr*duration,sr);
+  const out=buffer.getChannelData(0);
+  let seed=10341, filtered=0, phase=0;
+  function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;}
+  const birdTimes=[.35,.7,1.03,2,2.24,3.61,3.85,4.17,5.45,5.8,6.7,7.06];
+  for(let i=0;i<out.length;i++) {
+    const t=i/sr,n=noise();filtered+=.07*(n-filtered);
+    let s=0;
+    if(kind==='bird'){
+      s=.09*filtered;
+      for(let j=0;j<birdTimes.length;j++){
+        const u=t-birdTimes[j];
+        if(u>=0&&u<.22){const hz=1900+400*(j%3);s+=.26*Math.sin(Math.PI*u/.22)**2*Math.sin(2*Math.PI*(hz*u+2900*u*u+.65*Math.sin(24*u)));}
+      }
+    }else if(kind==='steps'){
+      const u=(t+.25)% .63;
+      s=.47*Math.exp(-u*24)*Math.sin(2*Math.PI*88*u)+.86*Math.exp(-u*16)*filtered+.22*Math.exp(-(((u-.09)/.044)**2))*n;
+    }else {
+      phase+=2*Math.PI*(730+190*Math.sin(t*4.2)+80*filtered)/sr;
+      s=filtered*(.65+.25*Math.sin(3*t)**2)+.07*n+.06*Math.sin(phase)*Math.sin(t*9)**8;
+    }
+    out[i]=s*Math.min(1,t/.08,(duration-t)/.14);
+  }
+  return buffer;
+}
+async function getBuffer(r){
+  if(sounds.has(r.id))return sounds.get(r.id);
+  if(!loading.has(r.id)){
+    const job=(async()=>{
+      const b=r.demo?demoBuffer(r.demo):await context().decodeAudioData(await (await audioBlob(r)).arrayBuffer());
+      sounds.set(r.id,b);return b;
+    })().finally(()=>loading.delete(r.id));
+    loading.set(r.id,job);
+  }
+  return loading.get(r.id);
+}
+function peaks(buf,count=92) {
+  const data=buf.getChannelData(0), step=Math.max(1,Math.floor(data.length/count));
+  const vals=Array.from({length:count},(_,i)=>{
+    let v=0, start=i*step,end=Math.min(start+step,data.length);
+    for(let j=start;j<end;j+=Math.max(1,Math.floor(step/90)))v+=Math.abs(data[j]);
+    return v;
+  });
+  const max=Math.max(...vals,.01);return vals.map(v=>v/max);
+}
+
+const FILE_MAGIC='JINGAN01', LIMIT_AUDIO=64*1024*1024;
+const uid=()=> 's-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+let room=false, revision=-1, syncing=false;
+const audioBlob=async r=>r.audio||await fetchMedia(r,'audio');
+const photoBlob=async r=>r.photo||await fetchMedia(r,'photo');
+async function fetchMedia(r,kind){
+ const res=await fetch('api/media/'+encodeURIComponent(r.id)+'/'+kind+'?v='+r.version);
+ if(!res.ok)throw Error(tr('Media could not be loaded from the room.','无法从共享房间载入媒体。'));
+ return res.blob();
+}
+function openDB(){return new Promise((resolve,reject)=>{
+ const req=indexedDB.open('JinganSoundAtlas',1);req.onupgradeneeded=()=>req.result.createObjectStore('stops',{keyPath:'id'});
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+});}
+function readAll(){return new Promise((resolve,reject)=>{const q=db.transaction('stops').objectStore('stops').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+function sortRows(){workshop.sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id));}
+async function roomSync(refresh=true){
+ if(syncing)return;syncing=true;
+ try{
+  const response=await fetch('api/state',{cache:'no-store'});if(!response.ok)throw Error('Room unavailable');
+  const state=await response.json();shareURL=state.roomUrl||location.href;if(state.revision===revision)return;
+  for(const r of state.rows){const old=workshop.find(o=>o.id===r.id);if(old&&old.version!==r.version){sounds.delete(r.id);waveforms.delete(r.id);}}
+  revision=state.revision;workshop=state.rows;sortRows();
+  if(mode==='work'&&!active()){stopSolo();selected=workshop[0]?.id||'';}
+  if(refresh&&mode==='work')render();
+ }finally{syncing=false;}
+}
+function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+async function bundle(records,{route=null}={}){
+ const parts=[],rows=[];
+ for(const r of records){
+  const {audio,photo,version,...meta}=r,a=await audioBlob(r),p=await photoBlob(r);
+  rows.push({...meta,version:version||0,audioSize:a.size,audioType:a.type,photoSize:p.size,photoType:p.type});parts.push(a,p);
+ }
+ const manifest=new TextEncoder().encode(JSON.stringify({version:1,rows,route})),head=new Uint8Array(12);
+ head.set(new TextEncoder().encode(FILE_MAGIC));new DataView(head.buffer).setUint32(8,manifest.length);
+ return new Blob([head,manifest,...parts],{type:'application/octet-stream'});
+}
+async function unpack(file){
+ const header=new Uint8Array(await file.slice(0,12).arrayBuffer());
+ if(header.length!==12||new TextDecoder().decode(header.subarray(0,8))!==FILE_MAGIC)throw Error(tr('Choose an exported .soundwalk file.','请选择已导出的 .soundwalk 文件。'));
+ const len=new DataView(header.buffer).getUint32(8);if(len>4e6||12+len>file.size)throw Error('Incomplete file');
+ const m=JSON.parse(await file.slice(12,12+len).text());if(m.version!==1||!Array.isArray(m.rows)||m.rows.length>500)throw Error('Unsupported version or size');
+ let off=12+len;const ids=new Set(),rows=[];
+ for(const v of m.rows){
+  if(!/^[a-zA-Z0-9-]{5,90}$/.test(v.id)||v.id.startsWith('demo-')||ids.has(v.id)||typeof v.title!=='string'||!v.title.trim()||v.title.length>120||!Object.hasOwn(kinds,v.kind)||!inMap(v)||!Number.isInteger(v.team)||v.team<1||v.team>6||!Number.isFinite(v.duration)||v.duration<=0||!Number.isFinite(v.created))throw Error('Invalid recording');
+  for(const key of ['audioSize','photoSize'])if(!Number.isSafeInteger(v[key])||v[key]<1||v[key]>LIMIT_AUDIO)throw Error('Invalid media');
+  for(const k of ['saw','heard','together'])if(typeof(v[k]??'')!=='string'||(v[k]||'').length>2500)throw Error('Invalid notes');
+  if(off+v.audioSize+v.photoSize>file.size)throw Error('Incomplete media');
+  ids.add(v.id);const audio=file.slice(off,off+v.audioSize,v.audioType);off+=v.audioSize;const photo=file.slice(off,off+v.photoSize,'image/jpeg');off+=v.photoSize;
+  rows.push({id:v.id,title:v.title,team:v.team,kind:v.kind,lat:v.lat,lon:v.lon,placement:v.placement==='gps'?'gps':'manual',duration:v.duration,created:v.created,saw:v.saw||'',heard:v.heard||'',together:v.together||'',version:v.version||0,audio,photo});
+ }
+ if(off!==file.size)throw Error('Invalid file length');return {rows,route:m.route};
+}
+async function storeRows(rows,{merge=false,remove=null}={}){
+ if(room){
+  const res=await fetch(remove?'api/remove':'api/'+(merge?'merge':'save'),{method:'POST',headers:{'X-Atlas-Request':'1','If-Match':String(remove?.version||0)},body:remove?JSON.stringify({id:remove.id,version:remove.version}):await bundle(rows)});
+  if(!res.ok){if(res.status===409)throw Error(tr('Someone edited this stop. Your draft is still here. Copy your notes, reopen the stop, and combine the changes.','有人更新了此记录。你的草稿仍在这里。请复制笔记，重新打开记录后合并修改。'));throw Error(tr('The room could not save this change. Keep this window open and check the host.','房间无法保存此更改。请保持窗口打开并检查主机。'));}
+  while(syncing)await new Promise(r=>setTimeout(r,30));await roomSync(false);return;
+ }
+ const mutate=next=>{if(remove)next.delete(remove.id);for(const r of rows)if(!merge||!next.has(r.id))next.set(r.id,r);};
+ if(db){
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('stops','readwrite'),s=tx.objectStore('stops');if(remove)s.delete(remove.id);
+   for(const r of rows){if(merge){const q=s.getKey(r.id);q.onsuccess=()=>{if(q.result===undefined)s.add(r);};}else s.put(r);}
+   tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Storage failed'));
+  });workshop=await readAll();
+ }else{const next=new Map(workshop.map(r=>[r.id,r]));mutate(next);workshop=[...next.values()];}
+ sortRows();
+}
+async function thumbnail(file){
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{img.src=url;await img.decode();if(!img.naturalWidth)throw Error();const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+ return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Photo decoding failed')),'image/jpeg',.85));
+ }finally{URL.revokeObjectURL(url);}
+}
+
+let solo=null,soloSeq=0,position=0,raf=0;
+const voices=new Map(),launching=new Set(),gains=new Map();let mixVersion=0;
+function stopSolo(reset=true){soloSeq++;if(solo){if(!reset)position=solo.offset+context().currentTime-solo.start;solo.node.onended=null;solo.node.stop();solo.node.disconnect();solo=null;}if(reset)position=0;}
+function silence(id){const v=voices.get(id);if(v){v.node.stop();v.node.disconnect();v.gain.disconnect();voices.delete(id);}}
+function stopMix(){mixVersion++;launching.clear();for(const id of [...voices.keys()])silence(id);}
+async function toggleSolo(){
+ const r=active();if(!r)return;if(solo){stopSolo(false);updateDeck();return;}
+ stopPerformance();const ticket=++soloSeq;
+ try{await context().resume();const b=await getBuffer(r);if(ticket!==soloSeq||active()?.id!==r.id||view!=='atlas')return;
+  if(position>=b.duration-.03)position=0;const node=context().createBufferSource();node.buffer=b;node.connect(context().destination);solo={node,buffer:b,start:context().currentTime,offset:position};
+  node.onended=()=>{if(solo?.node===node){solo=null;position=0;node.disconnect();updateDeck();}};node.start(0,position);updateDeck();
+ }catch{toast(tr('This browser could not play that recording.','浏览器无法播放这段录音。'));}
+}
+async function toggleLayer(r){
+ if(launching.has(r.id))return;if(voices.has(r.id)){silence(r.id);renderMix();return;}
+ const version=mixVersion;launching.add(r.id);renderMix();
+ try{await context().resume();const b=await getBuffer(r);if(version!==mixVersion||view!=='mix')return;
+ const node=context().createBufferSource(),g=context().createGain();node.buffer=b;node.loop=true;g.gain.value=(gains.get(r.id)??.6)*.32;node.connect(g);g.connect(context().destination);voices.set(r.id,{node,gain:g});node.start();
+ }catch{toast(tr('Unable to play this layer.','无法播放此音轨。'));}finally{if(version===mixVersion)launching.delete(r.id);if(view==='mix')renderMix();}
+}
+function drawWave(){
+ const c=$('wave');if(!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+ if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+ const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const r=active(),p=waveforms.get(r?.id)||[],dur=r?.duration||0,t=solo?Math.min(dur,solo.offset+context().currentTime-solo.start):Math.min(dur,position);
+ const n=Math.max(2,Math.floor(w/4));for(let i=0;i<n;i++){const a=p[Math.floor(i*p.length/n)]||0,hh=Math.max(2,(h-4)*Math.pow(a,.7));ctx.fillStyle=(dur&&i/n<=t/dur)?'#f5ba77':'#a8bd91';ctx.fillRect(i*w/n,(h-hh)/2,2,hh);}
+ $('clock').textContent=fmt(t)+' / '+fmt(dur);$('seek').value=dur?Math.round(t/dur*1000):0;
+}
+function animate(){drawWave();if(solo)raf=requestAnimationFrame(animate);}
+function updateDeck(){
+ const r=active();$('deckTitle').textContent=r?titleOf(r):tr('Choose a recording','请选择录音');$('deckMeta').textContent=solo?tr('Now playing','正在播放'):tr('Selected recording','已选录音');
+ $('playBtn').disabled=$('seek').disabled=!r;$('playBtn').innerHTML=icon(solo?'pause':'play');$('playBtn').setAttribute('aria-label',solo?tr('Pause','暂停'):tr('Play selected recording','播放所选录音'));
+ if(r&&!waveforms.has(r.id))getBuffer(r).then(b=>{waveforms.set(r.id,peaks(b));if(active()?.id===r.id)drawWave();}).catch(()=>{});
+ cancelAnimationFrame(raf);animate();
+}
+$('playBtn').onclick=toggleSolo;
+$('seek').onchange=e=>{const r=active();if(!r)return;const playing=!!solo,v=Number(e.target.value);stopSolo();position=v/1000*r.duration;if(playing)toggleSolo();else drawWave();};
+function choose(id){stopPerformance();if(selected!==id){stopSolo();selected=id;}renderAtlas();}
+function setMode(m){stopSolo();stopMix();stopPerformance();mode=m;setPref('mode',m);selected=records()[0]?.id||'';camera={...base,zoom:1};render();}
+function setView(v){stopSolo();stopMix();stopPerformance();view=v;render();}
+function notes(r){return [['saw','What I saw','我看到了什么'],['heard','What I heard','我听到了什么'],['together','Together, I notice and feel','合在一起，我注意到、感受到……']].map(([k,en,zh])=>'<div class="note"><b>'+tr(en,zh)+'</b><div>'+esc(r[k]||tr('Open for a student’s reflection.','等待同学记录感受。'))+'</div></div>').join('');}
+function renderAtlas(){
+ const arr=records(),r=active();$('count').textContent=arr.length;
+ for(const [id,m] of [['demoBtn','demo'],['workBtn','work']]){$(id).classList.toggle('active',m===mode);$(id).setAttribute('aria-pressed',m===mode);}
+ $('scope').textContent=mode==='demo'?tr('Three synthesized examples to explore.','三段合成声音，供试听探索。'):room?tr('Shared room · edits appear on all computers.','共享房间 · 编辑将在所有电脑上显示。'):dbOK?tr('Your group’s recordings on this device.','本设备上的小组录音。'):tr('Temporary session · Export before closing.','临时会话 · 关闭前请导出。');
+ $('list').innerHTML=arr.length?arr.map((v,i)=>{const k=kinds[v.kind],pic=picture(v);return '<button class="record '+(v.id===selected?'selected':'')+'" data-id="'+esc(v.id)+'" aria-pressed="'+(v.id===selected)+'" style="'+palette(v)+'"><span class="thumb">'+(pic?'<img alt="" src="'+pic+'">':icon(k.icon))+'</span><span class="recordtext"><strong>'+esc(titleOf(v))+'</strong><small>'+tr(k.en,k.zh)+' · '+(v.demo?'':alias(v.team)+' · ')+fmt(v.duration)+'</small></span><span class="idx">'+String(i+1).padStart(2,'0')+'</span></button>';}).join(''):'<div class="empty"><h3>'+tr('Your first listening stop','第一个聆听点')+'</h3><p>'+tr('Pair one park photo with its Voice Memo to add a pin.','将一张公园照片与同一地点的语音备忘录配对，即可添加标记。')+'</p><button class="secondary" id="firstAdd">'+tr('Add a recording','添加录音')+'</button></div>';
+ $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>choose(b.dataset.id));if($('firstAdd'))$('firstAdd').onclick=()=>openForm();
+ const prompts={bird:tr('How many different calls can you pick out?','你能分辨出几种不同的鸣叫声？'),steps:tr('What changes between one footfall and the next?','每一步的声音有什么不同？'),water:tr('Does the water sound close or far away?','你觉得水声离你近，还是远？')};
+ $('detail').innerHTML=r?.demo?'<div class="listenbox"><div class="kicker">'+icon('ear')+tr('Listening prompt','聆听提示')+'</div><p>'+prompts[r.demo]+'</p></div>':r?'<div class="listenbox"><div class="kicker">'+icon('pin')+alias(r.team)+' · '+(r.placement==='gps'?tr('Photo GPS','照片定位'):tr('Placed by hand','手动定位'))+'</div><img class="spotphoto" alt="'+esc(titleOf(r))+'" src="'+picture(r)+'">'+notes(r)+'<button id="editStop" class="linkbtn">'+tr('Edit recording, notes or pin','编辑录音、笔记或标记')+'</button></div>':'';
+ if($('editStop'))$('editStop').onclick=()=>openForm(r);drawMap();updateDeck();
+}
+function renderMix(){
+ const arr=records();$('mix').innerHTML='<div class="mixwrap"><div class="paneltitle"><h2>'+tr('Mix desk','混音台')+'</h2><select id="mixCollection" aria-label="'+tr('Collection','收藏集')+'"><option value="demo">'+tr('Demo walk','示例声景')+'</option><option value="work">'+tr('Our workshop','工作坊作品')+'</option></select></div><p>'+tr('Start a loop, bring in another sound, then adjust their levels together.','先循环播放一段录音，再叠加另一段，调节音量，聆听混合后的声景。')+'</p><div class="channels">'+arr.map(r=>'<article class="channel" style="'+palette(r)+'"><span class="kicker">'+tr(kinds[r.kind].en,kinds[r.kind].zh)+' · '+(r.demo?tr('Demo','示例'):alias(r.team))+'</span><strong>'+esc(titleOf(r))+'</strong><button data-layer="'+esc(r.id)+'" class="chip '+(voices.has(r.id)?'on':'')+'" '+(launching.has(r.id)?'disabled':'')+' aria-pressed="'+voices.has(r.id)+'">'+icon(voices.has(r.id)?'stop':'play')+(voices.has(r.id)?tr('Stop loop','停止循环'):tr('Play loop','循环播放'))+'</button><label>'+tr('Level','音量')+' <output>'+Math.round((gains.get(r.id)??.6)*100)+'%</output></label><input type="range" aria-label="'+esc(titleOf(r))+' volume" data-level="'+esc(r.id)+'" min="0" max="100" value="'+Math.round((gains.get(r.id)??.6)*100)+'"></article>').join('')+'</div>'+(arr.length?'<div class="mixfoot"><button class="secondary" id="silence">'+icon('stop')+tr('Stop all','全部停止')+'</button><span class="soft">'+voices.size+' '+tr('active loops','段正在循环')+'</span></div>':'<button id="mixAdd" class="primary">'+tr('Add the first recording','添加第一段录音')+'</button>')+'</div>';
+ $('mixCollection').value=mode;$('mixCollection').onchange=e=>setMode(e.target.value);
+ $('mix').querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>toggleLayer(arr.find(r=>r.id===b.dataset.layer)));
+ $('mix').querySelectorAll('[data-level]').forEach(s=>s.oninput=()=>{const id=s.dataset.level,v=Number(s.value)/100;gains.set(id,v);s.previousElementSibling.querySelector('output').value=s.value+'%';if(voices.has(id))voices.get(id).gain.gain.setTargetAtTime(v*.32,context().currentTime,.025);});
+ if($('silence'))$('silence').onclick=()=>{stopMix();renderMix();};if($('mixAdd'))$('mixAdd').onclick=()=>openForm();
+}
+function render(){
+ translate();$('atlas').hidden=view!=='atlas';$('mix').hidden=view!=='mix';
+ for(const [id,v] of [['atlasTab','atlas'],['mixTab','mix']]){$(id).classList.toggle('active',v===view);$(id).setAttribute('aria-pressed',v===view);}
+ if(view==='atlas')renderAtlas();else renderMix();
+}
+$('atlasTab').onclick=()=>setView('atlas');$('mixTab').onclick=()=>setView('mix');$('demoBtn').onclick=()=>setMode('demo');$('workBtn').onclick=()=>setMode('work');
+$('langBtn').onclick=()=>{
+ lang=lang==='en'?'zh':'en';
+ setPref('lang',lang);
+ if(location.protocol==='https:'||location.protocol==='http:'){
+  const url=new URL(location.href);
+  url.searchParams.set('lang',lang);
+  history.replaceState(null,'',url);
+ }
+ render();
+};
+
+function startDialog(){stopPerformance();stopSolo();stopMix();if(view==='atlas')updateDeck();}
+function openForm(original=null){
+ startDialog();
+ let loc=original?{lat:original.lat,lon:original.lon}:null, placement=original?.placement||'manual',photo=original?.photo||null,audio=original?.audio||null,duration=original?.duration||0,pendingPhoto=0,pendingAudio=0,photoBusy=false,audioBusy=false,errorPhoto=false,errorAudio=false;
+ const val=(k)=>esc(original?.[k]||''),tl=(a,b)=>tr(a,b);
+ const field=(id,en,zh)=>'<label class="field">'+tl(en,zh)+'<textarea maxlength="2500" id="'+id+'" rows="2">'+val(id)+'</textarea></label>';
+ showDialog(original?tr('Edit field recording','编辑田野录音'):tr('Add a field recording','添加田野录音'),'<form id="stopForm" class="formgrid"><label class="field">'+tr('Recording title','录音标题')+'<input id="stopTitle" required maxlength="120" value="'+val('title')+'" placeholder="'+tr('e.g. Shoes on the gravel','例如：碎石路上的脚步')+'"></label><div class="twocol"><label class="field">'+tr('Recorded by','录音者')+'<select id="team">'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'">'+alias(i)+'</option>').join('')+'</select></label><label class="field">'+tr('Sound family','声音类别')+'<select id="kind">'+Object.entries(kinds).map(([k,v])=>'<option value="'+k+'">'+tr(v.en,v.zh)+'</option>').join('')+'</select></label></div><label class="field">'+tr('Park photo','公园照片')+'<input type="file" id="photoFile" accept="image/*,.heic,.heif,.jpg,.jpeg" '+(original?'':'required')+'><small id="photoState"></small></label><img hidden id="photoPreview" class="photoPrev" alt="'+tr('Photo preview','照片预览')+'"><label class="field">'+tr('Voice Memo','语音备忘录')+'<input type="file" id="audioFile" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4" '+(original?'':'required')+'><small id="audioState"></small></label><div class="field">'+tr('Map position','地图位置')+'<small id="locationState"></small><div id="locator" class="locator" tabindex="0" role="group" aria-label="'+tr('Place pin. Click, or use arrows then Enter.','点击放置标记，或用方向键移动后按回车。')+'"></div></div><h3>'+tr('Field notes','观察笔记')+'</h3>'+field('saw','What did you see?','你看到了什么？')+field('heard','What did you hear?','你听到了什么？')+field('together','What do you notice or feel when you put them together?','把照片和声音放在一起，你注意到了什么？有什么感受？')+'<p id="formErr" role="alert" class="help warn"></p><div class="formactions">'+(original?'<button type="button" id="remove" class="danger">'+tr('Remove','移除')+'</button>':'')+'<button type="button" class="secondary" id="cancel">'+tr('Cancel','取消')+'</button><button class="primary" id="saveStop">'+tr('Save recording','保存录音')+'</button></div></form>');
+ const form=$('stopForm'),ps=$('photoState'),as=$('audioState'),ls=$('locationState'),sv=$('saveStop'),pv=$('photoPreview');
+ $('team').value=original?.team||pref('team','1');$('kind').value=original?.kind||'nature';
+ let preview='';
+ function clear(){if(preview)URL.revokeObjectURL(preview);$('modal').removeEventListener('close',clear);}
+ $('modal').addEventListener('close',clear);
+ function refresh(){sv.disabled=photoBusy||audioBusy||errorPhoto||errorAudio;}
+ function locator(){mapSVG($('locator'),{...base,zoom:1},loc?[{...loc,kind:$('kind').value}]:[],true);}
+ function noteLoc(){ls.textContent=loc?(placement==='gps'?tr('Placed using photo GPS. Tap to adjust.','已根据照片定位，点击地图可调整。'):tr('Pin placed by hand. Tap to move it.','已手动定位，可点击地图移动。')):tr('Tap the map to place your recording, or use the arrow keys.','点击地图或使用方向键放置录音标记。');}
+ function setLoc(p){if(!inMap(p)){ls.textContent=tr('Choose a point inside the park map.','请选择园区地图范围内的位置。');return;}loc=p;placement='manual';noteLoc();locator();}
+ $('locator').onclick=e=>{const rect=$('locator').getBoundingClientRect(),f=frame($('locator'),{...base,zoom:1});setLoc(f.geo(e.clientX-rect.left,e.clientY-rect.top));};
+ $('locator').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;e.preventDefault();let {lat,lon}=loc||base;const d=.000045;lat+=e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0;lon+=e.key==='ArrowRight'?d/cos:e.key==='ArrowLeft'?-d/cos:0;setLoc({lat,lon});};
+ $('kind').onchange=locator;
+ if(original){pv.src=picture(original);pv.hidden=false;ps.textContent=tr('Current photo retained unless replaced.','可选择新照片来替换当前照片。');as.textContent=tr('Current recording','当前录音')+' · '+fmt(duration);}
+ else{ps.textContent=tr('Use the original image with Location on.','请选择保留位置信息的原始照片。');as.textContent=tr('In Voice Memos, use Share → Save to Files.','在“语音备忘录”中选择“共享”→“存储到文件”。');}
+ noteLoc();locator();
+ $('photoFile').onchange=async e=>{
+  const f=e.target.files[0],seq=++pendingPhoto;if(!f)return;photoBusy=true;errorPhoto=false;refresh();ps.textContent=tr('Reading photo…','正在读取照片……');
+  try{
+   if(f.size>LIMIT_AUDIO)throw Error('large');
+   const gps=photoGPS(await f.arrayBuffer());if(seq!==pendingPhoto||!form.isConnected)return;
+   if(gps&&inMap(gps)){loc=gps;placement='gps';}else{loc=null;placement='manual';}
+   noteLoc();locator();
+   if(gps&&!inMap(gps))ls.textContent=tr('The GPS is outside this park map. Tap the correct spot.','照片定位在地图范围外，请点击正确位置。');
+   const pic=await thumbnail(f);if(seq!==pendingPhoto||!form.isConnected)return;
+   photo=pic;if(preview)URL.revokeObjectURL(preview);preview=URL.createObjectURL(pic);pv.src=preview;pv.hidden=false;
+   ps.textContent=gps?tr('Photo loaded with GPS coordinates.','已载入含定位的照片。'):tr('No GPS in this file. Place its pin on the map.','文件没有定位，请手动放置标记。');
+  }catch(err){if(seq!==pendingPhoto)return;errorPhoto=true;ps.textContent=err.message==='large'?tr('Choose a photo under 64 MB.','请选择小于 64 MB 的照片。'):tr('This browser could not display the photo. Open the room in Safari or choose a JPEG with Location on.','浏览器无法显示此照片。请在 Safari 中打开，或选择保留位置信息的 JPEG。');}
+  finally{if(seq===pendingPhoto){photoBusy=false;refresh();}}
+ };
+ $('audioFile').onchange=async e=>{
+  const f=e.target.files[0],seq=++pendingAudio;if(!f)return;audioBusy=true;errorAudio=false;refresh();as.textContent=tr('Checking audio…','正在检查录音……');
+  try{if(f.size>LIMIT_AUDIO)throw Error('large');const b=await context().decodeAudioData(await f.arrayBuffer());if(seq!==pendingAudio||!form.isConnected)return;
+   if(!b.duration)throw Error('invalid');audio=f;duration=b.duration;as.textContent=f.name+' · '+fmt(duration);}
+  catch(err){if(seq!==pendingAudio)return;errorAudio=true;as.textContent=err.message==='large'?tr('Choose audio under 64 MB.','请选择小于 64 MB 的音频。'):tr('Export a playable M4A, WAV or MP3 file.','请导出可播放的 M4A、WAV 或 MP3 文件。');}
+  finally{if(seq===pendingAudio){audioBusy=false;refresh();}}
+ };
+ $('cancel').onclick=closeDialog;if($('remove'))$('remove').onclick=async()=>{
+  if(!confirm(tr('Remove this recording and its field notes from the collection?','从收藏中移除此录音和观察笔记吗？')))return;
+  try{await storeRows([],{remove:original});closeDialog();setMode('work');}catch(e){$('formErr').textContent=e.message;}
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();if(!loc){$('formErr').textContent=tr('Place the recording on the map before saving.','保存前请先在地图上标出位置。');$('locator').focus();return;}
+  const title=$('stopTitle').value.trim();if(!title){$('stopTitle').focus();return;}
+  if(sv.disabled)return;sv.disabled=true;$('formErr').textContent='';
+  const r={id:original?.id||uid(),created:original?.created||Date.now(),version:original?.version||0,title,kind:$('kind').value,team:Number($('team').value),saw:$('saw').value.trim(),heard:$('heard').value.trim(),together:$('together').value.trim(),...loc,placement,duration,audio,photo};
+  try{await storeRows([r]);sounds.delete(r.id);waveforms.delete(r.id);if(urls.has(r.id)){URL.revokeObjectURL(urls.get(r.id));urls.delete(r.id);}setPref('team',r.team);closeDialog();view='atlas';setMode('work');choose(r.id);toast(tr('Recording saved.','录音已保存。'));}
+  catch(err){$('formErr').textContent=err?.message||tr('Unable to save.','无法保存。');sv.disabled=false;}
+ };
+}
+$('addBtn').onclick=()=>openForm();
+
+// WGS84 carving strokes and audio routes use the same projection as the map.
+const sculpture = (() => {
+ const fresh=()=>({version:1,all:false,strokes:[],route:[]});
+ const states=new Map(), found=new Set(),seamBuffers=new WeakMap();
+ const met=111195, clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+ const ok=p=>p&&Number.isFinite(p.lon)&&Number.isFinite(p.lat)&&Math.abs(p.lon-base.lon)<.025&&Math.abs(p.lat-base.lat)<.025;
+ const point=p=>({lon:+p.lon.toFixed(7),lat:+p.lat.toFixed(7)});
+ function clean(d){
+  const s=fresh();if(!d||typeof d!=='object')return s;s.all=d.all===true;let budget=18000;
+  for(const st of (Array.isArray(d.strokes)?d.strokes:[]).slice(0,700)){
+   if(!budget||!Number.isFinite(st?.radius)||!Array.isArray(st.points))continue;
+   const points=st.points.slice(0,budget).filter(a=>Array.isArray(a)&&ok({lon:a[0],lat:a[1]})).map(a=>[+a[0].toFixed(7),+a[1].toFixed(7)]);
+   if(points.length)s.strokes.push({radius:clamp(st.radius,3,110),points});budget-=points.length;
+  }
+  let last=-.001;
+  for(const p of (Array.isArray(d.route)?d.route:[]).slice(0,12000)){
+   if(ok(p)&&Number.isFinite(p.t)&&p.t>last&&p.t>=0&&p.t<=1800){s.route.push({...point(p),t:p.t});last=p.t;}
+  }
+  if(s.route.length){const off=s.route[0].t;for(const p of s.route)p.t-=off;}return s;
+ }
+ function session(c=mode){
+  if(!states.has(c)){let d;try{d=JSON.parse(pref('sculpture-'+c,'null'));}catch{} states.set(c,clean(d));}return states.get(c);
+ }
+ function save(c=mode){setPref('sculpture-'+c,JSON.stringify(session(c)));}
+ function restore(d,c='work'){if(c===mode)stop();states.set(c,clean(d));save(c);if(c===mode){sig='';render();}}
+ let tool='carve',host,stone,glass,photos,hint,bar,foot,help,mask,ink,slab,stamp;
+ let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false;
+ const chisel='<svg class="sc-chisel" aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h15l8-4M7 17l3-5 12-10 3 3-12 10zM9 13l3 3m6-11 3 3m2 3 3 1m-3 1 2 2"/></svg>';
+ function install(){
+  host=$('mainMap').parentElement;const add=(tag,cl)=>Object.assign(document.createElement(tag),{className:cl});
+  bar=add('div','sculpture-toolbar');bar.innerHTML='<div class="sculpture-title">'+chisel+'<span id="scTitle"></span></div><div class="sculpture-modes" role="group"><button data-tool="carve"></button><button data-tool="perform"></button><button data-tool="map"></button></div>';host.before(bar);
+  photos=add('div','sc-photos');stone=add('canvas','sc-stone');glass=add('canvas','sc-surface');hint=add('div','sc-starter');
+  for(const el of [photos,stone,hint])el.setAttribute('aria-hidden','true');glass.tabIndex=0;glass.setAttribute('aria-describedby','scHelp');
+  host.append(photos,stone,glass,hint);mask=stone.getContext('2d');ink=glass.getContext('2d');
+  foot=add('div','sculpture-controls');foot.innerHTML='<button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
+  help=add('p','sculpture-help');help.id='scHelp';host.after(foot,help);
+  bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;render();}};
+  foot.onclick=e=>act(e.target.closest('[data-act]')?.dataset.act);
+  glass.onpointerdown=down;glass.onpointermove=move;glass.onpointerup=end;
+  glass.onpointercancel=glass.onlostpointercapture=e=>{if(touch?.id===e.pointerId)stop();};glass.onkeydown=key;
+  glass.onblur=()=>{if(touch?.id==='key')stop();};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ }
+ function resize(){
+  if(!host.clientWidth||!host.clientHeight)return false;const d=Math.min(devicePixelRatio||1,2);
+  if(host.clientWidth===w&&host.clientHeight===h&&dpr===d&&slab)return true;
+  w=host.clientWidth;h=host.clientHeight;dpr=d;for(const c of [stone,glass]){c.width=Math.round(w*d);c.height=Math.round(h*d);}
+  mask.setTransform(d,0,0,d,0,0);ink.setTransform(d,0,0,d,0,0);
+  slab=document.createElement('canvas');slab.width=w;slab.height=h;const c=slab.getContext('2d'),im=c.createImageData(w,h),bytes=im.data;
+  let seed=463769;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const strata=.62*x+.39*y+10*Math.sin(x*.013)+4*Math.sin(y*.017),r=rand();
+   const n=48+11*(1-y/h)+4*Math.sin(strata*.032)+2*Math.sin(strata*.128)+(r-.5)*15+(r>.983?19:r<.017?-12:0);
+   bytes[i]=n*.91;bytes[i+1]=n;bytes[i+2]=n*.96;bytes[i+3]=255;
+  }
+  c.putImageData(im,0,0);for(let i=0;i<w*h/500;i++){let x=rand()*w,y=rand()*h;c.beginPath();c.moveTo(x,y);
+   const n=3+rand()*8;for(let j=0;j<n;j++){x+=2+rand()*10;y-=rand()*6-1;c.lineTo(x,y);}
+   c.strokeStyle=i%4?'rgba(194,191,164,.09)':'rgba(10,25,16,.21)';c.lineWidth=.45+rand()*.5;c.stroke();
+  }sig='';return true;
+ }
+ function brush(){
+  if(stamp)return stamp;stamp=document.createElement('canvas');stamp.width=stamp.height=128;const c=stamp.getContext('2d');
+  const g=c.createRadialGradient(64,64,34,64,64,62);g.addColorStop(0,'#000');g.addColorStop(.56,'#000');g.addColorStop(.84,'rgba(0,0,0,.86)');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(0,0,128,128);
+  c.globalCompositeOperation='destination-out';for(let i=0;i<127;i++){const a=i*2.39996,r=50+11*Math.sin(i*41.3)**2;c.fillStyle='rgba(0,0,0,.56)';c.fillRect(64+r*Math.cos(a),64+r*Math.sin(a),1.6,1);}
+  return stamp;
+ }
+ function rub(f,a,b,metres){
+  const [x,y]=f.xy(...a),[xx,yy]=f.xy(...b),r=Math.max(2,metres*f.k/met),n=Math.max(1,Math.ceil(Math.hypot(xx-x,yy-y)/(r*.34)));
+  mask.globalCompositeOperation='destination-out';
+  for(let i=1;i<=n;i++){const t=i/n;mask.drawImage(brush(),x+(xx-x)*t-r,y+(yy-y)*t-r,2*r,2*r);}mask.globalCompositeOperation='source-over';
+ }
+ function hit(r,a,b,rad){
+  const x=(b[0]-a[0])*cos,y=b[1]-a[1],px=(r.lon-a[0])*cos,py=r.lat-a[1],u=clamp((px*x+py*y)/(x*x+y*y||1),0,1);
+  return Math.hypot(px-u*x,py-u*y)*met<rad*.9;
+ }
+ function rebuild(f){
+  const s=session();found.clear();mask.clearRect(0,0,w,h);if(s.all){for(const r of records())found.add(r.id);return;}
+  mask.drawImage(slab,0,0,w,h);mask.lineWidth=1;mask.strokeStyle='rgba(233,218,175,.54)';
+  for(const r of records()){const [x,y]=f.xy(r.lon,r.lat);mask.beginPath();for(let i=-5;i<6;i+=5){mask.moveTo(x+i-2,y+4);mask.lineTo(x+i+2,y-4);}mask.stroke();}
+  for(const st of s.strokes){let a=st.points[0];for(const b of st.points){rub(f,a,b,st.radius);for(const r of records())if(!found.has(r.id)&&hit(r,a,b,st.radius))found.add(r.id);a=b;}}
+ }
+ function thumbs(f){
+  const rs=records().filter(r=>picture(r));const ids=rs.map(r=>r.id+picture(r)).join('|');
+  if(photos.dataset.key!==ids){photos.replaceChildren();photos.dataset.key=ids;for(const r of rs){const im=document.createElement('img');im.alt='';im.src=picture(r);im.onerror=()=>im.hidden=true;photos.append(im);}}
+  rs.forEach((r,i)=>{const [x,y]=f.xy(r.lon,r.lat);photos.children[i].style.left=x+'px';photos.children[i].style.top=y+'px';});
+ }
+ function ui(){
+  if(!host)return;const s=session(),rs=records(),n=found.size,full=tool==='map';
+  const signature=[lang,tool,!!touch,!!run,repeat,n,rs.length,s.all,!!s.strokes.length,s.route.length>1].join();
+  if(uiSig===signature)return;uiSig=signature;
+  $('scTitle').textContent=tr('Sound sculpture','声音雕塑');bar.querySelector('[role=group]').setAttribute('aria-label',tr('Map interaction','地图互动方式'));
+  const labels={map:tr('Map','地图'),carve:tr('Carve','雕刻'),perform:tr('Perform','演奏')};
+  for(const b of bar.querySelectorAll('[data-tool]')){b.textContent=labels[b.dataset.tool];b.setAttribute('aria-pressed',String(tool===b.dataset.tool));}
+  const button=a=>foot.querySelector('[data-act="'+a+'"]');const b=button('play');
+  b.innerHTML=icon(run?'stop':'play')+esc(run?tr('Stop route','停止回放'):tr('Play route','回放路线'));b.disabled=!run&&(!n||s.route.length<2);
+  button('loop').textContent=tr('Loop route','循环路线');button('loop').setAttribute('aria-pressed',String(repeat));button('loop').disabled=s.route.length<2;
+  button('all').textContent=tr('Reveal all','全部揭开');button('all').disabled=s.all;button('reset').textContent=tr('Fresh stone','重新雕刻');button('reset').disabled=!s.all&&!s.strokes.length&&!s.route.length;
+  foot.querySelector('.sc-meta').textContent=tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音');
+  hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
+  hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
+  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each gesture records a new route. Keyboard: arrows move, Space begins or finishes.','轻点或拖动以演奏附近的声音，每次手势录制一条新路线。方向键移动，空格键开始或结束。');
+  glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
+  for(const el of [stone,glass,photos])el.hidden=full;
+  const map=$('mainMap');map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
+  host.classList.toggle('sc-active',!full);host.classList.toggle('sc-covered',!full&&!s.all);
+  host.querySelector('.maplabel span:last-child').textContent=full?tr('Park map','园区地图'):tool==='carve'?tr('Carving surface','雕刻表面'):tr('Performance surface','演奏表面');
+ }
+ function render(){
+  if(view!=='atlas')return;if(!host)install();if(!resize())return;
+  if(collection!==mode){stop();collection=mode;cur=null;sig='';}
+  const f=frame($('mainMap'),camera),key=[mode,w,h,camera.lon,camera.lat,camera.zoom,records().map(r=>[r.id,r.lon,r.lat,r.version||0].join('/')).join(',')].join(':');
+  if(key!==sig){sig=key;rebuild(f);thumbs(f);}uiSig='';ui();draw();
+ }
+ function draw(){
+  if(!ink||tool==='map'||view!=='atlas')return;ink.clearRect(0,0,w,h);
+  const f=frame($('mainMap'),camera),s=session(),route=touch?.route||s.route;
+  if(route.length>1&&(tool==='perform'||touch||run)){
+   ink.save();ink.lineJoin='round';ink.lineCap='round';ink.beginPath();
+   route.forEach((p,i)=>{const [x,y]=f.xy(p.lon,p.lat);if(i)ink.lineTo(x,y);else ink.moveTo(x,y);});
+   ink.strokeStyle='rgba(29,48,34,.73)';ink.lineWidth=4;ink.stroke();ink.strokeStyle='#eeb779';ink.lineWidth=2;ink.setLineDash([3,5]);ink.stroke();ink.restore();
+  }
+  if(!cur)return;const [x,y]=f.xy(cur.lon,cur.lat);ink.save();ink.beginPath();
+  if(tool==='carve'){ink.arc(x,y,touch?.radius?touch.radius*f.k/met:30,0,2*Math.PI);ink.strokeStyle='#fff6df';ink.lineWidth=1.5;ink.setLineDash([4,5]);ink.stroke();}
+  else{const rad=clamp(120*f.k/met,22,135),g=ink.createRadialGradient(x,y,1,x,y,rad);g.addColorStop(0,'rgba(254,186,100,.22)');g.addColorStop(1,'rgba(254,186,100,0)');ink.fillStyle=g;ink.arc(x,y,rad,0,2*Math.PI);ink.fill();
+   ink.beginPath();ink.arc(x,y,7,0,2*Math.PI);ink.fillStyle='#d56b36';ink.strokeStyle='#fffbe8';ink.lineWidth=2;ink.fill();ink.stroke();}
+  ink.restore();
+ }
+ // Crossfade the original tail into its start before looping. Every channel uses one clock.
+ function seamless(buf){
+  if(seamBuffers.has(buf))return seamBuffers.get(buf);
+  const n=buf.length,fade=Math.min(Math.round(.045*buf.sampleRate),Math.floor(n/6));
+  if(fade<2)return buf;
+  const out=context().createBuffer(buf.numberOfChannels,n-fade,buf.sampleRate);
+  for(let k=0;k<buf.numberOfChannels;k++){
+   const a=buf.getChannelData(k),b=out.getChannelData(k);b.set(a.subarray(fade,n-fade));
+   for(let i=0;i<fade;i++){const t=i/(fade-1),u=t*t*(3-2*t);b[n-2*fade+i]=a[n-fade+i]*(1-u)+a[i]*u;}
+  }
+  seamBuffers.set(buf,out);return out;
+ }
+ function positionVoice(v,p,c){
+  const dx=(v.r.lon-p.lon)*cos*met,dy=(v.r.lat-p.lat)*met,reach=150;
+  const dist=Math.hypot(dx,dy),u=clamp(1-dist/reach,0,1);
+  const gain=.78*u*u*(3-2*u);v.gain.gain.setTargetAtTime(gain,c.currentTime,.037);
+  const balance=clamp(dx/Math.max(35,dist),-1,1);
+  if(v.pan.pan)v.pan.pan.setTargetAtTime(balance,c.currentTime,.045);
+  else v.pan.setPosition(balance,0,Math.sqrt(Math.max(0,1-balance*balance)));
+ }
+ function silence(){
+  const group=band;if(!group)return;band=null;const c=group.c;
+  group.master.gain.cancelScheduledValues(c.currentTime);group.master.gain.setTargetAtTime(0,c.currentTime,.014);
+  for(const v of group.voices.values()){try{v.src.stop(c.currentTime+.09);}catch{}}
+  setTimeout(()=>{for(const v of group.voices.values()){v.src.disconnect();v.pan.disconnect();v.gain.disconnect();}group.master.disconnect();group.comp.disconnect();},160);
+ }
+ function bandStart(){
+  silence();stopSolo();stopMix();if(typeof updateDeck==='function')updateDeck();
+  const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),epoch:c.currentTime+.06};
+  g.master.gain.value=.8;g.master.connect(g.comp);g.comp.connect(c.destination);band=g;
+  g.ready=c.resume().catch(()=>{if(band===g){stop();toast(tr('Tap again to enable sound.','请再次轻点以开启声音。'));}});return g;
+ }
+ function addVoice(group,r){
+  if(group.pending.has(r.id))return group.pending.get(r.id);
+  const p=(async()=>{
+   try{
+    const [raw]=await Promise.all([getBuffer(r),group.ready]);if(band!==group)return false;
+    const c=group.c,b=seamless(raw),src=c.createBufferSource(),gain=c.createGain();
+    const pan=c.createStereoPanner?c.createStereoPanner():c.createPanner();
+    if(!pan.pan){pan.panningModel='equalpower';pan.rolloffFactor=0;}
+    src.buffer=b;src.loop=true;gain.gain.value=0;src.connect(gain);gain.connect(pan);pan.connect(group.master);
+    const v={r,src,gain,pan};group.voices.set(r.id,v);if(cur)positionVoice(v,cur,c);
+    const start=Math.max(c.currentTime+.012,group.epoch);src.start(start,Math.max(0,start-group.epoch)%b.duration);
+    return true;
+   }catch{return false;}
+  })();group.pending.set(r.id,p);return p;
+ }
+ function syncVoices(){if(!band||!cur)return;
+  for(const r of records())if(found.has(r.id))addVoice(band,r);
+  for(const v of band.voices.values())positionVoice(v,cur,band.c);
+ }
+ function capture(p,force=false){
+  const g=touch;if(!g||!ok(p))return;cur=point(p);
+  const elapsed=clamp((performance.now()-g.began)/1000,0,1800),last=g.route[g.route.length-1];
+  if(last&&!force&&elapsed-last.t<.035){syncVoices();draw();return;}
+  if(g.route.length<12000&&(!last||elapsed>last.t+.0005))g.route.push({...cur,t:last?+elapsed.toFixed(3):0});
+  if(g.stroke){
+   const pair=[cur.lon,cur.lat],arr=g.stroke.points,prev=arr[arr.length-1]||pair;
+   if(arr.length<2500&&(!arr.length||Math.hypot((pair[0]-prev[0])*cos,pair[1]-prev[1])*met>1)){
+    arr.push(pair);rub(frame($('mainMap'),camera),prev,pair,g.radius);
+    for(const r of records())if(!found.has(r.id)&&hit(r,prev,pair,g.radius))found.add(r.id);
+   }
+  }
+  syncVoices();ui();draw();
+ }
+ function start(p,id){
+  stop();if(!ok(p))return;
+  const s=session();if(tool==='perform'&&!found.size){toast(tr('Carve near a chisel mark, or choose Reveal all first.','请先在刻痕旁雕刻，或选择全部揭开。'));return;}
+  const radius=clamp(34*met/frame($('mainMap'),camera).k,7,88);
+  let stroke=null;if(tool==='carve'&&!s.all){
+   if(s.strokes.length>=700||s.strokes.reduce((n,v)=>n+v.points.length,0)>=18000){toast(tr('The stone is full. Play the route or start a fresh stone.','石面已满，请回放路线或重新雕刻。'));return;}
+   stroke={radius,points:[]};s.strokes.push(stroke);
+  }
+  try{bandStart();}catch{toast(tr('Audio is unavailable in this browser.','此浏览器无法播放声音。'));}
+  touch={id,collection:mode,began:performance.now(),stroke,radius,route:[]};capture(p,true);
+ }
+ function finish(allowTail=false){
+  const g=touch;if(!g)return;touch=null;const s=session(g.collection);const route=g.route;
+  if(route.length){const endTime=Math.max((performance.now()-g.began)/1000,.75);
+   const tail=route[route.length-1];if(endTime>tail.t+.001&&route.length<12000)route.push({...tail,t:+Math.min(1800,endTime).toFixed(3)});
+   s.route=route;save(g.collection);
+   if(g.collection==='work'&&typeof window.saveAtlasRoute==='function')window.saveAtlasRoute();
+  }
+  if(allowTail&&band&&performance.now()-g.began<370){const old=band;setTimeout(()=>{if(band===old)silence();},600);}else silence();
+  ui();draw();
+ }
+ function stop(){
+  if(touch)finish(false);cancelAnimationFrame(raf);raf=0;run=null;silence();if(host){ui();draw();}
+ }
+ function pos(e){const rect=glass.getBoundingClientRect();return frame($('mainMap'),camera).geo(clamp(e.clientX-rect.left,0,w),clamp(e.clientY-rect.top,0,h));}
+ function down(e){if(touch||!e.isPrimary||e.button!==0)return;e.preventDefault();glass.focus({preventScroll:true});start(pos(e),e.pointerId);if(touch)glass.setPointerCapture(e.pointerId);}
+ function move(e){if(touch?.id!==e.pointerId)return;e.preventDefault();capture(pos(e));}
+ function end(e){if(touch?.id!==e.pointerId)return;capture(pos(e),true);finish(true);if(glass.hasPointerCapture(e.pointerId))glass.releasePointerCapture(e.pointerId);}
+ function key(e){
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter','Escape'].includes(e.key))return;
+  e.preventDefault();if(e.key==='Escape'){stop();return;}if(touch&&touch.id!=='key')return;
+  const f=frame($('mainMap'),camera);if(!cur)cur=point(camera);
+  if(e.key===' '||e.key==='Enter'){if(e.repeat)return;if(touch)finish(true);else start(cur,'key');return;}
+  if(run)stop();const [x,y]=f.xy(cur.lon,cur.lat),d=e.shiftKey?40:12;
+  const dx=e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,dy=e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0;
+  cur=f.geo(clamp(x+dx,2,w-2),clamp(y+dy,2,h-2));if(touch)capture(cur,true);else draw();
+ }
+ function pathPoint(path,t){
+  if(t<=0)return path[0];if(t>=path[path.length-1].t)return path[path.length-1];
+  let lo=0,hi=path.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(path[mid].t<=t)lo=mid;else hi=mid;}
+  const a=path[lo],b=path[hi],u=(t-a.t)/Math.max(.00001,b.t-a.t);return {lon:a.lon+(b.lon-a.lon)*u,lat:a.lat+(b.lat-a.lat)*u};
+ }
+ async function play(){
+  stop();const path=session().route;if(path.length<2||!found.size)return;tool='perform';cur=path[0];
+  const job={path};run=job;ui();draw();
+  try{
+   const group=bandStart();const flags=await Promise.all(records().filter(r=>found.has(r.id)).map(r=>addVoice(group,r)));
+   if(run!==job||band!==group)return;
+   if(!flags.some(Boolean))throw Error();
+   const start=group.c.currentTime;const length=Math.max(.2,path[path.length-1].t);
+   const tick=()=>{if(run!==job)return;let t=Math.max(0,group.c.currentTime-start);
+    if(t>=length&&!repeat){cur=path[path.length-1];stop();return;}if(repeat)t%=length;
+    cur=pathPoint(path,t);for(const v of group.voices.values())positionVoice(v,cur,group.c);draw();raf=requestAnimationFrame(tick);
+   };tick();
+  }catch{if(run===job){stop();toast(tr('Unable to play this route. Check the recordings and try again.','无法回放此路线，请检查录音后重试。'));}}
+ }
+ function act(a){
+  if(a==='play'){if(run)stop();else play();return;}
+  if(a==='loop'){repeat=!repeat;ui();return;}
+  if(a==='all'){stop();session().all=true;save();sig='';render();return;}
+  if(a!=='reset')return;stop();
+  showDialog(tr('Start a fresh stone?','重新雕刻？'),'<p>'+tr('Clear this collection’s carving and its current route? Your recordings and notes stay in the collection.','清除此收藏的雕刻痕迹和当前路线？录音和笔记将保留在收藏中。')+'</p><div class="actionrow"><button id="scResetYes" class="primary">'+tr('Start fresh','重新开始')+'</button><button id="scResetNo" class="secondary">'+tr('Cancel','取消')+'</button></div>');
+  $('scResetYes').onclick=()=>{closeDialog();tool='carve';cur=null;restore(fresh(),mode);};$('scResetNo').onclick=closeDialog;
+ }
+ return {render,stop,restore,export:c=>clean(session(c))};
+})();
+function sculptureRender(){sculpture.render();}
+function stopPerformance(){sculpture.stop();}
+function getSculptureState(collection='work'){return sculpture.export(collection);}
+function setSculptureState(data,collection='work'){sculpture.restore(data,collection);}
+
+let shareURL='',roomOffline=false;
+function files(){
+ startDialog();
+ showDialog(tr('Workshop files','工作坊文件'),'<div class="formgrid">'+(room?'<div><h3>'+tr('Three-computer room','三台电脑共享房间')+'</h3><p class="help">'+tr('Open this link on each computer on the host’s Wi-Fi. Recordings and field notes are shared. Each computer plays its own mix.','让三台电脑连接主机所在的无线网络，并打开此链接。录音和笔记会同步，每台电脑可独立演奏。')+'</p><label class="field">'+tr('Room link','房间链接')+'<input id="roomLink" readonly value="'+esc(shareURL||location.href)+'"></label></div>':'<div><h3>'+tr('Single-device studio','单设备工作室')+'</h3><p class="help">'+tr('For three computers, unzip the workshop kit and launch Start-Workshop.command on the host Mac. Open the printed room link on the other two computers.','如需三台电脑协作，请解压工作坊套件，在主机 Mac 上打开 Start-Workshop.command，再用另外两台电脑打开显示的房间链接。')+'</p></div>')+'<div><h3>'+tr('Back up this collection','备份收藏')+'</h3><p class="help">'+tr('The file includes all workshop photos, sounds, field notes and this computer’s current workshop path.','该文件包含工作坊的照片、声音、观察笔记和本机当前的工作坊路径。')+'</p><button '+(!workshop.length?'disabled':'')+' id="export" class="secondary">'+tr('Download workshop file','下载工作坊文件')+'</button></div><div><h3>'+tr('Bring in a collection','导入收藏')+'</h3><p class="help">'+tr('New recordings join the current collection. Existing recording IDs are skipped. An included path opens on this computer.','新录音会加入当前收藏。已有录音会被跳过。文件中的演奏路径会在本机打开。')+'</p><label class="field">'+tr('Workshop file','工作坊文件')+'<input type="file" id="import" accept=".soundwalk"></label></div><p id="fileStatus" role="status" class="help"></p></div>');
+ if(!room&&/^https?:$/.test(location.protocol)){
+   const a=document.createElement('a');a.href='Jingan-Sound-Atlas-Workshop.zip';a.download='Jingan-Sound-Atlas-Workshop.zip';a.className='secondary';a.textContent=tr('Download the three-computer kit','下载三台电脑共享套件');$('modalBody').querySelector('.formgrid>div').append(a);
+ }
+ if($('roomLink'))$('roomLink').onclick=e=>e.target.select();
+ $('export').onclick=async e=>{const btn=e.currentTarget,st=$('fileStatus');btn.disabled=true;try{
+ const pkg=await bundle(workshop,{route:getSculptureState('work')});saveBlob(pkg,'Jingan-Workshop-'+new Date().toISOString().slice(0,10)+'.soundwalk');st.textContent=tr('Workshop file ready.','工作坊文件已就绪。');}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}};
+ $('import').onchange=async e=>{const input=e.currentTarget,f=input.files[0],st=$('fileStatus');if(!f)return;input.disabled=true;try{const pack=await unpack(f),before=workshop.length;await storeRows(pack.rows,{merge:true});if(pack.route)setSculptureState(pack.route,'work');view='atlas';setMode('work');st.textContent=tr('Recordings added: ','新增录音：')+(workshop.length-before);}catch(err){st.textContent=err.message;}finally{input.disabled=false;input.value='';}};
+}
+function guide(){
+ startDialog();showDialog(tr('Workshop field guide','工作坊指南'),'<div class="guide">'+
+ '<h3>'+tr('Before the walk','出发前')+'</h3><p>'+tr('Give each of the five or six explorers a number. Test one photo and one Voice Memo indoors. On iPhone, allow Camera to use Precise Location. For easy transfer across different browsers, choose Settings → Camera → Formats → Most Compatible (JPEG).','为五六位探索者编号。先在室内试拍一张照片、录一段声音。在 iPhone 中允许相机使用精确位置。如需跨浏览器导入，可在“设置 → 相机 → 格式”中选择“兼容性最佳”（JPEG）。')+'</p>'+
+ '<h3>'+tr('At each stop','每到一处')+'</h3><p>'+tr('Stand still and listen. Photograph a texture, a sculpture detail or a path. From the same spot, record 10–20 seconds in Voice Memos. Give the photo and sound a common stop name or number. Ask before recording anyone’s voice.','停下来听一听。拍下某种纹理、雕塑细节或一段小路。在同一位置用“语音备忘录”录制 10 至 20 秒。用同一个地点名称或编号标记照片和录音。录下别人的声音前，先征求同意。')+'</p>'+
+ '<h3>'+tr('Back at the three computers','回到三台电脑前')+'</h3><p>'+tr('Work in pairs. AirDrop the photo with Photos → Share → Options → Location turned on. Share the Voice Memo as a rendered M4A or save it to Files. Open the same room link, choose Add a recording, and listen while you write your three observations.','两人一组。用隔空投送传照片前，在“照片 → 共享 → 选项”中开启“位置”。将语音备忘录共享为 M4A 或存储到“文件”。打开相同的房间链接，选择“添加录音”，边听边写下三项观察。')+'</p>'+
+ '<h3>'+tr('Carve and perform','凿刻与演奏')+'</h3><p>'+tr('Etch away the stone to find a path and its recordings. Perform a route that lets one sound approach and another fade away. Replay the same gesture, then ask a partner to try a different way through the same places. Headphones let all three groups perform at once.','擦去石面，寻找小路和录音点。沿途演奏，让一种声音靠近、另一种声音淡去。重播这条路径，再邀请同伴用不同路线经过相同地点。戴上耳机，三组可以同时演奏。')+'</p></div>');
+}
+function about(){
+ startDialog();showDialog(tr('About this atlas','关于地图集'),'<div class="guide"><h3>UrbanRemix</h3><p>'+tr('Georgia Tech’s UrbanRemix ran community soundwalks from 2009 to 2013. In its Atlanta school workshops, students recorded their neighborhoods and remixed them on a map. The original service retired in 2014. This atlas is a new implementation.','佐治亚理工学院的 UrbanRemix 在 2009 至 2013 年间组织社区声音漫步。亚特兰大的学生们曾录下街区声音，在地图上混音。原有平台于 2014 年停止服务，本地图集为重新开发的工具。')+' <a href="https://urbanremix.gatech.edu/atlanta-public-schools-.html" target="_blank" rel="noopener">'+tr('Workshop archive','工作坊档案')+'</a></p><h3>Candide · MusEDLab</h3><p>'+tr('Candide lets a listener move among synchronized orchestral microphones. Here, each recording becomes a listening position in the park. Distance and direction shape the blend as you move.','在 Candide 中，听者可以在同步播放的管弦乐分轨之间移动。在这里，每段录音都是公园里的一个声音位置。听者移动时，距离和方向会改变混音。')+'</p><h3>'+tr('Map and examples','地图与示例')+'</h3><p>'+tr('Bundled WGS84 park data from OpenStreetMap contributors (ODbL 1.0). Demo audio is synthesized for this atlas.','地图采用 OpenStreetMap 贡献者提供的 WGS84 坐标数据（ODbL 1.0）。示例为本工具生成的合成声音。')+' <a href="https://www.openstreetmap.org/way/404696024" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a></p></div>');
+}
+$('filesBtn').onclick=files;$('guideBtn').onclick=guide;$('aboutBtn').onclick=about;
+async function init(){
+ room=location.pathname.startsWith('/room/');
+ try{if(room){await roomSync(false);dbOK=true;}else{db=await openDB();dbOK=true;workshop=await readAll();sortRows();}}
+ catch{if(room){roomOffline=true;toast(tr('Room disconnected. Reconnecting…','房间已断开，正在重新连接……'));}}
+ mode=room?'work':(workshop.length&&pref('mode','work')==='work'?'work':'demo');selected=records()[0]?.id||'';render();
+ if(room)setInterval(async()=>{try{await roomSync();if(roomOffline){roomOffline=false;dbOK=true;toast(tr('Room reconnected.','房间已重新连接。'));render();}}catch{if(!roomOffline){roomOffline=true;toast(tr('Room disconnected. Check the host and Wi-Fi.','房间已断开，请检查主机与无线网络。'));}}},1700);
+}
+new ResizeObserver(()=>{if(view==='atlas'){drawMap();drawWave();}if($('locator'))$('kind')?.onchange?.();}).observe($('mainMap'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSolo();stopMix();stopPerformance();}else render();});
+init();
+</script></body></html>
