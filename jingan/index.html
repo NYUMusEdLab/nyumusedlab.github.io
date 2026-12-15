@@ -36,6 +36,16 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 .mapwrap.sc-covered .maplabel{background:#303a32e8;color:#ececda;border-color:#778072}
 .mapwrap.sc-covered .maplabeldot{background:#dea568}
 @media(max-width:620px){.sculpture-toolbar,.sculpture-controls{padding:8px}.sculpture-modes button,.sculpture-controls button{padding:6px 8px;min-height:36px}.sculpture-help{padding:0 9px 8px}.sculpture-controls .sc-meta{margin-left:0}.sculpture-title{font-size:16px}.sc-starter{font-size:21px}}
+ #scExpanded{position:fixed;inset:0;margin:auto;width:calc(100% - 24px);height:calc(100dvh - 24px);max-width:none;max-height:none;border-radius:9px;overflow:hidden}
+ #scExpanded[open]{display:flex}
+ #scExpanded .mapcol{width:100%;height:100%;display:flex;flex-direction:column;border:0;border-radius:0}
+ #scExpanded .mapwrap{height:auto;min-height:0;flex:1 1 0}
+ #scExpanded .deck,#scExpanded .sculpture-modes{display:none}
+ #scExpanded .sculpture-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #scExpanded .sculpture-controls{flex:none;max-height:36%;overflow:auto}
+ .sc-expand{display:inline-flex;gap:5px;align-items:center;border:1px solid #bdc8b8;border-radius:4px;background:#fffef8;padding:6px 9px;min-height:34px;font:600 14px var(--sans)}
+ .sc-expand[hidden]{display:none}.sc-expand svg{width:16px;height:16px}
+ @media(max-width:620px){#scExpanded{width:calc(100% - 12px);height:calc(100dvh - 12px)}}
  .sc-tray{display:flex;flex:1 0 100%;gap:8px;overflow-x:auto;padding:4px 3px 8px;scroll-padding:6px}
  .sculpture-controls .sc-take{display:grid;flex:0 0 110px;gap:3px;padding:5px;justify-items:stretch;background:#fffef8;text-align:left}
  .sculpture-controls .sc-take[aria-pressed=true]{background:#e8f0dc;border-color:#51714c;box-shadow:inset 0 0 0 1px #51714c}
@@ -1030,16 +1040,22 @@ const sculpture = (() => {
  const takePath=(s=session())=>takeOf(s)?.path||s.route;
  const replaySources=(take)=>records().filter(r=>take?.sources?take.sources.includes(r.id):found.has(r.id));
  function restore(d,c='work'){if(c===mode)stop();states.set(c,clean(d));save(c);if(c===mode){sig='';render();}}
- let tool='carve',host,stone,glass,photos,hint,bar,foot,help,mask,ink,slab,stamp;
- let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false;
+ let tool='carve',host,stone,glass,photos,hint,bar,foot,help,mask,ink,slab,stamp,expanded,expandButton,mapColumn,mapPosition;
+ let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false,binaural=false;
  const chisel='<svg class="sc-chisel" aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h15l8-4M7 17l3-5 12-10 3 3-12 10zM9 13l3 3m6-11 3 3m2 3 3 1m-3 1 2 2"/></svg>';
  function install(){
   host=$('mainMap').parentElement;const add=(tag,cl)=>Object.assign(document.createElement(tag),{className:cl});
   bar=add('div','sculpture-toolbar');bar.innerHTML='<div class="sculpture-title">'+chisel+'<span id="scTitle"></span></div><div class="sculpture-modes" role="group"><button data-tool="carve"></button><button data-tool="perform"></button><button data-tool="map"></button></div>';host.before(bar);
+  mapColumn=host.closest('.mapcol');
+  expanded=add('dialog','sc-expanded');expanded.id='scExpanded';document.body.append(expanded);
+  expandButton=add('button','sc-expand');expandButton.type='button';expandButton.setAttribute('aria-haspopup','dialog');expandButton.setAttribute('aria-controls',expanded.id);bar.append(expandButton);
+  expandButton.onclick=()=>{if(expanded.open){expanded.close();restoreMap();}else if(tool==='perform'&&!mapPosition){mapPosition=document.createComment('Performance map');mapColumn.before(mapPosition);expanded.append(mapColumn);expanded.showModal();syncExpand();drawMap();expandButton.focus({preventScroll:true});}};
+  expanded.addEventListener('close',restoreMap);
+  expanded.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('modal').open)return;e.preventDefault();e.stopPropagation();if(touch)stop();expanded.close();restoreMap();},{capture:true});
   photos=add('div','sc-photos');stone=add('canvas','sc-stone');glass=add('canvas','sc-surface');hint=add('div','sc-starter');
   for(const el of [photos,stone,hint])el.setAttribute('aria-hidden','true');glass.tabIndex=0;glass.setAttribute('aria-describedby','scHelp');
   host.append(photos,stone,glass,hint);mask=stone.getContext('2d');ink=glass.getContext('2d');
-  foot=add('div','sculpture-controls');foot.innerHTML='<div id="scTray" class="sc-tray" role="group" hidden></div><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
+  foot=add('div','sculpture-controls');foot.innerHTML='<div id="scTray" class="sc-tray" role="group" hidden></div><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="binaural" class="sc-loop" hidden></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
   help=add('p','sculpture-help');help.id='scHelp';host.after(foot,help);
   bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;render();}};
   foot.onclick=e=>act(e.target.closest('[data-act]')?.dataset.act);
@@ -1050,6 +1066,16 @@ const sculpture = (() => {
   glass.onpointerdown=down;glass.onpointermove=move;glass.onpointerup=end;
   glass.onpointercancel=glass.onlostpointercapture=e=>{if(touch?.id===e.pointerId)stop();};glass.onkeydown=key;
   glass.onblur=()=>{if(touch?.id==='key')stop();};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ }
+ function syncExpand(){
+  expandButton.hidden=tool!=='perform';
+  expandButton.setAttribute('aria-expanded',String(expanded.open));
+  expandButton.innerHTML=icon(expanded.open?'close':'fit')+esc(expanded.open?tr('Exit expanded map','退出放大地图'):tr('Expand map','放大地图界面'));
+  expanded.setAttribute('aria-label',tr('Expanded performance map','放大的演奏地图'));
+  $('resetMap').title=tr('Fit park (reset zoom)','显示整个公园（重置缩放）');
+ }
+ function restoreMap(){
+  if(!mapPosition)return;mapPosition.replaceWith(mapColumn);mapPosition=null;syncExpand();drawMap();expandButton.focus({preventScroll:true});
  }
  function resize(){
   if(!host.clientWidth||!host.clientHeight)return false;const d=Math.min(devicePixelRatio||1,2);
@@ -1116,8 +1142,8 @@ const sculpture = (() => {
  }
  function ui(){
   if(!host)return;const s=session(),rs=records(),n=found.size,full=tool==='map';
-  const signature=[lang,tool,!!touch,!!run,repeat,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
-  if(uiSig===signature)return;uiSig=signature;
+  const signature=[lang,tool,!!touch,!!run,repeat,binaural,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
+  if(uiSig===signature)return;uiSig=signature;syncExpand();
   $('scTitle').textContent=tr('Sound sculpture','声音雕塑');bar.querySelector('[role=group]').setAttribute('aria-label',tr('Map interaction','地图互动方式'));
   const labels={map:tr('Map','地图'),carve:tr('Carve','雕刻'),perform:tr('Perform','演奏')};
   for(const b of bar.querySelectorAll('[data-tool]')){b.textContent=labels[b.dataset.tool];b.setAttribute('aria-pressed',String(tool===b.dataset.tool));}
@@ -1126,12 +1152,18 @@ const sculpture = (() => {
   updateTray(s);
   b.innerHTML=icon(run?'stop':'play')+esc(run?tr('Stop replay','停止回放'):tr('Replay','回放'));b.disabled=!run&&(path.length<2||!replaySources(picked).length);
   button('loop').textContent=tr('Loop replay','循环回放');button('loop').setAttribute('aria-pressed',String(repeat));button('loop').disabled=path.length<2;
+  const spatial=button('binaural');
+  spatial.hidden=tool!=='perform';spatial.disabled=!!touch||!!run;
+  spatial.textContent=tr('Binaural · headphones','双耳空间声 · 耳机');
+  spatial.setAttribute('aria-pressed',String(binaural));
+  spatial.title=tr('Off: stereo. On: headphone spatial audio. Face north at the start, then face the direction you travel.','关闭：立体声。开启：耳机空间声。起初面向北方，随后朝移动方向。');
   const forget=button('forget');forget.textContent=tr('Delete take','删除本次演奏');forget.hidden=tool!=='perform'||!picked;forget.disabled=!!touch||!!run;
   button('all').textContent=tr('Reveal all','全部揭开');button('all').disabled=s.all;button('reset').textContent=tr('Fresh stone','重新雕刻');button('reset').disabled=!s.all&&!s.strokes.length&&!s.route.length;
   foot.querySelector('.sc-meta').textContent=tool==='perform'&&touch?tr('Capturing take…','正在记录演奏…'):tool==='perform'&&picked?tr(s.takes.length+' saved on this browser','此浏览器已保存 '+s.takes.length+' 次演奏'):tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音');
   hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
   hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
   help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each performance is saved automatically on this browser. Select a drawing in the tray, then press Replay. With a keyboard, arrows move and Space starts or ends a take.','轻点或拖动即可演奏附近的声音。每次演奏都会自动保存在此浏览器中，可从托盘选择轨迹并回放。使用键盘时，方向键移动，空格键开始或结束。');
+  if(tool==='perform'&&binaural)help.textContent+=' '+tr('Use headphones. You face north to start and then face the direction you move.','请戴耳机。起初面向北方，随后朝移动方向。');
   glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
   for(const el of [stone,glass,photos])el.hidden=full;
   const map=$('mainMap');map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
@@ -1170,10 +1202,38 @@ const sculpture = (() => {
   }
   seamBuffers.set(buf,out);return out;
  }
- function positionVoice(v,p,c){
+ // Keep the browser's shared listener unchanged (origin, facing -Z).
+ // At rest the virtual listener keeps the last heading; north is the initial heading.
+ function faceMovement(group,p,restart=false){
+  if(!group.spatial)return;
+  const from=group.headingFrom;if(!from||restart){group.headingFrom={lon:p.lon,lat:p.lat};group.heading=0;return;}
+  const east=(p.lon-from.lon)*cos*met,north=(p.lat-from.lat)*met;
+  if(Math.hypot(east,north)<1.75)return;
+  group.heading=Math.atan2(east,north);group.headingFrom={lon:p.lon,lat:p.lat};
+ }
+ function hrtfPanner(c){
+  const pan=c.createPanner();
+  pan.panningModel='HRTF';pan.rolloffFactor=0;
+  if(pan.panningModel!=='HRTF'||(!pan.positionX&&typeof pan.setPosition!=='function'))throw Error('HRTF unavailable');
+  return pan;
+ }
+ function positionVoice(v,p,group){
+  const c=group.c;
   const dx=(v.r.lon-p.lon)*cos*met,dy=(v.r.lat-p.lat)*met,reach=150;
   const dist=Math.hypot(dx,dy),u=clamp(1-dist/reach,0,1);
   const gain=.78*u*u*(3-2*u);v.gain.gain.setTargetAtTime(gain,c.currentTime,.037);
+  if(v.spatial){
+   const sn=Math.sin(group.heading),cs=Math.cos(group.heading);
+   const x=dx*cs-dy*sn,z=-(dx*sn+dy*cs);
+   // At exactly the source avoid a zero direction vector.
+   const safeZ=x*x+z*z<.0001?-.01:z;
+   if(v.pan.positionX){
+    for(const [param,value] of [[v.pan.positionX,x],[v.pan.positionZ,safeZ]]){
+     if(v.placed)param.setTargetAtTime(value,c.currentTime,.038);else param.setValueAtTime(value,c.currentTime);
+    }
+   }else v.pan.setPosition(x,0,safeZ);
+   v.placed=true;return;
+  }
   const balance=clamp(dx/Math.max(35,dist),-1,1);
   if(v.pan.pan)v.pan.pan.setTargetAtTime(balance,c.currentTime,.045);
   else v.pan.setPosition(balance,0,Math.sqrt(Math.max(0,1-balance*balance)));
@@ -1186,7 +1246,10 @@ const sculpture = (() => {
  }
  function bandStart(fromMix=false){
   silence();stopSolo();if(!fromMix){stopMix();if(typeof updateDeck==='function')updateDeck();}
-  const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),epoch:c.currentTime+.06};
+  const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),epoch:c.currentTime+.06,spatial:!fromMix&&tool==='perform'&&binaural,heading:0,headingFrom:null};
+  if(g.spatial){
+   try{g.sparePanner=hrtfPanner(c);}catch{g.spatial=false;binaural=false;ui();toast(tr('Binaural audio is unavailable in this browser. Using stereo.','此浏览器不支持双耳空间声，已切换到立体声。'));}
+  }
   g.master.gain.value=.8;g.master.connect(g.comp);g.comp.connect(c.destination);band=g;
   g.ready=c.resume().catch(()=>{if(band===g){stop();toast(tr('Tap again to enable sound.','请再次轻点以开启声音。'));}});return g;
  }
@@ -1196,18 +1259,20 @@ const sculpture = (() => {
    try{
     const [raw]=await Promise.all([getBuffer(r),group.ready]);if(band!==group)return false;
     const c=group.c,b=seamless(raw),src=c.createBufferSource(),gain=c.createGain();
-    const pan=c.createStereoPanner?c.createStereoPanner():c.createPanner();
-    if(!pan.pan){pan.panningModel='equalpower';pan.rolloffFactor=0;}
+    let spatial=group.spatial,pan;
+    if(spatial)try{pan=group.sparePanner||hrtfPanner(c);group.sparePanner=null;}catch{spatial=false;}
+    if(!pan){pan=c.createStereoPanner?c.createStereoPanner():c.createPanner();if(!pan.pan){pan.panningModel='equalpower';pan.rolloffFactor=0;}}
     src.buffer=b;src.loop=true;gain.gain.value=0;src.connect(gain);gain.connect(pan);pan.connect(group.master);
-    const v={r,src,gain,pan};group.voices.set(r.id,v);if(cur)positionVoice(v,cur,c);
+    const v={r,src,gain,pan,spatial,placed:false};group.voices.set(r.id,v);if(cur)positionVoice(v,cur,group);
     const start=Math.max(c.currentTime+.012,group.epoch);src.start(start,Math.max(0,start-group.epoch)%b.duration);
     return true;
    }catch{return false;}
   })();group.pending.set(r.id,p);return p;
  }
  function syncVoices(){if(!band||!cur)return;
+  faceMovement(band,cur);
   for(const r of records())if(found.has(r.id))addVoice(band,r);
-  for(const v of band.voices.values())positionVoice(v,cur,band.c);
+  for(const v of band.voices.values())positionVoice(v,cur,band);
  }
  function capture(p,force=false){
   const g=touch;if(!g||!ok(p))return;cur=point(p);
@@ -1287,13 +1352,15 @@ const sculpture = (() => {
    const group=bandStart(fromMix),flags=await Promise.all(sources.map(r=>addVoice(group,r)));
    if(run!==job||band!==group)return;
    if(!flags.some(Boolean))throw Error();
-   const start=group.c.currentTime,length=Math.max(.2,path.at(-1).t);
+   const start=group.c.currentTime,length=Math.max(.2,path.at(-1).t);let previousT=0;
+   faceMovement(group,path[0],true);
    const tick=()=>{
     if(run!==job)return;let t=Math.max(0,group.c.currentTime-start);
     const looping=!fromMix&&repeat;
     if(t>=length&&!looping){cur=path.at(-1);stop();return;}
     if(looping)t%=length;
-    cur=pathPoint(path,t);for(const v of group.voices.values())positionVoice(v,cur,group.c);
+    cur=pathPoint(path,t);faceMovement(group,cur,t<previousT);previousT=t;
+    for(const v of group.voices.values())positionVoice(v,cur,group);
     if(!fromMix)draw();raf=requestAnimationFrame(tick);
    };tick();
   }catch{if(run===job){stop();toast(tr('Unable to play this route. Check the recordings and try again.','无法回放此路线，请检查录音后重试。'));}}
@@ -1301,6 +1368,7 @@ const sculpture = (() => {
  function act(a){
   if(a==='play'){if(run)stop();else play();return;}
   if(a==='loop'){repeat=!repeat;ui();return;}
+  if(a==='binaural'){if(tool==='perform'&&!touch&&!run){binaural=!binaural;ui();}return;}
   if(a==='forget'){
    const s=session(), take=takeOf(s);if(!take||!confirm(tr('Delete this saved take? Other takes stay saved.','删除这次演奏？其他演奏会保留。')))return;
    s.takes=s.takes.filter(t=>t.id!==take.id);s.chosen=s.takes.at(-1)?.id??null;
