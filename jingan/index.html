@@ -1085,7 +1085,7 @@ const sculpture = (() => {
  const replaySources=(take)=>records().filter(r=>take?.sources?take.sources.includes(r.id):found.has(r.id));
  function restore(d,c='work'){if(c===mode)stop();states.set(c,clean(d));save(c);if(c===mode){sig='';render();}}
  let tool='carve',host,stone,glass,photos,hint,bar,foot,help,mask,ink,slab,stamp,expanded,expandButton,mapColumn,mapPosition;
- let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false,binaural=false;
+ let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false,binaural=false,restHeading=0;
  const chisel='<svg class="sc-chisel" aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h15l8-4M7 17l3-5 12-10 3 3-12 10zM9 13l3 3m6-11 3 3m2 3 3 1m-3 1 2 2"/></svg>';
  function install(){
   host=$('mainMap').parentElement;const add=(tag,cl)=>Object.assign(document.createElement(tag),{className:cl});
@@ -1093,7 +1093,7 @@ const sculpture = (() => {
   mapColumn=host.closest('.mapcol');
   const output=add('div','sc-output');output.hidden=true;output.setAttribute('role','group');
   output.innerHTML='<button type="button" data-output="stereo" aria-pressed="true"></button><button type="button" data-output="binaural" aria-pressed="false"></button>';bar.append(output);
-  output.onclick=e=>{const b=e.target.closest('[data-output]');if(b&&tool==='perform'&&!touch&&!run){binaural=b.dataset.output==='binaural';ui();}};
+  output.onclick=e=>{const b=e.target.closest('[data-output]');if(b&&tool==='perform'&&!touch&&!run){binaural=b.dataset.output==='binaural';ui();draw();}};
   expanded=add('dialog','sc-expanded');expanded.id='scExpanded';document.body.append(expanded);
   expandButton=add('button','sc-expand');expandButton.type='button';expandButton.setAttribute('aria-haspopup','dialog');expandButton.setAttribute('aria-controls',expanded.id);bar.append(expandButton);
   expandButton.onclick=()=>{if(expanded.open){expanded.close();restoreMap();}else if(tool==='perform'&&!mapPosition){mapPosition=document.createComment('Performance map');mapColumn.before(mapPosition);expanded.append(mapColumn);expanded.showModal();syncExpand();drawMap();expandButton.focus({preventScroll:true});}};
@@ -1104,11 +1104,11 @@ const sculpture = (() => {
   host.append(photos,stone,glass,hint);mask=stone.getContext('2d');ink=glass.getContext('2d');
   foot=add('div','sculpture-controls');foot.innerHTML='<div id="scTray" class="sc-tray" role="group" hidden></div><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
   help=add('p','sculpture-help');help.id='scHelp';host.after(foot,help);
-  bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;render();}};
+  bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;restHeading=0;render();}};
   foot.onclick=e=>act(e.target.closest('[data-act]')?.dataset.act);
   foot.querySelector('#scTray').onclick=e=>{
    const b=e.target.closest('[data-take]');if(!b||touch)return;
-   const id=b.dataset.take;stop();session().chosen=id;cur=takeOf()?.path[0]||null;save();ui();draw();
+   const id=b.dataset.take;stop();session().chosen=id;cur=takeOf()?.path[0]||null;restHeading=0;save();ui();draw();
   };
   glass.onpointerdown=down;glass.onpointermove=move;glass.onpointerup=end;
   glass.onpointercancel=glass.onlostpointercapture=e=>{if(touch?.id===e.pointerId)stop();};glass.onkeydown=key;
@@ -1215,7 +1215,7 @@ const sculpture = (() => {
   hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
   hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
   help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each performance is saved automatically on this browser. Select a drawing in the tray, then press Replay. With a keyboard, arrows move and Space starts or ends a take.','轻点或拖动即可演奏附近的声音。每次演奏都会自动保存在此浏览器中，可从托盘选择轨迹并回放。使用键盘时，方向键移动，空格键开始或结束。');
-  if(tool==='perform'&&binaural)help.textContent+=' '+tr('Use headphones. You face north to start and then face the direction you move.','请戴耳机。起初面向北方，随后朝移动方向。');
+  if(tool==='perform'&&binaural)help.textContent+=' '+tr('Use headphones. The arrow shows where you’re facing. You start facing north, then turn as you move.','请戴耳机。箭头指示面朝的方向。起初面向北方，移动时随方向转动。');
   glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
   for(const el of [stone,glass,photos])el.hidden=full;
   const map=$('mainMap');map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
@@ -1224,7 +1224,7 @@ const sculpture = (() => {
  }
  function render(){
   if(view!=='atlas')return;if(!host)install();if(!resize())return;
-  if(collection!==mode){stop();collection=mode;cur=null;sig='';}
+  if(collection!==mode){stop();collection=mode;cur=null;restHeading=0;sig='';}
   const f=frame($('mainMap'),camera),key=[mode,w,h,camera.lon,camera.lat,camera.zoom,records().map(r=>[r.id,r.lon,r.lat,r.version||0].join('/')).join(',')].join(':');
   if(key!==sig){sig=key;rebuild(f);thumbs(f);}uiSig='';ui();draw();
  }
@@ -1239,7 +1239,14 @@ const sculpture = (() => {
   if(!cur)return;const [x,y]=f.xy(cur.lon,cur.lat);ink.save();ink.beginPath();
   if(tool==='carve'){ink.arc(x,y,touch?.radius?touch.radius*f.k/met:30,0,2*Math.PI);ink.strokeStyle='#fff6df';ink.lineWidth=1.5;ink.setLineDash([4,5]);ink.stroke();}
   else{const rad=clamp(120*f.k/met,22,135),g=ink.createRadialGradient(x,y,1,x,y,rad);g.addColorStop(0,'rgba(254,186,100,.22)');g.addColorStop(1,'rgba(254,186,100,0)');ink.fillStyle=g;ink.arc(x,y,rad,0,2*Math.PI);ink.fill();
-   ink.beginPath();ink.arc(x,y,7,0,2*Math.PI);ink.fillStyle='#d56b36';ink.strokeStyle='#fffbe8';ink.lineWidth=2;ink.fill();ink.stroke();}
+   ink.beginPath();ink.arc(x,y,7,0,2*Math.PI);ink.fillStyle='#d56b36';ink.strokeStyle='#fffbe8';ink.lineWidth=2;ink.fill();ink.stroke();
+   if(tool==='perform'&&binaural){
+    // The map is north-up, so its canvas rotation matches the audio heading.
+    ink.translate(x,y);ink.rotate(band?.spatial?band.heading:restHeading);
+    ink.beginPath();ink.moveTo(0,-25);ink.lineTo(7,-12);ink.lineTo(0,-15);ink.lineTo(-7,-12);ink.closePath();
+    ink.lineJoin='round';ink.lineWidth=2.5;ink.strokeStyle='#fffbe8';ink.stroke();ink.fillStyle='#183d31';ink.fill();
+   }
+  }
   ink.restore();
  }
  // Crossfade the original tail into its start before looping. Every channel uses one clock.
@@ -1291,7 +1298,7 @@ const sculpture = (() => {
   else v.pan.setPosition(balance,0,Math.sqrt(Math.max(0,1-balance*balance)));
  }
  function silence(){
-  const group=band;if(!group)return;band=null;const c=group.c;
+  const group=band;if(!group)return;if(group.spatial)restHeading=group.heading;band=null;const c=group.c;
   group.master.gain.cancelScheduledValues(c.currentTime);group.master.gain.setTargetAtTime(0,c.currentTime,.014);
   for(const v of group.voices.values()){try{v.src.stop(c.currentTime+.09);}catch{}}
   setTimeout(()=>{for(const v of group.voices.values()){v.src.disconnect();v.pan.disconnect();v.gain.disconnect();}group.master.disconnect();group.comp.disconnect();},160);
@@ -1398,7 +1405,7 @@ const sculpture = (() => {
    if(fromMix)toast(tr('No recordings from this route are available in this collection.','此收藏中没有可播放的路线录音。'));
    return;
   }
-  if(!fromMix)tool='perform';cur=path[0];
+  if(!fromMix){tool='perform';restHeading=0;}cur=path[0];
   const job={path};run=job;if(fromMix)mixKeys.update();else{ui();draw();}
   try{
    const group=bandStart(fromMix),flags=await Promise.all(sources.map(r=>addVoice(group,r)));
@@ -1423,7 +1430,7 @@ const sculpture = (() => {
   if(a==='forget'){
    const s=session(), take=takeOf(s);if(!take||!confirm(tr('Delete this saved take? Other takes stay saved.','删除这次演奏？其他演奏会保留。')))return;
    s.takes=s.takes.filter(t=>t.id!==take.id);s.chosen=s.takes.at(-1)?.id??null;
-   if(!s.chosen)s.route=[];cur=takeOf(s)?.path[0]||null;save();ui();draw();return;
+   if(!s.chosen)s.route=[];cur=takeOf(s)?.path[0]||null;restHeading=0;save();ui();draw();return;
   }
   if(a==='all'){stop();session().all=true;save();sig='';render();return;}
   if(a!=='reset')return;stop();
