@@ -438,13 +438,44 @@ async function storeRows(rows,{merge=false,remove=null}={}){
  }else{const next=new Map(workshop.map(r=>[r.id,r]));mutate(next);workshop=[...next.values()];}
  sortRows();
 }
+let heicDecoder;
+function loadHEICDecoder(){
+ if(typeof window.HeicTo==='function')return Promise.resolve(window.HeicTo);
+ if(!heicDecoder)heicDecoder=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=new URL('heic-to-1.6.7.js',document.baseURI).href;
+  script.onload=()=>typeof window.HeicTo==='function'?resolve(window.HeicTo):reject(Error('HEIC decoder unavailable'));
+  script.onerror=()=>{script.remove();reject(Error('HEIC decoder failed to load'));};
+  document.head.append(script);
+ }).catch(err=>{heicDecoder=null;throw err;});
+ return heicDecoder;
+}
 async function thumbnail(file){
  const img=new Image(),url=URL.createObjectURL(file);
- try{img.src=url;await img.decode();if(!img.naturalWidth)throw Error();const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
- const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
- const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
- return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Photo decoding failed')),'image/jpeg',.85));
- }finally{URL.revokeObjectURL(url);}
+ let bitmap,timer;
+ try{
+  let source=img;
+  try{img.src=url;await img.decode();if(!img.naturalWidth)throw Error('Photo decoding failed');}
+  catch(err){
+   const header=new Uint8Array(await file.slice(0,40).arrayBuffer());
+   const tag=(p)=>String.fromCharCode(...header.subarray(p,p+4));
+   const isHEIC=/\.hei[cf]$/i.test(file.name)||/^image\/hei[cf]($|-)/i.test(file.type)||
+    (tag(4)==='ftyp'&&['heic','heix','hevc','hevx','mif1','msf1'].includes(tag(8)));
+   if(!isHEIC)throw err;
+   const decode=loadHEICDecoder().then(fn=>fn({blob:file,type:'bitmap'}));
+   let expired=false;
+   decode.then(b=>{if(expired)b.close();},()=>{});
+   bitmap=await Promise.race([decode,new Promise((_,reject)=>{
+    timer=setTimeout(()=>{expired=true;reject(Error('HEIC decoding timed out'));},30000);
+   })]);source=bitmap;
+  }
+  const w=bitmap?bitmap.width:img.naturalWidth,h=bitmap?bitmap.height:img.naturalHeight;
+  if(!w||!h)throw Error('Photo decoding failed');
+  const scale=Math.min(1,1400/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(source,0,0,c.width,c.height);
+  return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Photo decoding failed')),'image/jpeg',.85));
+ }finally{clearTimeout(timer);if(bitmap)bitmap.close();URL.revokeObjectURL(url);}
 }
 
 let solo=null,soloSeq=0,position=0,raf=0;
