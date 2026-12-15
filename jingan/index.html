@@ -74,6 +74,50 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
  .mk-take .trace-start{fill:#fffef8;stroke:#365a3e}.mk-take .trace-end{fill:#c06e30;stroke:#754220}
  .mk-note-trace{stroke:#365a3e;stroke-width:1.8;stroke-linecap:round}.mk-field-trace{stroke:#a95b36;stroke-width:1.5;stroke-linecap:round}
  .mk-open input{max-width:155px}.mk-controls label{font-size:13px}.mixkeys select{max-width:100%}
+ .sc-output{display:inline-flex;align-items:center;gap:2px;padding:3px;background:#e9ede1;border:1px solid #d3dacb;border-radius:6px}
+ .sc-output button{white-space:nowrap;min-height:36px;padding:5px 9px;border-radius:4px;font:600 13px var(--sans)}
+ .sc-output button[aria-pressed=true]{background:var(--forest);color:white}
+ .sc-output button[aria-pressed=true]:disabled{opacity:.82}
+ .sc-output button svg{width:15px;height:15px;margin-right:4px}
+ @media(pointer:coarse){.sc-output button,.sc-expand,.sculpture-controls>button{min-height:44px}}
+ @media(min-width:700px) and (min-height:500px){
+  body:has(#atlas[data-performing]:not([hidden])){height:100vh;height:100dvh;display:flex;flex-direction:column}
+  body:has(#atlas[data-performing]:not([hidden]))>.top{flex:none}
+  body:has(#atlas[data-performing]:not([hidden])) .topin{height:48px}
+  main:has(#atlas[data-performing]:not([hidden])){flex:1;min-height:0;display:flex;flex-direction:column;width:100%;margin:0 auto;padding-inline:clamp(12px,2vw,32px)}
+  main:has(#atlas[data-performing]:not([hidden]))>.intro{padding:7px 0;gap:10px;flex:none;flex-wrap:nowrap}
+  main:has(#atlas[data-performing]:not([hidden])) .intro h1{font-size:clamp(27px,3vw,43px);margin:0}
+  main:has(#atlas[data-performing]:not([hidden])) .intro :is(.eyebrow,p){display:none}
+  main:has(#atlas[data-performing]:not([hidden])) .online-rooms{margin-top:4px}
+  main:has(#atlas[data-performing]:not([hidden])) .sections{margin-bottom:8px;flex:none}
+  main:has(#atlas[data-performing]:not([hidden])) .sections button{min-height:38px;padding-block:6px}
+  main:has(#atlas[data-performing]:not([hidden])) footer{margin:5px 0 0;padding:4px 0 calc(4px + env(safe-area-inset-bottom));flex:none}
+  #atlas[data-performing]{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(220px,26%);grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch}
+  #atlas[data-performing] .mapcol{min-height:0;display:flex;flex-direction:column}
+  #atlas[data-performing] .mapwrap{height:auto;min-height:0;flex:1 1 0}
+  #atlas[data-performing] .collection{min-height:0;overflow:auto;overscroll-behavior:contain}
+  #atlas[data-performing] .sculpture-toolbar,#atlas[data-performing] .sculpture-controls{padding:5px 8px;gap:5px}
+  #atlas[data-performing] .sculpture-help{font-size:12px;padding:2px 8px 6px}
+  #atlas[data-performing] .deck{padding:5px 9px;min-height:48px}
+  #atlas[data-performing] .deck .play{height:36px;width:36px}
+  #atlas[data-performing] .sc-take svg{height:38px}
+  #atlas[data-performing] .sc-tray{padding:3px 3px 5px}
+ }
+ @media(min-width:700px) and (max-height:700px){
+  body:has(#atlas[data-performing]:not([hidden])) .topin{height:42px}
+  #atlas[data-performing] .sc-meta{margin-left:0}
+  #atlas[data-performing] .sculpture-controls>button{padding-inline:8px}
+  #atlas[data-performing] .sculpture-title{display:none}
+  #atlas[data-performing] .sc-tray{flex:1 1 130px;min-width:0}
+  #atlas[data-performing] .sc-take{flex-basis:88px}
+  #atlas[data-performing] .sc-take svg{height:27px}
+  #atlas[data-performing] .sc-meta{font-size:11px}
+  #atlas[data-performing] .deck{min-height:44px;padding-block:3px}
+  #atlas[data-performing] .sections{margin-bottom:5px}
+  main:has(#atlas[data-performing]:not([hidden]))>.intro{padding:4px 0}
+
+  #atlas[data-performing] .sculpture-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ }
  </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 16v4m5-11v18m5-23v28m5-21v14m5-24v34m5-27v20m5-16v12m5-19v26m5-17v8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>MusEDLab</span></div><span class="branddesc" data-en="Field Recordings" data-zh="田野录音"></span><div class="toptools"><button id="guideBtn"><i data-icon="book"></i><span data-en="Field guide" data-zh="工作坊指南"></span></button><button id="langBtn" lang="zh">中文</button></div></div></header>
@@ -1047,6 +1091,9 @@ const sculpture = (() => {
   host=$('mainMap').parentElement;const add=(tag,cl)=>Object.assign(document.createElement(tag),{className:cl});
   bar=add('div','sculpture-toolbar');bar.innerHTML='<div class="sculpture-title">'+chisel+'<span id="scTitle"></span></div><div class="sculpture-modes" role="group"><button data-tool="carve"></button><button data-tool="perform"></button><button data-tool="map"></button></div>';host.before(bar);
   mapColumn=host.closest('.mapcol');
+  const output=add('div','sc-output');output.hidden=true;output.setAttribute('role','group');
+  output.innerHTML='<button type="button" data-output="stereo" aria-pressed="true"></button><button type="button" data-output="binaural" aria-pressed="false"></button>';bar.append(output);
+  output.onclick=e=>{const b=e.target.closest('[data-output]');if(b&&tool==='perform'&&!touch&&!run){binaural=b.dataset.output==='binaural';ui();}};
   expanded=add('dialog','sc-expanded');expanded.id='scExpanded';document.body.append(expanded);
   expandButton=add('button','sc-expand');expandButton.type='button';expandButton.setAttribute('aria-haspopup','dialog');expandButton.setAttribute('aria-controls',expanded.id);bar.append(expandButton);
   expandButton.onclick=()=>{if(expanded.open){expanded.close();restoreMap();}else if(tool==='perform'&&!mapPosition){mapPosition=document.createComment('Performance map');mapColumn.before(mapPosition);expanded.append(mapColumn);expanded.showModal();syncExpand();drawMap();expandButton.focus({preventScroll:true});}};
@@ -1055,7 +1102,7 @@ const sculpture = (() => {
   photos=add('div','sc-photos');stone=add('canvas','sc-stone');glass=add('canvas','sc-surface');hint=add('div','sc-starter');
   for(const el of [photos,stone,hint])el.setAttribute('aria-hidden','true');glass.tabIndex=0;glass.setAttribute('aria-describedby','scHelp');
   host.append(photos,stone,glass,hint);mask=stone.getContext('2d');ink=glass.getContext('2d');
-  foot=add('div','sculpture-controls');foot.innerHTML='<div id="scTray" class="sc-tray" role="group" hidden></div><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="binaural" class="sc-loop" hidden></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
+  foot=add('div','sculpture-controls');foot.innerHTML='<div id="scTray" class="sc-tray" role="group" hidden></div><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
   help=add('p','sculpture-help');help.id='scHelp';host.after(foot,help);
   bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;render();}};
   foot.onclick=e=>act(e.target.closest('[data-act]')?.dataset.act);
@@ -1143,6 +1190,7 @@ const sculpture = (() => {
  function ui(){
   if(!host)return;const s=session(),rs=records(),n=found.size,full=tool==='map';
   const signature=[lang,tool,!!touch,!!run,repeat,binaural,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
+  $('atlas').toggleAttribute('data-performing',tool==='perform');
   if(uiSig===signature)return;uiSig=signature;syncExpand();
   $('scTitle').textContent=tr('Sound sculpture','声音雕塑');bar.querySelector('[role=group]').setAttribute('aria-label',tr('Map interaction','地图互动方式'));
   const labels={map:tr('Map','地图'),carve:tr('Carve','雕刻'),perform:tr('Perform','演奏')};
@@ -1152,11 +1200,15 @@ const sculpture = (() => {
   updateTray(s);
   b.innerHTML=icon(run?'stop':'play')+esc(run?tr('Stop replay','停止回放'):tr('Replay','回放'));b.disabled=!run&&(path.length<2||!replaySources(picked).length);
   button('loop').textContent=tr('Loop replay','循环回放');button('loop').setAttribute('aria-pressed',String(repeat));button('loop').disabled=path.length<2;
-  const spatial=button('binaural');
-  spatial.hidden=tool!=='perform';spatial.disabled=!!touch||!!run;
-  spatial.textContent=tr('Binaural · headphones','双耳空间声 · 耳机');
-  spatial.setAttribute('aria-pressed',String(binaural));
-  spatial.title=tr('Off: stereo. On: headphone spatial audio. Face north at the start, then face the direction you travel.','关闭：立体声。开启：耳机空间声。起初面向北方，随后朝移动方向。');
+  const output=bar.querySelector('.sc-output');
+  output.hidden=tool!=='perform';output.setAttribute('aria-label',tr('Audio output','声音输出'));
+  for(const choice of output.querySelectorAll('[data-output]')){
+   const headphones=choice.dataset.output==='binaural';
+   choice.disabled=!!touch||!!run;
+   choice.setAttribute('aria-pressed',String(headphones===binaural));
+   choice.textContent=headphones?tr('Binaural (headphones)','双耳空间声（耳机）'):tr('Stereo','立体声');
+   choice.title=headphones?tr('Use headphones to hear sounds in front and behind you.','佩戴耳机聆听前后方的声音。'):tr('Left and right audio for speakers or headphones.','适用于扬声器或耳机的左右声道。');
+  }
   const forget=button('forget');forget.textContent=tr('Delete take','删除本次演奏');forget.hidden=tool!=='perform'||!picked;forget.disabled=!!touch||!!run;
   button('all').textContent=tr('Reveal all','全部揭开');button('all').disabled=s.all;button('reset').textContent=tr('Fresh stone','重新雕刻');button('reset').disabled=!s.all&&!s.strokes.length&&!s.route.length;
   foot.querySelector('.sc-meta').textContent=tool==='perform'&&touch?tr('Capturing take…','正在记录演奏…'):tool==='perform'&&picked?tr(s.takes.length+' saved on this browser','此浏览器已保存 '+s.takes.length+' 次演奏'):tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音');
@@ -1368,7 +1420,6 @@ const sculpture = (() => {
  function act(a){
   if(a==='play'){if(run)stop();else play();return;}
   if(a==='loop'){repeat=!repeat;ui();return;}
-  if(a==='binaural'){if(tool==='perform'&&!touch&&!run){binaural=!binaural;ui();}return;}
   if(a==='forget'){
    const s=session(), take=takeOf(s);if(!take||!confirm(tr('Delete this saved take? Other takes stay saved.','删除这次演奏？其他演奏会保留。')))return;
    s.takes=s.takes.filter(t=>t.id!==take.id);s.chosen=s.takes.at(-1)?.id??null;
