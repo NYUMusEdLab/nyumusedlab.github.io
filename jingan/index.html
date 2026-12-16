@@ -855,7 +855,14 @@ const audioBlob=async r=>r.audio||starterFile(r,'audio');
 const photoBlob=async r=>r.photo||starterFile(r,'photo');
 function warmWorkshop(){
  const pending=workshop.filter(r=>!r.audio&&initialById.has(r.id));
- async function next(){while(pending.length)await audioBlob(pending.shift()).catch(()=>{});}
+ // Fetch and decode the short built-in recordings ahead of the first gesture.
+ // Always use the current row so a local replacement wins during a slow load.
+ async function next(){
+  while(pending.length){
+   const r=pending.shift();
+   if(workshop.includes(r))await getBuffer(r).catch(()=>{});
+  }
+ }
  for(let i=0;i<3;i++)void next();
 }
 function openDB(){return new Promise((resolve,reject)=>{
@@ -1988,7 +1995,7 @@ $('addBtn').onclick=()=>openForm();
 // WGS84 carving strokes and audio routes use the same projection as the map.
 const sculpture = (() => {
  const TAKE_LIMIT=24, TAKE_POINTS=1800, SOUND_EVENTS=400;
- const MAX_NEAR=4, RADIUS=60, RELEASE=.012; // metres, seconds
+ const MAX_NEAR=4, RADIUS=60, RIM_GAIN=.25, RELEASE=.012; // metres, relative gain, seconds
  let lightKey='',nextAttack=0;
  const fresh=()=>({version:2,all:false,strokes:[],route:[],takes:[],nextTake:1,chosen:null});
  const states=new Map(), found=new Set(),seamBuffers=new WeakMap(), mixMasks=new Map();
@@ -2008,7 +2015,9 @@ const sculpture = (() => {
  let leaders=[];
  function placePhotos(active){
   leaders=[];
-  const cursor=cur&&active.length?frame($('mainMap'),camera).xy(cur.lon,cur.lat):null;
+  if(!active.length)return;
+  const f=frame($('mainMap'),camera),cursor=cur?f.xy(cur.lon,cur.lat):null;
+  const dots=records().map(r=>f.xy(r.lon,r.lat));
   const boxes=[],points=active.map(im=>[parseFloat(im.style.left),parseFloat(im.style.top)]);
   active.forEach((im,i)=>{
    const [x,y]=points[i];let best=Infinity;
@@ -2017,6 +2026,7 @@ const sculpture = (() => {
     const cost=boxes.filter(([a,b])=>Math.abs(l-a)<68&&Math.abs(t-b)<54).length*1000+
      points.filter(([a,b])=>a>=l-51&&a<=l+113&&b>=t-51&&b<=t+99).length*100+
      (cursor&&cursor[0]>l-26&&cursor[0]<l+88&&cursor[1]>t-26&&cursor[1]<t+74?350:0)+
+     (dots.some(([a,b])=>a>l-7&&a<l+69&&b>t-7&&b<t+55)?45:0)+
      (l<174&&t+48>h-56?50:0)+
      (l<168&&t<51?40:0)+(l+62>w-54&&t<166?40:0);
     if(cost<best){best=cost;boxes[i]=[l,t];if(!cost)break;}
@@ -2288,7 +2298,7 @@ const sculpture = (() => {
   foot.querySelector('.sc-meta').textContent=tool==='perform'&&touch?tr('Capturing take…','正在记录演奏…'):tool==='perform'&&picked?tr(s.takes.length+' saved on this browser','此浏览器已保存 '+s.takes.length+' 次演奏','이 브라우저에 연주 '+s.takes.length+'개 저장됨'):tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音',rs.length+'개 중 '+n+'개 소리 발견');
   hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
   hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
-  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Drag to play the four closest sounds within 60 m. Move closer to a pin to turn it up. Each take saves here automatically. Space starts or stops a take, and arrow keys move the pointer.','拖动即可演奏 60 米内最近的四个声音。越靠近标记，声音越响。每次演奏会自动保存在本机。空格键开始或结束，方向键移动。','드래그하면 60m 안에서 가장 가까운 소리가 최대 4개까지 들려요. 핀에 가까워질수록 소리가 커져요. 연주는 이 기기에 자동 저장돼요. 스페이스바로 시작하거나 멈추고 방향키로 움직여 보세요.');
+  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Drag the circle over a dot to fade in its sound. Move closer to make it louder. Only the four nearest sounds within 60 m play. Takes save automatically. Use Space to start or stop and arrows to move.','拖动圆圈，虚线碰到圆点时声音渐入。越靠近圆点，声音越响。只播放 60 米内最近的四个声音。每次演奏会自动保存在本机。空格键开始或结束，方向键移动。','원을 움직여 점선이 지점에 닿으면 소리가 서서히 들려요. 점에 가까워질수록 소리가 커져요. 60m 안에서 가장 가까운 소리만 최대 4개까지 들려요. 연주는 이 기기에 자동 저장돼요. 스페이스바로 시작하거나 멈추고 방향키로 움직여 보세요.');
   if(tool==='perform'&&binaural)help.textContent+=' '+tr('Use headphones. The arrow shows where you’re facing. You start facing north, then turn as you move.','请戴耳机。箭头指示面朝的方向。起初面向北方，移动时随方向转动。');
   glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
   for(const el of [stone,glass,photos])el.hidden=full;
@@ -2316,10 +2326,22 @@ const sculpture = (() => {
    for(const [x,y,l,t] of leaders){ink.moveTo(x,y);ink.lineTo(l,t);}
    ink.strokeStyle='#fffcecce';ink.lineWidth=3;ink.stroke();ink.strokeStyle='#985125';ink.lineWidth=1.25;ink.stroke();ink.restore();
   }
+  if(tool==='perform'){
+   // Keep the actual contact points visible above offset pictures and pin labels.
+   const lit=solo?[selected]:(band?.lit||[]),rs=records();
+   ink.save();ink.lineWidth=1.5;ink.strokeStyle='#fffef3';
+   for(const on of [false,true])for(const r of rs){
+    if(lit.includes(r.id)!==on)continue;
+    const [px,py]=f.xy(r.lon,r.lat);
+    ink.beginPath();ink.arc(px,py,on?4:3,0,2*Math.PI);
+    ink.fillStyle=on?'#ba491e':'#656d68';ink.fill();ink.stroke();
+   }
+   ink.restore();
+  }
   if(!cur)return;const [x,y]=f.xy(cur.lon,cur.lat);ink.save();ink.beginPath();
   if(tool==='carve'){ink.arc(x,y,touch?.radius?touch.radius*f.k/met:30,0,2*Math.PI);ink.strokeStyle='#fff6df';ink.lineWidth=1.5;ink.setLineDash([4,5]);ink.stroke();}
   else{const rad=RADIUS*f.k/met,g=ink.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,'rgba(254,186,100,.22)');g.addColorStop(1,'rgba(254,186,100,0)');ink.fillStyle=g;ink.arc(x,y,rad,0,2*Math.PI);ink.fill();
-   ink.save();ink.lineWidth=1.6;ink.setLineDash([5,4]);ink.strokeStyle='#a64b24';ink.stroke();ink.restore();
+   ink.save();ink.setLineDash([5,4]);ink.lineWidth=3.5;ink.strokeStyle='#fff9e0c9';ink.stroke();ink.lineWidth=1.7;ink.strokeStyle='#a64b24';ink.stroke();ink.restore();
    ink.beginPath();ink.arc(x,y,7,0,2*Math.PI);ink.fillStyle='#d56b36';ink.strokeStyle='#fffbe8';ink.lineWidth=2;ink.fill();ink.stroke();
    if(tool==='perform'&&binaural){
     // The map is north-up, so its canvas rotation matches the audio heading.
@@ -2353,19 +2375,25 @@ const sculpture = (() => {
  }
  const hrtfPanner=headPanner;
  function distance(r,p){return Math.hypot((r.lon-p.lon)*cos*met,(r.lat-p.lat)*met);}
- function proximity(d){return Math.max(0,1-d/RADIUS);}
+ // The dashed rim reaches a stop at its GPS dot. Allow one centimetre
+ // for rounding saved lat/lon to seven decimal places. Fade up in time
+ // on contact, then increase the target gain linearly toward the centre.
+ function proximity(d){
+  if(d>RADIUS+.01)return 0;
+  return RIM_GAIN+(1-RIM_GAIN)*clamp(1-d/RADIUS,0,1);
+ }
  function nearestStops(group,p){
   if(group.carving)return group.rows.filter(r=>!group.failed.has(r.id));
   return group.rows.filter(r=>!group.muted.has(r.id)&&!group.failed.has(r.id))
-   .map(r=>({r,d:distance(r,p)})).filter(item=>item.d<RADIUS)
+   .map(r=>({r,d:distance(r,p)})).filter(item=>proximity(item.d)>0)
    .sort((a,b)=>a.d-b.d||a.r.id.localeCompare(b.r.id)).slice(0,MAX_NEAR).map(item=>item.r);
  }
  function positionVoice(v,p,group,when){
   const dx=(v.r.lon-p.lon)*cos*met,dy=(v.r.lat-p.lat)*met,dist=Math.hypot(dx,dy);
   const u=clamp(1-dist/150,0,1);
-  // Perform has a linear amplitude falloff. Carving keeps its wider discovery fade.
+  // The amplitude target and the four-stop selector share one boundary.
   const level=group.carving?u*u*(3-2*u):proximity(dist);
-  v.gain.gain.setTargetAtTime(.78*level,when,.037);
+  v.gain.gain.setTargetAtTime(.78*level,when,group.carving ? .037 : .012);
   if(v.spatial){
    const sn=Math.sin(group.heading),cs=Math.cos(group.heading);
    const x=dx*cs-dy*sn,z=-(dx*sn+dy*cs);
