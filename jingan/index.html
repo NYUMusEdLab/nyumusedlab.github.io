@@ -1375,6 +1375,14 @@ function openForm(original=null,showLibrary=false){
  function refresh(){sv.disabled=photoBusy||audioBusy||errorPhoto||errorAudio;previewBtn.disabled=audioBusy||errorAudio;}
  function locator(){mapSVG($('locator'),{...base,zoom:1},loc?[{...loc,kind:$('kind').value}]:[],true);}
  function noteLoc(){ls.textContent=loc?(placement==='gps'?tr('Placed using photo GPS. Tap to adjust.','已根据照片定位，点击地图可调整。'):tr('Pin placed by hand. Tap to move it.','已手动定位，可点击地图移动。')):tr('Tap the map to place your recording, or use the arrow keys.','点击地图或使用方向键放置录音标记。');}
+ function usePhotoLocation(gps){
+  // Editing an existing stop must never silently move an already placed pin.
+  if(original)return;
+  loc=inMap(gps)?gps:null;
+  placement=loc?'gps':'manual';
+  noteLoc();locator();
+  if(gps&&!loc)ls.textContent=tr('The GPS is outside this park map. Tap the correct spot.','照片定位在地图范围外，请点击正确位置。');
+ }
  function setLoc(p){if(!inMap(p)){ls.textContent=tr('Choose a point inside the park map.','请选择园区地图范围内的位置。');return;}loc=p;placement='manual';noteLoc();locator();}
  $('locator').onclick=e=>{const rect=$('locator').getBoundingClientRect(),f=frame($('locator'),{...base,zoom:1});setLoc(f.geo(e.clientX-rect.left,e.clientY-rect.top));};
  $('locator').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;e.preventDefault();let {lat,lon}=loc||base;const d=.000045;lat+=e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0;lon+=e.key==='ArrowRight'?d/cos:e.key==='ArrowLeft'?-d/cos:0;setLoc({lat,lon});};
@@ -1395,7 +1403,12 @@ function openForm(original=null,showLibrary=false){
   try{
    const src=await load(),pic=await thumbnail(src);
    if(seq!==pendingPhoto||!form.isConnected||abort.signal.aborted)return;
-   photo=pic;if(preview)URL.revokeObjectURL(preview);preview=URL.createObjectURL(pic);pv.src=preview;pv.hidden=false;ps.textContent=entry.label;
+   const gps=pilco?photoGPS(await src.arrayBuffer()):null;
+   if(seq!==pendingPhoto||!form.isConnected||abort.signal.aborted)return;
+   // Keep the GPS-bearing library JPEG intact, including in .soundwalk exports.
+   photo=pilco&&gps&&(/\.jpe?g$/i.test(entry.src||'')||src.type==='image/jpeg')?src.slice(0,src.size,'image/jpeg'):pic;
+   if(pilco)usePhotoLocation(gps);
+   if(preview)URL.revokeObjectURL(preview);preview=URL.createObjectURL(pic);pv.src=preview;pv.hidden=false;ps.textContent=entry.label;
   }catch{if(!abort.signal.aborted&&seq===pendingPhoto){errorPhoto=true;ps.textContent=tr('Could not use that photo. Choose another.','无法使用此照片，请另选一张。','이 사진을 사용할 수 없어요. 다른 사진을 고르세요.');}}
   finally{if(seq===pendingPhoto){photoBusy=false;refresh();}}
  }
@@ -1439,12 +1452,8 @@ function openForm(original=null,showLibrary=false){
   const f=e.target.files[0],seq=++pendingPhoto;if(!f)return;photoBusy=true;errorPhoto=false;refresh();ps.textContent=tr('Reading photo…','正在读取照片……');
   try{
    if(f.size>LIMIT_AUDIO)throw Error('large');
-   const gps=pilco?null:photoGPS(await f.arrayBuffer());if(seq!==pendingPhoto||!form.isConnected)return;
-   if(!original){
-    if(gps&&inMap(gps)){loc=gps;placement='gps';}else{loc=null;placement='manual';}
-    noteLoc();locator();
-   }
-   if(!original&&gps&&!inMap(gps))ls.textContent=tr('The GPS is outside this park map. Tap the correct spot.','照片定位在地图范围外，请点击正确位置。');
+   const gps=photoGPS(await f.arrayBuffer());if(seq!==pendingPhoto||!form.isConnected)return;
+   usePhotoLocation(gps);
    const pic=await thumbnail(f);if(seq!==pendingPhoto||!form.isConnected)return;
    photo=pic;if(preview)URL.revokeObjectURL(preview);preview=URL.createObjectURL(pic);pv.src=preview;pv.hidden=false;
    ps.textContent=original?tr('New photo ready. The pin is unchanged.','新照片已就绪，标记位置保持不变。','새 사진이 준비됐어요. 핀은 그대로입니다.'):gps?tr('Photo loaded with GPS coordinates.','已载入含定位的照片。'):tr('No GPS in this file. Place its pin on the map.','文件没有定位，请手动放置标记。');
