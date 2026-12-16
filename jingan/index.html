@@ -634,9 +634,9 @@ const mixKeys=(()=>{
   }).catch(e=>{decoded.delete(key);throw e;}));
   return decoded.get(key);
  }
- function warm(){
+ function warm(retry=false){
   const voice=preset,key=[voice,root,scale].join(':');
-  if(preparation.has(key))return;
+  if(preparation.has(key)&&!(retry&&preparation.get(key)==='error'))return;
   preparation.set(key,'loading');refresh();
   rawBank(voice).then(()=>{
    const c=context(), notes=new Set();
@@ -646,7 +646,7 @@ const mixKeys=(()=>{
    return Promise.all([...notes].map(midi=>sample(c,voice,midi))).then(()=>preparation.set(key,'ready'));
   }).catch(()=>preparation.set(key,'error')).finally(refresh);
  }
- const held=new Map(), live=new Map(), replay=new Map(), sustain=new Map();
+ const held=new Map(), pendingTaps=new Set(), live=new Map(), replay=new Map(), sustain=new Map();
  const history=new Map(), maxTakes=24, maxSpans=400, idle=1600, maxTime=180;
  let take=null,timer=0,deadline=0,playing=null,generation=0,bus=null,bank=0,selection={},downKeys=new Map();
  let root=Math.min(11,Math.max(0,parseInt(pref('mix-root','0'))||0)),scale=pref('mix-scale','major');
@@ -767,10 +767,15 @@ const mixKeys=(()=>{
   if(take.spans.length>=maxSpans-1){stopMix();toast(tr('Take saved. Play again to start a new take.','已保存，请继续演奏以开始新记录。'));take={c:mode,start:performance.now(),spans:[]};deadline=setTimeout(stopMix,maxTime*1000);}
   const span={...d,at:+age().toFixed(3),len:0};take.spans.push(span);return span;
  }
- function release(token){
+ function release(token,keepTap=true){
   const h=held.get(token);if(!h)return;
   held.delete(token);if(take&&take.spans.includes(h.span))h.span.len=Math.max(.025,+(age()-h.span.at).toFixed(3));
   const v=live.get(token);if(v){v.stop();live.delete(token);}
+  else if(keepTap&&h.d.kind==='note'&&pendingTaps.size<24){
+   // Keep a short press while the selected bank downloads or the note decodes.
+   h.tap=Math.min(.75,Math.max(.075,(performance.now()-h.pressed)/1000));
+   pendingTaps.add(h);
+  }
   if(!held.size&&!sustain.size&&take){clearTimeout(timer);timer=setTimeout(flush,idle);}
   refresh();
  }
@@ -779,7 +784,7 @@ const mixKeys=(()=>{
   for(const v of replay.values())v.stop(undefined,true);replay.clear();
  }
  function stop(){
-  for(const k of [...held.keys()])release(k);
+  pendingTaps.clear();for(const k of [...held.keys()])release(k,false);
   for(const id of [...sustain.keys()])latchOff(id);
   downKeys.clear();flush();stopReplay();if(view==='mix'&&sculpture.isPlaying())stopPerformance();refresh();
  }
@@ -788,14 +793,25 @@ const mixKeys=(()=>{
   if(playing)stopReplay();
   if(sculpture.isPlaying())stopPerformance();
   const r=d.kind==='field'?records().find(x=>x.id===d.value):null;
-  const h={d,span:null};held.set(token,h);refresh();
-  let c;try{c=context();}catch{release(token);return;}
-  const ready=c.resume(), buffer=r?getBuffer(r):d.kind==='note'?sample(c,d.voice,d.value):Promise.reject(Error('field recording unavailable'));
+  const h={d,span:null,pressed:performance.now()};held.set(token,h);refresh();
+  let c;try{c=context();}catch{release(token,false);return;}
+  const ready=c.resume();
+  if(d.kind==='note')warm(true);
+  const buffer=r?getBuffer(r):d.kind==='note'?sample(c,d.voice,d.value):Promise.reject(Error('field recording unavailable'));
   Promise.all([ready,buffer]).then(([,buf])=>{
-   if(held.get(token)!==h||view!=='mix')return;
-   live.set(token,sound(d,buf,c.currentTime));
-   h.span=recordOn(r?{...d,rev:r.version||0}:d);refresh();
-  }).catch(()=>{if(held.get(token)===h){release(token);toast(r?tr('This field sound could not play.','无法播放此田野录音。'):tr('This aQWERTYon sound is unavailable. Reopen the complete kit or reload the page.','无法加载 aQWERTYon 音色。请打开完整工作坊套件或刷新页面。'));}});
+   const wasTap=pendingTaps.delete(h);
+   if(view!=='mix')return;
+   if(wasTap){
+    const now=c.currentTime;
+    sound(d,buf,now,now+h.tap);
+    recordOn(d).len=+h.tap.toFixed(3);
+    if(!held.size&&!sustain.size){clearTimeout(timer);timer=setTimeout(flush,idle);}
+   }else if(held.get(token)===h){
+    live.set(token,sound(d,buf,c.currentTime));
+    h.span=recordOn(r?{...d,rev:r.version||0}:d);
+   }else return;
+   refresh();
+  }).catch(()=>{const wasTap=pendingTaps.delete(h),stillHeld=held.get(token)===h;if(stillHeld)release(token,false);if(stillHeld||wasTap)toast(r?tr('This field sound could not play.','无法播放此田野录音。'):tr('This aQWERTYon sound is unavailable. Reopen the complete kit or reload the page.','无法加载 aQWERTYon 音色。请打开完整工作坊套件或刷新页面。'));});
  }
  function latchOn(r){
   if(sustain.has(r.id))return;
@@ -937,7 +953,7 @@ const mixKeys=(()=>{
   const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.button!==0)return;
   e.preventDefault();const [r,c]=b.dataset.mk.split(':').map(Number);start('pointer-'+e.pointerId,descriptor(r,c));
  });
- for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>release('pointer-'+e.pointerId));
+ for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>release('pointer-'+e.pointerId,event==='pointerup'));
  window.addEventListener('click',e=>{
   const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.detail!==0)return;
   const [r,c]=b.dataset.mk.split(':').map(Number),token='accessible-'+uid();start(token,descriptor(r,c));setTimeout(()=>release(token),420);
