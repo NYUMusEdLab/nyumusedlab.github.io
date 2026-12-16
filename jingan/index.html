@@ -30,7 +30,12 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 .sc-starter{position:absolute;pointer-events:none;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;color:#e9e5ce;text-shadow:0 1px 5px #151b15;text-wrap:balance;font:italic 24px/1.2 var(--display);width:min(70%,330px)}
 .sc-starter .sc-chisel{display:block;margin:0 auto 6px;width:42px;height:32px;opacity:.75}
 .mapwrap.sc-active .maplabel,.mapwrap.sc-active .north,.mapwrap.sc-active .scale,.mapwrap.sc-active .zoomtools,.mapwrap.sc-active .credit{z-index:2}
-.mapwrap.sc-covered .north{color:#e3e6d9}
+ .zoomtools #moveMap{display:flex;width:auto;gap:5px;align-items:center;padding:0 8px;font:600 11px/1 var(--sans)}
+ .zoomtools #moveMap[hidden]{display:none}
+ .zoomtools #moveMap[aria-pressed=true]{background:#dce8cc;color:var(--forest)}
+ .mapwrap.sc-moving .sc-surface{cursor:grab}
+ .mapwrap.sc-moving .sc-surface.drag{cursor:grabbing}
+ .mapwrap.sc-covered .north{color:#e3e6d9}
 .mapwrap.sc-covered .north svg{filter:drop-shadow(0 0 1px #d6e1cb)}
 .mapwrap.sc-covered .scale{color:#eff0de;border-color:#dde2ce;text-shadow:0 1px 3px #28362c}
 .mapwrap.sc-covered .maplabel{background:#303a32e8;color:#ececda;border-color:#778072}
@@ -130,7 +135,7 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 <main>
 <div class="intro"><div><div class="eyebrow"><span class="smallline"></span><span data-en="SHANGHAI  /  静安雕塑公园" data-zh="上海  /  JING’AN SCULPTURE PARK"></span></div><h1 data-en="Jing’an Sound Atlas" data-zh="静安声音地图集"></h1><p data-en="A listening map of Jing’an Sculpture Park, made one sound at a time." data-zh="走进静安雕塑公园，用一段段录音绘出大家的声音地图。"></p><nav id="onlineRooms" class="online-rooms" hidden></nav></div><button class="add" id="addBtn"><i data-icon="plus"></i><span data-en="Add a recording" data-zh="添加录音"></span></button></div>
 <nav class="sections"><div id="viewOptions" role="group" aria-label="View"><button id="atlasTab" class="active"><i data-icon="map"></i><span data-en="Sound map" data-zh="声音地图"></span></button><button id="mixTab"><i data-icon="sliders"></i><span data-en="Mix desk" data-zh="混音台"></span></button></div><button class="filebtn" id="filesBtn"><i data-icon="folder"></i><span data-en="Workshop files" data-zh="工作坊文件"></span></button></nav>
-<section class="atlas" id="atlas"><div class="mapcol"><div class="mapwrap"><div class="mapbox" id="mainMap"></div><div class="maplabel"><span class="maplabeldot"></span><span data-en="Park map" data-zh="园区地图"></span></div><div class="north"><b> N </b><svg width="14" height="19" viewBox="0 0 14 19"><path d="M7 1L13 17L7 13Z" fill="#203c32"/><path d="M7 1L1 17L7 13Z" fill="#b3c4ac" stroke="#203c32" stroke-width=".9"/></svg></div><div class="zoomtools"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetMap" aria-label="Fit park"><i data-icon="fit"></i></button></div><div class="scale" id="scale"></div><a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<section class="atlas" id="atlas"><div class="mapcol"><div class="mapwrap"><div class="mapbox" id="mainMap"></div><div class="maplabel"><span class="maplabeldot"></span><span data-en="Park map" data-zh="园区地图"></span></div><div class="north"><b> N </b><svg width="14" height="19" viewBox="0 0 14 19"><path d="M7 1L13 17L7 13Z" fill="#203c32"/><path d="M7 1L1 17L7 13Z" fill="#b3c4ac" stroke="#203c32" stroke-width=".9"/></svg></div><div class="zoomtools"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetMap" aria-label="Fit all stops"><i data-icon="fit"></i></button><button id="moveMap" type="button" aria-pressed="false" hidden><span aria-hidden="true">✥</span><span id="moveMapLabel"></span></button></div><div class="scale" id="scale"></div><a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 <div class="deck"><button class="play" id="playBtn"></button><div class="deckinfo"><div class="deckmeta" id="deckMeta"></div><strong id="deckTitle"></strong></div><div class="wavewrap"><canvas id="wave"></canvas><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Playback position"></div><span class="time" id="clock">0:00</span></div></div>
 <aside class="collection"><div class="coltitle"><h2 data-en="Field collection" data-zh="声音收藏"></h2><span id="count" class="count"></span></div><div id="collectionOptions" class="switch" role="group" aria-label="Collection"><button id="demoBtn" data-en="Demo walk" data-zh="示例声景"></button><button id="workBtn" data-en="Our workshop" data-zh="工作坊作品"></button></div><div class="scope" id="scope"></div><div id="list"></div><div id="detail"></div></aside></section>
 <section id="mix" hidden></section>
@@ -257,7 +262,8 @@ function photoGPS(bytes) {
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search);
-const webRoom=/^[123]$/.test(params.get('room')||'')?params.get('room'):'';
+const webRoom=!location.pathname.startsWith('/room/')&&/^(?:[123]|pilco)$/.test(params.get('room')||'')?params.get('room'):'';
+const pilco=webRoom==='pilco';
 const roomSlot=webRoom?'-room-'+webRoom:location.pathname.startsWith('/room/')?'-lan-'+(location.pathname.split('/')[2]||''):'';
 const prefKey=key=>'jasa-'+(key==='lang'?'':roomSlot?roomSlot.slice(1)+'-':'')+key;
 function pref(key,defaultValue){try{return localStorage.getItem(prefKey(key))||defaultValue;}catch{return defaultValue;}}
@@ -564,7 +570,7 @@ function translate(){
  $('viewOptions').setAttribute('aria-label',tr('View','视图'));
  $('collectionOptions').setAttribute('aria-label',tr('Collection','收藏集'));
  for(const button of $('languages').querySelectorAll('[data-lang]'))button.setAttribute('aria-pressed',String(button.dataset.lang===lang));
- for(const [id,en,zh] of [['zoomIn','Zoom in','放大'],['zoomOut','Zoom out','缩小'],['resetMap','Fit park','显示整个公园'],['seek','Playback position','播放进度'],['closeModal','Close','关闭']]){
+ for(const [id,en,zh] of [['zoomIn','Zoom in','放大'],['zoomOut','Zoom out','缩小'],['resetMap','Fit all stops','显示全部录音点'],['seek','Playback position','播放进度'],['closeModal','Close','关闭']]){
    $(id).setAttribute('aria-label',tr(en,zh));$(id).title=tr(en,zh);
  }
  $('closeModal').innerHTML=icon('close');
@@ -576,12 +582,25 @@ $('modal').onclick=e=>{if(e.target===$('modal')&& (e.clientX<$('modal').getBound
 const geo=window.JINGAN_MAP;
 const base={lon:(geo.bounds.east+geo.bounds.west)/2,lat:(geo.bounds.south+geo.bounds.north)/2};
 const cos=Math.cos(base.lat*Math.PI/180);
-let camera={...base,zoom:1};
+const minMapZoom=.25,maxMapZoom=6;
+let camera={...base,zoom:1},autoFitMap=true,mapMoving=false,mapDrag=null;
 const inMap=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=geo.bounds.south&&p.lat<=geo.bounds.north&&p.lon>=geo.bounds.west&&p.lon<=geo.bounds.east;
 function frame(el,cam){
  const w=el.clientWidth||500,h=el.clientHeight||300;
  const k=Math.min(w/((geo.bounds.east-geo.bounds.west)*cos),h/(geo.bounds.north-geo.bounds.south))*cam.zoom;
  return {w,h,k,xy:(lon,lat)=>[(lon-cam.lon)*cos*k+w/2,(cam.lat-lat)*k+h/2],geo:(x,y)=>({lon:cam.lon+(x-w/2)/(cos*k),lat:cam.lat-(y-h/2)/k})};
+}
+// Frame the current collection with room above and to the right for pin badges and photo cards.
+function fitStops(el,items){
+ const f=frame(el,{...base,zoom:1}), pts=items.filter(inMap);
+ if(!pts.length)return {...base,zoom:1};
+ const l=Math.min(30,f.w*.13),r=Math.min(66,f.w*.21),t=Math.min(62,Math.max(47,f.h*.23)),b=Math.min(65,Math.max(52,f.h*.25));
+ const west=Math.min(...pts.map(p=>p.lon)),east=Math.max(...pts.map(p=>p.lon));
+ const south=Math.min(...pts.map(p=>p.lat)),north=Math.max(...pts.map(p=>p.lat));
+ const kMax=Math.min((f.w-l-r)/Math.max((east-west)*cos,1e-8),(f.h-t-b)/Math.max(north-south,1e-8));
+ const zoom=Math.max(minMapZoom,Math.min(2.2,kMax/f.k));
+ const k=f.k*zoom;
+ return {lon:(west+east)/2-(l-r)/(2*cos*k),lat:(south+north)/2+(t-b)/(2*k),zoom};
 }
 function mapSVG(el,cam,items,draft=false){
  const f=frame(el,cam),id=draft?'pick':'park', zz=cam.zoom;
@@ -617,19 +636,64 @@ function mapSVG(el,cam,items,draft=false){
    s+='<path d="M0 1Q-3 -4-7 -7A13.4 13.4 0 1 1 7 -7Q3 -4 0 1Z" stroke="#fffcee" stroke-width="2" fill="'+rk.color+'"/><text y="-12" text-anchor="middle" fill="#fff" font-size="11" font-weight="750" font-family="system-ui,sans-serif">'+(n||'+')+'</text></g>';
  }
  el.innerHTML=s+'</svg>';
- if(!draft){const px=50*f.k/111195;$('scale').style.width=px+'px';$('scale').textContent='50 m';$('zoomIn').disabled=camera.zoom>=4;$('zoomOut').disabled=camera.zoom<=1;}
+ if(!draft){const px=50*f.k/111195;$('scale').style.width=px+'px';$('scale').textContent='50 m';$('zoomIn').disabled=camera.zoom>=maxMapZoom;$('zoomOut').disabled=camera.zoom<=minMapZoom;}
 }
-function drawMap(){if(view==='atlas'){mapSVG($('mainMap'),camera,records());sculptureRender();}}
-function zoom(v){camera.zoom=Math.max(1,Math.min(4,camera.zoom*v));if(camera.zoom===1)camera={...base,zoom:1};drawMap();}
-$('zoomIn').onclick=()=>zoom(1.45);$('zoomOut').onclick=()=>zoom(1/1.45);$('resetMap').onclick=()=>{camera={...base,zoom:1};drawMap();};
-let gesture=null;
-$('mainMap').onpointerdown=e=>{if(e.target.closest('[data-pin]'))return;gesture={x:e.clientX,y:e.clientY,cam:{...camera},id:e.pointerId};$('mainMap').setPointerCapture(e.pointerId);};
-$('mainMap').onpointermove=e=>{if(!gesture||gesture.id!==e.pointerId||camera.zoom===1)return;const f=frame($('mainMap'),gesture.cam);
- camera.lon=Math.min(geo.bounds.east,Math.max(geo.bounds.west,gesture.cam.lon-(e.clientX-gesture.x)/(f.k*cos)));
- camera.lat=Math.min(geo.bounds.north,Math.max(geo.bounds.south,gesture.cam.lat+(e.clientY-gesture.y)/f.k));drawMap();};
-$('mainMap').onpointerup=$('mainMap').onpointercancel=()=>{gesture=null;};
+function drawMap(){
+ if(view!=='atlas')return;
+ const el=$('mainMap'),items=records();
+ if(autoFitMap&&!sculpture.isCapturing()&&el.clientWidth&&el.clientHeight)camera=fitStops(el,items);
+ mapSVG(el,camera,items);sculptureRender();
+}
+function zoom(v,x,y){
+ if(sculpture.isCapturing()||mapDrag)return;
+ const el=$('mainMap'),before=frame(el,camera),next=Math.max(minMapZoom,Math.min(maxMapZoom,camera.zoom*v));
+ if(next===camera.zoom)return;
+ const anchor=Number.isFinite(x)&&Number.isFinite(y)?before.geo(x,y):null;
+ autoFitMap=false;camera.zoom=next;
+ if(anchor){const after=frame(el,camera).geo(x,y);camera.lon+=anchor.lon-after.lon;camera.lat+=anchor.lat-after.lat;}
+ drawMap();
+}
+function fitMap(){
+ if(sculpture.isCapturing()||mapDrag)return;
+ autoFitMap=true;drawMap();
+}
+function panMap(dx,dy,origin=camera){
+ const f=frame($('mainMap'),origin),b=geo.bounds;
+ autoFitMap=false;
+ camera.lon=Math.min(b.east,Math.max(b.west,origin.lon-dx/(f.k*cos)));
+ camera.lat=Math.min(b.north,Math.max(b.south,origin.lat+dy/f.k));
+ drawMap();
+}
+function beginMapMove(e,el){
+ if(mapDrag||sculpture.isCapturing()||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();el.focus({preventScroll:true});
+ mapDrag={x:e.clientX,y:e.clientY,cam:{...camera},id:e.pointerId,el};
+ el.setPointerCapture(e.pointerId);el.classList.add('drag');
+}
+function moveMapPointer(e){
+ if(mapDrag?.id!==e.pointerId)return;
+ e.preventDefault();
+ if(Math.hypot(e.clientX-mapDrag.x,e.clientY-mapDrag.y)>=3)panMap(e.clientX-mapDrag.x,e.clientY-mapDrag.y,mapDrag.cam);
+}
+function endMapMove(e){
+ if(mapDrag?.id!==e.pointerId)return false;
+ mapDrag.el.classList.remove('drag');mapDrag=null;return true;
+}
+function mapNavKey(e){
+ if(sculpture.isCapturing())return false;
+ const dir={ArrowLeft:[68,0],ArrowRight:[-68,0],ArrowUp:[0,68],ArrowDown:[0,-68]}[e.key];
+ if(dir)panMap(...dir);else if(e.key==='+'||e.key==='=')zoom(1.45);else if(e.key==='-')zoom(1/1.45);else if(e.key==='Home')fitMap();else return false;
+ e.preventDefault();return true;
+}
+$('zoomIn').onclick=()=>zoom(1.45);$('zoomOut').onclick=()=>zoom(1/1.45);$('resetMap').onclick=fitMap;
+$('mainMap').onpointerdown=e=>{if(!e.target.closest('[data-pin]'))beginMapMove(e,$('mainMap'));};
+$('mainMap').onpointermove=moveMapPointer;
+$('mainMap').onpointerup=$('mainMap').onpointercancel=$('mainMap').onlostpointercapture=endMapMove;
 function pinSelect(e){const pin=e.target.closest('[data-pin]');if(pin)choose(pin.dataset.pin);}
-$('mainMap').onclick=pinSelect;$('mainMap').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pinSelect(e);}};
+$('mainMap').onclick=pinSelect;$('mainMap').onkeydown=e=>{
+ if(e.target===$('mainMap'))mapNavKey(e);
+ else if(e.target.closest('[data-pin]')&&['Enter',' '].includes(e.key)){e.preventDefault();pinSelect(e);}
+};
 
 // Three short, original synthesized listening examples. No recorded park audio is bundled.
 let audioContext;
@@ -670,9 +734,9 @@ async function getBuffer(r){
   if(sounds.has(r.id))return sounds.get(r.id);
   if(!loading.has(r.id)){
     const job=(async()=>{
-      const b=r.demo?demoBuffer(r.demo):await context().decodeAudioData(await (await audioBlob(r)).arrayBuffer());
-      sounds.set(r.id,b);return b;
-    })().finally(()=>loading.delete(r.id));
+      const b=r.demo?await demoBuffer(r.demo):await context().decodeAudioData(await (await audioBlob(r)).arrayBuffer());
+      if(loading.get(r.id)===job)sounds.set(r.id,b);return b;
+    })().finally(()=>{if(loading.get(r.id)===job)loading.delete(r.id);});
     loading.set(r.id,job);
   }
   return loading.get(r.id);
@@ -829,13 +893,13 @@ function animate(){drawWave();if(solo)raf=requestAnimationFrame(animate);}
 function updateDeck(){
  const r=active();$('deckTitle').textContent=r?titleOf(r):tr('Choose a recording','请选择录音');$('deckMeta').textContent=solo?tr('Now playing','正在播放'):tr('Selected recording','已选录音');
  $('playBtn').disabled=$('seek').disabled=!r;$('playBtn').innerHTML=icon(solo?'pause':'play');$('playBtn').setAttribute('aria-label',solo?tr('Pause','暂停'):tr('Play selected recording','播放所选录音'));
- if(r&&!waveforms.has(r.id))getBuffer(r).then(b=>{waveforms.set(r.id,peaks(b));if(active()?.id===r.id)drawWave();}).catch(()=>{});
+ if(r&&!waveforms.has(r.id))getBuffer(r).then(b=>{if(sounds.get(r.id)!==b)return;waveforms.set(r.id,peaks(b));if(active()?.id===r.id)drawWave();}).catch(()=>{});
  cancelAnimationFrame(raf);animate();
 }
 $('playBtn').onclick=toggleSolo;
 $('seek').onchange=e=>{const r=active();if(!r)return;const playing=!!solo,v=Number(e.target.value);stopSolo();position=v/1000*r.duration;if(playing)toggleSolo();else drawWave();};
 function choose(id){stopPerformance();if(selected!==id){stopSolo();selected=id;}renderAtlas();}
-function setMode(m){stopSolo();stopMix();stopPerformance();mode=m;setPref('mode',m);selected=records()[0]?.id||'';camera={...base,zoom:1};render();}
+function setMode(m){stopSolo();stopMix();stopPerformance();mode=m;setPref('mode',m);selected=records()[0]?.id||'';mapMoving=false;autoFitMap=true;render();}
 function setView(v){stopSolo();stopMix();stopPerformance();view=v;render();}
 function notes(r){return [['saw','What I saw','我看到了什么'],['heard','What I heard','我听到了什么'],['together','Together, I notice and feel','合在一起，我注意到、感受到……']].map(([k,en,zh])=>'<div class="note"><b>'+tr(en,zh)+'</b><div>'+esc(r[k]||tr('Open for a student’s reflection.','等待同学记录感受。'))+'</div></div>').join('');}
 function renderAtlas(){
@@ -1241,11 +1305,11 @@ function render(){
  translate();
  const rooms=$('onlineRooms');rooms.hidden=!(/^https?:$/.test(location.protocol)&&!room);
  if(!rooms.hidden){
-  rooms.replaceChildren(...['1','2','3'].map(n=>{
+  rooms.replaceChildren(...['1','2','3','pilco'].map(n=>{
    const url=new URL(location.href);url.searchParams.set('room',n);url.searchParams.set('lang',lang);
-   const a=document.createElement('a');a.href=url.href;a.textContent=tr('Room '+n,'房间 '+n,'작업실 '+n);
+   const a=document.createElement('a');a.href=url.href;a.textContent=n==='pilco'?tr('Pilco workshop','Pilco 工作坊','Pilco 워크숍'):tr('Room '+n,'房间 '+n,'작업실 '+n);
    if(n===webRoom)a.setAttribute('aria-current','page');return a;
-  }),Object.assign(document.createElement('span'),{textContent:tr('Saved in this browser · export to share','保存在此浏览器 · 导出分享')}));
+  }),...(pilco?[Object.assign(document.createElement('button'),{type:'button',className:'secondary',textContent:tr('Browse Pilco library','浏览 Pilco 素材库','Pilco 자료 둘러보기'),onclick:()=>openForm(null,true)})]:[]),Object.assign(document.createElement('span'),{textContent:tr('Saved in this browser · export to share','保存在此浏览器 · 导出分享')}));
  }
 $('atlas').hidden=view!=='atlas';$('mix').hidden=view!=='mix';
  for(const [id,v] of [['atlasTab','atlas'],['mixTab','mix']]){$(id).classList.toggle('active',v===view);$(id).setAttribute('aria-pressed',v===view);}
@@ -1262,18 +1326,53 @@ for(const button of $('languages').querySelectorAll('[data-lang]'))button.onclic
 };
 
 function startDialog(){stopPerformance();stopSolo();stopMix();if(view==='atlas')updateDeck();}
-function openForm(original=null){
+function readPilcoManifest(value){
+ if(value?.schema!=='pilco-media-library'||value.version!==1)throw Error('Unsupported Pilco manifest');
+ const valid=(entries,ext)=>{
+  if(!Array.isArray(entries)||entries.length>500)throw Error('Invalid Pilco list');
+  const ids=new Set();
+  return entries.map(x=>{
+   if(!x||typeof x.id!=='string'||!/^[-a-z0-9]{1,80}$/i.test(x.id)||ids.has(x.id)||
+      typeof x.label!=='string'||!x.label.trim()||x.label.length>120||
+      typeof x.src!=='string'||!/^pilco-media\/[a-z0-9][a-z0-9._-]{0,140}$/i.test(x.src)||!ext.test(x.src))throw Error('Invalid Pilco entry');
+   ids.add(x.id);return {id:x.id,label:x.label.trim(),src:x.src};
+  });
+ };
+ return {photos:valid(value.photos,/\.(?:jpe?g|png|webp)$/i),audio:valid(value.audio,/\.(?:mp3|m4a|wav|ogg|webm)$/i)};
+}
+async function pilcoFetch(path,signal,max){
+ const response=await fetch(new URL(path,location.href),{signal,redirect:'error',cache:'no-cache',credentials:'same-origin'});
+ if(!response.ok||Number(response.headers.get('content-length'))>max)throw Error('Pilco media unavailable');
+ const reader=response.body?.getReader();
+ if(!reader)throw Error('Pilco media unavailable');
+ const chunks=[];let size=0;
+ try{
+  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max)throw Error('Pilco item too large');chunks.push(value);}
+ }finally{await reader.cancel().catch(()=>{});}
+ if(!size)throw Error('Pilco item empty');
+ return new Blob(chunks,{type:response.headers.get('content-type')||''});
+}
+function openForm(original=null,showLibrary=false){
  startDialog();
  let loc=original?{lat:original.lat,lon:original.lon}:null, placement=original?.placement||'manual',photo=original?.photo||null,audio=original?.audio||null,duration=original?.duration||0,pendingPhoto=0,pendingAudio=0,photoBusy=false,audioBusy=false,errorPhoto=false,errorAudio=false;
  const val=(k)=>esc(original?.[k]||''),tl=(a,b)=>tr(a,b);
  const field=(id,en,zh)=>'<label class="field">'+tl(en,zh)+'<textarea maxlength="2500" id="'+id+'" rows="2">'+val(id)+'</textarea></label>';
  showDialog(original?tr('Edit field recording','编辑田野录音'):tr('Add a field recording','添加田野录音'),'<form id="stopForm" class="formgrid"><label class="field">'+tr('Recording title','录音标题')+'<input id="stopTitle" required maxlength="120" value="'+val('title')+'" placeholder="'+tr('e.g. Shoes on the gravel','例如：碎石路上的脚步')+'"></label><div class="twocol"><label class="field">'+tr('Recorded by','录音者')+'<select id="team">'+[1,2,3,4,5,6].map(i=>'<option value="'+i+'">'+alias(i)+'</option>').join('')+'</select></label><label class="field">'+tr('Sound family','声音类别')+'<select id="kind">'+Object.entries(kinds).map(([k,v])=>'<option value="'+k+'">'+tr(v.en,v.zh)+'</option>').join('')+'</select></label></div><label class="field">'+tr('Park photo','公园照片')+'<input type="file" id="photoFile" accept="image/*,.heic,.heif,.jpg,.jpeg" '+(original?'':'required')+'><small id="photoState"></small></label><img hidden id="photoPreview" class="photoPrev" alt="'+tr('Photo preview','照片预览')+'"><label class="field">'+tr('Voice Memo','语音备忘录')+'<input type="file" id="audioFile" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4" '+(original?'':'required')+'><small id="audioState"></small></label><div class="field">'+tr('Map position','地图位置')+'<small id="locationState"></small><div id="locator" class="locator" tabindex="0" role="group" aria-label="'+tr('Place pin. Click, or use arrows then Enter.','点击放置标记，或用方向键移动后按回车。')+'"></div></div><h3>'+tr('Field notes','观察笔记')+'</h3>'+field('saw','What did you see?','你看到了什么？')+field('heard','What did you hear?','你听到了什么？')+field('together','What do you notice or feel when you put them together?','把照片和声音放在一起，你注意到了什么？有什么感受？')+'<p id="formErr" role="alert" class="help warn"></p><div class="formactions">'+(original?'<button type="button" id="remove" class="danger">'+tr('Remove','移除')+'</button>':'')+'<button type="button" class="secondary" id="cancel">'+tr('Cancel','取消')+'</button><button class="primary" id="saveStop">'+tr('Save recording','保存录音')+'</button></div></form>');
  const form=$('stopForm'),ps=$('photoState'),as=$('audioState'),ls=$('locationState'),sv=$('saveStop'),pv=$('photoPreview');
+ const library=document.createElement('details');
+ library.open=showLibrary||!!original;
+ library.innerHTML='<summary>'+tr('Review or change media','查看或更换素材','자료 검토 또는 교체')+'</summary>'+
+   '<p class="help">'+tr('Changes stay in this editor until you save. The pin stays where it is unless you move it on the map. Saved takes use the latest sound for this stop.','保存后才会更换素材。除非在地图上手动移动，标记位置不会改变。已保存的演奏使用此处最新的声音。','저장해야 변경이 적용됩니다. 지도에서 직접 옮기지 않으면 핀은 그대로입니다. 저장한 연주는 이 지점의 최신 소리를 사용합니다.')+'</p>'+
+   '<div id="editorMediaChoices" class="formgrid"></div><button type="button" id="editorPreviewAudio" class="secondary">'+tr('Load audio preview','载入试听','미리 듣기 불러오기')+'</button> <audio controls preload="none" id="editorAudioPlayer" hidden></audio><p id="editorMediaStatus" class="help" role="status"></p>';
+ as.parentElement.after(library);
+ $('photoFile').required=$('audioFile').required=false;
+ const abort=new AbortController(),choices=$('editorMediaChoices'),mediaStatus=$('editorMediaStatus'),audition=$('editorAudioPlayer'),previewBtn=$('editorPreviewAudio');
  $('team').value=original?.team||pref('team','1');$('kind').value=original?.kind||'nature';
- let preview='';
- function clear(){if(preview)URL.revokeObjectURL(preview);$('modal').removeEventListener('close',clear);}
+ let preview='',listenURL='',listenSeq=0;
+ function stopPreview(){listenSeq++;audition.pause();audition.removeAttribute('src');audition.load();audition.hidden=true;if(listenURL)URL.revokeObjectURL(listenURL);listenURL='';}
+ function clear(){abort.abort();stopPreview();if(preview)URL.revokeObjectURL(preview);$('modal').removeEventListener('close',clear);}
  $('modal').addEventListener('close',clear);
- function refresh(){sv.disabled=photoBusy||audioBusy||errorPhoto||errorAudio;}
+ function refresh(){sv.disabled=photoBusy||audioBusy||errorPhoto||errorAudio;previewBtn.disabled=audioBusy||errorAudio;}
  function locator(){mapSVG($('locator'),{...base,zoom:1},loc?[{...loc,kind:$('kind').value}]:[],true);}
  function noteLoc(){ls.textContent=loc?(placement==='gps'?tr('Placed using photo GPS. Tap to adjust.','已根据照片定位，点击地图可调整。'):tr('Pin placed by hand. Tap to move it.','已手动定位，可点击地图移动。')):tr('Tap the map to place your recording, or use the arrow keys.','点击地图或使用方向键放置录音标记。');}
  function setLoc(p){if(!inMap(p)){ls.textContent=tr('Choose a point inside the park map.','请选择园区地图范围内的位置。');return;}loc=p;placement='manual';noteLoc();locator();}
@@ -1282,28 +1381,77 @@ function openForm(original=null){
  $('kind').onchange=locator;
  if(original){pv.src=picture(original);pv.hidden=false;ps.textContent=tr('Current photo retained unless replaced.','可选择新照片来替换当前照片。');as.textContent=tr('Current recording','当前录音')+' · '+fmt(duration);}
  else{ps.textContent=tr('Use the original image with Location on.','请选择保留位置信息的原始照片。');as.textContent=tr('In Voice Memos, use Share → Save to Files.','在“语音备忘录”中选择“共享”→“存储到文件”。');}
+ if(pilco&&!original){ps.textContent=tr('Choose a library photo below or a file on this device.','请从下方素材库或此设备选择照片。','아래 자료 또는 이 기기에서 사진을 고르세요.');as.textContent=tr('Choose a library sound below or a file on this device.','请从下方素材库或此设备选择声音。','아래 자료 또는 이 기기에서 소리를 고르세요.');}
  noteLoc();locator();
+ function selectedMedia(label,entries,use){
+  const field=document.createElement('label');field.className='field';field.textContent=label;
+  const select=document.createElement('select');select.add(new Option(tr('Choose…','请选择……','선택…'),''));
+  for(const [i,x] of entries.entries())select.add(new Option(x.label,String(i)));
+  field.append(select);choices.append(field);
+  select.onchange=()=>{if(select.value!=='')void use(entries[Number(select.value)]);};
+ }
+ async function loadPhoto(entry,load=()=>pilcoFetch(entry.src,abort.signal,LIMIT_AUDIO)){
+  const seq=++pendingPhoto;stopPreview();photoBusy=true;errorPhoto=false;refresh();
+  try{
+   const src=await load(),pic=await thumbnail(src);
+   if(seq!==pendingPhoto||!form.isConnected||abort.signal.aborted)return;
+   photo=pic;if(preview)URL.revokeObjectURL(preview);preview=URL.createObjectURL(pic);pv.src=preview;pv.hidden=false;ps.textContent=entry.label;
+  }catch{if(!abort.signal.aborted&&seq===pendingPhoto){errorPhoto=true;ps.textContent=tr('Could not use that photo. Choose another.','无法使用此照片，请另选一张。','이 사진을 사용할 수 없어요. 다른 사진을 고르세요.');}}
+  finally{if(seq===pendingPhoto){photoBusy=false;refresh();}}
+ }
+ async function loadSound(label,load){
+  const seq=++pendingAudio;stopPreview();startDialog();audioBusy=true;errorAudio=false;refresh();
+  as.textContent=tr('Checking audio…','正在检查录音……');
+  try{
+   const f=await load();if(!f.size||f.size>LIMIT_AUDIO)throw Error();
+   const b=await context().decodeAudioData(await f.arrayBuffer());
+   if(seq!==pendingAudio||!form.isConnected||abort.signal.aborted)return;
+   if(!b.duration||b.duration>3600)throw Error();
+   audio=f;duration=b.duration;as.textContent=label+' · '+fmt(duration);
+  }catch{if(!abort.signal.aborted&&seq===pendingAudio){errorAudio=true;as.textContent=tr('Could not use that sound. Choose another.','无法使用此声音，请另选一个。','이 소리를 사용할 수 없어요. 다른 소리를 고르세요.');}}
+  finally{if(seq===pendingAudio){audioBusy=false;refresh();}}
+ }
+ const saved=workshop.filter(x=>x.id!==original?.id).map(x=>({label:x.title,row:x}));
+ if(saved.length)selectedMedia(tr('Use photo from another stop','使用其他标记的照片','다른 지점의 사진 사용'),saved,x=>loadPhoto(x,()=>photoBlob(x.row)));
+ if(saved.length)selectedMedia(tr('Use audio from another stop','使用其他标记的声音','다른 지점의 소리 사용'),saved,x=>loadSound(x.label,()=>audioBlob(x.row)));
+ $('editorPreviewAudio').onclick=async()=>{
+  stopPreview();startDialog();const ticket=listenSeq;mediaStatus.textContent='';
+  try{
+   const f=audio||(original&&await audioBlob(original));
+   if(ticket!==listenSeq||abort.signal.aborted)return;
+   if(!f?.size)throw Error();
+   listenURL=URL.createObjectURL(f);audition.src=listenURL;audition.hidden=false;audition.focus();
+  }catch{if(ticket===listenSeq)mediaStatus.textContent=tr('Choose a playable sound first.','请先选择可播放的声音。','먼저 재생할 수 있는 소리를 고르세요.');}
+ };
+ if(pilco){
+  mediaStatus.textContent=tr('Loading Pilco library…','正在加载 Pilco 素材库……','Pilco 자료를 불러오는 중…');
+  pilcoFetch('pilco-library.v1.json',abort.signal,500000).then(x=>x.text()).then(JSON.parse).then(readPilcoManifest).then(m=>{
+   if(abort.signal.aborted||!form.isConnected)return;
+   if(m.photos.length)selectedMedia(tr('Pilco photos','Pilco 照片','Pilco 사진'),m.photos,loadPhoto);
+   if(m.audio.length)selectedMedia(tr('Pilco sounds','Pilco 声音','Pilco 소리'),m.audio,x=>loadSound(x.label,async()=>{
+    const f=await pilcoFetch(x.src,abort.signal,LIMIT_AUDIO),ext=x.src.split('.').at(-1).toLowerCase();
+    return new Blob([f],{type:({mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',webm:'audio/webm'})[ext]});
+   }));
+   mediaStatus.textContent=m.photos.length||m.audio.length?tr('Pick a photo and a sound independently.','分别选择照片和声音。','사진과 소리를 따로 선택하세요.'):tr('The Pilco library does not have photos or sounds yet.','Pilco 素材库暂时没有照片或声音。','Pilco 자료에 아직 사진이나 소리가 없어요.');
+  }).catch(()=>{if(!abort.signal.aborted)mediaStatus.textContent=tr('The Pilco library could not open. Reopen this editor to retry.','无法打开 Pilco 素材库，请重新打开编辑器再试。','Pilco 자료를 열지 못했어요. 편집기를 다시 열어 주세요.');});
+ }
  $('photoFile').onchange=async e=>{
   const f=e.target.files[0],seq=++pendingPhoto;if(!f)return;photoBusy=true;errorPhoto=false;refresh();ps.textContent=tr('Reading photo…','正在读取照片……');
   try{
    if(f.size>LIMIT_AUDIO)throw Error('large');
-   const gps=photoGPS(await f.arrayBuffer());if(seq!==pendingPhoto||!form.isConnected)return;
-   if(gps&&inMap(gps)){loc=gps;placement='gps';}else{loc=null;placement='manual';}
-   noteLoc();locator();
-   if(gps&&!inMap(gps))ls.textContent=tr('The GPS is outside this park map. Tap the correct spot.','照片定位在地图范围外，请点击正确位置。');
+   const gps=pilco?null:photoGPS(await f.arrayBuffer());if(seq!==pendingPhoto||!form.isConnected)return;
+   if(!original){
+    if(gps&&inMap(gps)){loc=gps;placement='gps';}else{loc=null;placement='manual';}
+    noteLoc();locator();
+   }
+   if(!original&&gps&&!inMap(gps))ls.textContent=tr('The GPS is outside this park map. Tap the correct spot.','照片定位在地图范围外，请点击正确位置。');
    const pic=await thumbnail(f);if(seq!==pendingPhoto||!form.isConnected)return;
    photo=pic;if(preview)URL.revokeObjectURL(preview);preview=URL.createObjectURL(pic);pv.src=preview;pv.hidden=false;
-   ps.textContent=gps?tr('Photo loaded with GPS coordinates.','已载入含定位的照片。'):tr('No GPS in this file. Place its pin on the map.','文件没有定位，请手动放置标记。');
+   ps.textContent=original?tr('New photo ready. The pin is unchanged.','新照片已就绪，标记位置保持不变。','새 사진이 준비됐어요. 핀은 그대로입니다.'):gps?tr('Photo loaded with GPS coordinates.','已载入含定位的照片。'):tr('No GPS in this file. Place its pin on the map.','文件没有定位，请手动放置标记。');
   }catch(err){if(seq!==pendingPhoto)return;errorPhoto=true;ps.textContent=err.message==='large'?tr('Choose a photo under 64 MB.','请选择小于 64 MB 的照片。'):tr('This browser could not display the photo. Open the room in Safari or choose a JPEG with Location on.','浏览器无法显示此照片。请在 Safari 中打开，或选择保留位置信息的 JPEG。');}
   finally{if(seq===pendingPhoto){photoBusy=false;refresh();}}
  };
- $('audioFile').onchange=async e=>{
-  const f=e.target.files[0],seq=++pendingAudio;if(!f)return;audioBusy=true;errorAudio=false;refresh();as.textContent=tr('Checking audio…','正在检查录音……');
-  try{if(f.size>LIMIT_AUDIO)throw Error('large');const b=await context().decodeAudioData(await f.arrayBuffer());if(seq!==pendingAudio||!form.isConnected)return;
-   if(!b.duration)throw Error('invalid');audio=f;duration=b.duration;as.textContent=f.name+' · '+fmt(duration);}
-  catch(err){if(seq!==pendingAudio)return;errorAudio=true;as.textContent=err.message==='large'?tr('Choose audio under 64 MB.','请选择小于 64 MB 的音频。'):tr('Export a playable M4A, WAV or MP3 file.','请导出可播放的 M4A、WAV 或 MP3 文件。');}
-  finally{if(seq===pendingAudio){audioBusy=false;refresh();}}
- };
+ $('audioFile').onchange=e=>{const f=e.target.files[0];if(f)void loadSound(f.name,()=>f);};
  $('cancel').onclick=closeDialog;if($('remove'))$('remove').onclick=async()=>{
   if(!confirm(tr('Remove this recording and its field notes from the collection?','从收藏中移除此录音和观察笔记吗？')))return;
   try{await storeRows([],{remove:original});closeDialog();setMode('work');}catch(e){$('formErr').textContent=e.message;}
@@ -1311,9 +1459,11 @@ function openForm(original=null){
  form.onsubmit=async e=>{
   e.preventDefault();if(!loc){$('formErr').textContent=tr('Place the recording on the map before saving.','保存前请先在地图上标出位置。');$('locator').focus();return;}
   const title=$('stopTitle').value.trim();if(!title){$('stopTitle').focus();return;}
-  if(sv.disabled)return;sv.disabled=true;$('formErr').textContent='';
+  if(sv.disabled)return;
+  if(!original&&(!photo||!audio)){$('formErr').textContent=tr('Choose both a photo and a sound before saving.','请先选择照片和声音，再保存。','사진과 소리를 모두 선택한 뒤 저장하세요.');return;}
+  stopPreview();startDialog();sv.disabled=true;$('formErr').textContent='';
   const r={id:original?.id||uid(),created:original?.created||Date.now(),version:original?.version||0,title,kind:$('kind').value,team:Number($('team').value),saw:$('saw').value.trim(),heard:$('heard').value.trim(),together:$('together').value.trim(),...loc,placement,duration,audio,photo};
-  try{await storeRows([r]);sounds.delete(r.id);waveforms.delete(r.id);if(urls.has(r.id)){URL.revokeObjectURL(urls.get(r.id));urls.delete(r.id);}setPref('team',r.team);closeDialog();view='atlas';setMode('work');choose(r.id);toast(tr('Recording saved.','录音已保存。'));}
+  try{await storeRows([r]);loading.delete(r.id);sounds.delete(r.id);waveforms.delete(r.id);if(urls.has(r.id)){URL.revokeObjectURL(urls.get(r.id));urls.delete(r.id);}setPref('team',r.team);closeDialog();view='atlas';setMode('work');choose(r.id);toast(tr('Recording saved.','录音已保存。'));}
   catch(err){$('formErr').textContent=err?.message||tr('Unable to save.','无法保存。');sv.disabled=false;}
  };
 }
@@ -1436,20 +1586,40 @@ const sculpture = (() => {
   expandButton=add('button','sc-expand');expandButton.type='button';expandButton.setAttribute('aria-haspopup','dialog');expandButton.setAttribute('aria-controls',expanded.id);bar.append(expandButton);
   expandButton.onclick=()=>{if(expanded.open){expanded.close();restoreMap();}else if(tool==='perform'&&!mapPosition){mapPosition=document.createComment('Performance map');mapColumn.before(mapPosition);expanded.append(mapColumn);expanded.showModal();syncExpand();drawMap();expandButton.focus({preventScroll:true});}};
   expanded.addEventListener('close',restoreMap);
-  expanded.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('modal').open)return;e.preventDefault();e.stopPropagation();if(touch)stop();expanded.close();restoreMap();},{capture:true});
+  expanded.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('modal').open)return;e.preventDefault();e.stopPropagation();if(mapMoving){mapMoving=false;syncMoveMap();$('moveMap').focus({preventScroll:true});return;}if(touch)stop();expanded.close();restoreMap();},{capture:true});
   photos=add('div','sc-photos');stone=add('canvas','sc-stone');glass=add('canvas','sc-surface');hint=add('div','sc-starter');
   for(const el of [photos,stone,hint])el.setAttribute('aria-hidden','true');glass.tabIndex=0;glass.setAttribute('aria-describedby','scHelp');
   host.append(photos,stone,glass,hint);mask=stone.getContext('2d');ink=glass.getContext('2d');
   foot=add('div','sculpture-controls');foot.innerHTML='<div id="scTray" class="sc-tray" role="group" hidden></div><button data-act="play" class="sc-play"></button><button data-act="loop" class="sc-loop"></button><button data-act="forget" hidden></button><button data-act="all"></button><button data-act="reset"></button><span class="sc-meta" role="status"></span>';
   help=add('p','sculpture-help');help.id='scHelp';host.after(foot,help);
-  bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();tool=b.dataset.tool;cur=null;restHeading=0;render();}};
+  bar.onclick=e=>{const b=e.target.closest('[data-tool]');if(b){stop();const next=b.dataset.tool;if(next!==tool){mapMoving=false;if(next==='perform')autoFitMap=true;}tool=next;cur=null;restHeading=0;drawMap();}};
   foot.onclick=e=>act(e.target.closest('[data-act]')?.dataset.act);
   foot.querySelector('#scTray').onclick=e=>{
    const b=e.target.closest('[data-take]');if(!b||touch)return;
    const id=b.dataset.take;stop();session().chosen=id;cur=takeOf()?.path[0]||null;restHeading=0;save();ui();draw();
   };
-  glass.onpointerdown=down;glass.onpointermove=move;glass.onpointerup=end;
-  glass.onpointercancel=glass.onlostpointercapture=e=>{if(touch?.id===e.pointerId)stop();};glass.onkeydown=key;
+  $('moveMap').onclick=()=>{
+   if(tool==='map'||touch||mapDrag)return;
+   mapMoving=!mapMoving;syncMoveMap();glass.focus({preventScroll:true});
+  };
+  host.querySelector('.zoomtools').onpointerdown=e=>{if(touch?.id==='key')e.preventDefault();};
+  host.addEventListener('wheel',e=>{
+   if((!mapMoving&&!e.ctrlKey)||touch||mapDrag||!e.deltaY)return;
+   if(e.target.closest('.zoomtools'))return;
+   e.preventDefault();const rect=host.getBoundingClientRect();
+   zoom(Math.exp(Math.max(-.7,Math.min(.7,-e.deltaY*.006))),e.clientX-rect.left,e.clientY-rect.top);
+  },{passive:false});
+  glass.onpointerdown=e=>{if(mapMoving)beginMapMove(e,glass);else down(e);};
+  glass.onpointermove=e=>{if(mapDrag?.el===glass)moveMapPointer(e);else move(e);};
+  glass.onpointerup=e=>{if(!endMapMove(e))end(e);};
+  glass.onpointercancel=glass.onlostpointercapture=e=>{if(!endMapMove(e)&&touch?.id===e.pointerId)stop();};
+  glass.onkeydown=e=>{
+   if(mapMoving){
+    if(e.key==='Escape'){if(expanded.open)return;e.preventDefault();mapMoving=false;syncMoveMap();$('moveMap').focus({preventScroll:true});}
+    else if(e.key!==' '&&e.key!=='Enter')mapNavKey(e);
+    else{e.preventDefault();if(!e.repeat){mapMoving=false;syncMoveMap();}}
+   }else key(e);
+  };
   glass.onblur=()=>{if(touch?.id==='key')stop();};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
  }
  function syncExpand(){
@@ -1457,7 +1627,13 @@ const sculpture = (() => {
   expandButton.setAttribute('aria-expanded',String(expanded.open));
   expandButton.innerHTML=icon(expanded.open?'close':'fit')+esc(expanded.open?tr('Exit expanded map','退出放大地图'):tr('Expand map','放大地图界面'));
   expanded.setAttribute('aria-label',tr('Expanded performance map','放大的演奏地图'));
-  $('resetMap').title=tr('Fit park (reset zoom)','显示整个公园（重置缩放）');
+  $('resetMap').title=tr('Fit all stops','显示全部录音点','모든 녹음 지점 맞추기');
+ }
+ function syncMoveMap(){
+  const b=$('moveMap');b.hidden=tool==='map';b.setAttribute('aria-pressed',String(mapMoving));b.setAttribute('aria-label',tr('Move map','移动地图','지도 이동'));
+  $('moveMapLabel').textContent=mapMoving?tr('Back to drawing','返回绘制','그리기로 돌아가기'):tr('Move map','移动地图','지도 이동');
+  b.title=mapMoving?tr('Turn off map movement','退出地图移动','지도 이동 끝내기'):tr('Drag to move the map without drawing','拖动地图而不绘制','그리지 않고 지도를 끌어서 이동');
+  host.classList.toggle('sc-moving',mapMoving);
  }
  function restoreMap(){
   if(!mapPosition)return;mapPosition.replaceWith(mapColumn);mapPosition=null;syncExpand();drawMap();expandButton.focus({preventScroll:true});
@@ -1494,7 +1670,7 @@ const sculpture = (() => {
   return Math.hypot(px-u*x,py-u*y)*met<rad*.9;
  }
  function rebuild(f){
-  const s=session();found.clear();mask.clearRect(0,0,w,h);if(s.all){for(const r of records())found.add(r.id);return;}
+  const s=session();found.clear();mask.clearRect(0,0,w,h);if(s.all||tool==='perform'){for(const r of records())found.add(r.id);return;}
   mask.drawImage(slab,0,0,w,h);mask.lineWidth=1;mask.strokeStyle='rgba(233,218,175,.54)';
   for(const r of records()){const [x,y]=f.xy(r.lon,r.lat);mask.beginPath();for(let i=-5;i<6;i+=5){mask.moveTo(x+i-2,y+4);mask.lineTo(x+i+2,y-4);}mask.stroke();}
   for(const st of s.strokes){let a=st.points[0];for(const b of st.points){rub(f,a,b,st.radius);for(const r of records())if(!found.has(r.id)&&hit(r,a,b,st.radius))found.add(r.id);a=b;}}
@@ -1527,9 +1703,9 @@ const sculpture = (() => {
  }
  function ui(){
   if(!host)return;const s=session(),rs=records(),n=found.size,full=tool==='map';
-  const signature=[lang,tool,!!touch,!!run,repeat,binaural,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
+  const signature=[lang,tool,mapMoving,!!touch,!!run,repeat,binaural,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
   $('atlas').toggleAttribute('data-performing',tool==='perform');
-  if(uiSig===signature)return;uiSig=signature;syncExpand();refreshSoundControls();
+  if(uiSig===signature)return;uiSig=signature;syncExpand();syncMoveMap();refreshSoundControls();
   $('scTitle').textContent=tr('Sound sculpture','声音雕塑');bar.querySelector('[role=group]').setAttribute('aria-label',tr('Map interaction','地图互动方式'));
   const labels={map:tr('Map','地图'),carve:tr('Carve','雕刻'),perform:tr('Perform','演奏')};
   for(const b of bar.querySelectorAll('[data-tool]')){b.textContent=labels[b.dataset.tool];b.setAttribute('aria-pressed',String(tool===b.dataset.tool));}
@@ -1548,22 +1724,23 @@ const sculpture = (() => {
    choice.title=headphones?tr('Use headphones to hear sounds in front and behind you.','佩戴耳机聆听前后方的声音。'):tr('Left and right audio for speakers or headphones.','适用于扬声器或耳机的左右声道。');
   }
   const forget=button('forget');forget.textContent=tr('Delete take','删除本次演奏');forget.hidden=tool!=='perform'||!picked;forget.disabled=!!touch||!!run;
-  button('all').textContent=tr('Reveal all','全部揭开');button('all').disabled=s.all;button('reset').textContent=tr('Fresh stone','重新雕刻');button('reset').disabled=!s.all&&!s.strokes.length&&!s.route.length;
+  button('all').textContent=tr('Reveal all','全部揭开');button('all').disabled=s.all||tool==='perform';button('all').hidden=tool==='perform';button('reset').textContent=tr('Fresh stone','重新雕刻');button('reset').disabled=!s.all&&!s.strokes.length&&!s.route.length;
   foot.querySelector('.sc-meta').textContent=tool==='perform'&&touch?tr('Capturing take…','正在记录演奏…'):tool==='perform'&&picked?tr(s.takes.length+' saved on this browser','此浏览器已保存 '+s.takes.length+' 次演奏','이 브라우저에 연주 '+s.takes.length+'개 저장됨'):tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音',rs.length+'개 중 '+n+'개 소리 발견');
   hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
   hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
   help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each performance is saved automatically on this browser. Select a drawing in the tray, then press Replay. With a keyboard, arrows move and Space starts or ends a take.','轻点或拖动即可演奏附近的声音。每次演奏都会自动保存在此浏览器中，可从托盘选择轨迹并回放。使用键盘时，方向键移动，空格键开始或结束。');
+  if(tool==='perform')help.textContent+=' '+tr('Choose Move map to pan without drawing; Fit all stops returns to the overview.','选择“移动地图”可平移而不绘制；选择“显示全部录音点”可返回总览。','지도 이동을 선택하면 그리지 않고 지도를 옮길 수 있어요. 모든 녹음 지점 맞추기를 누르면 전체 보기로 돌아갑니다.');
   if(tool==='perform'&&binaural)help.textContent+=' '+tr('Use headphones. The arrow shows where you’re facing. You start facing north, then turn as you move.','请戴耳机。箭头指示面朝的方向。起初面向北方，移动时随方向转动。');
   glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
   for(const el of [stone,glass,photos])el.hidden=full;
-  const map=$('mainMap');map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
-  host.classList.toggle('sc-active',!full);host.classList.toggle('sc-covered',!full&&!s.all);
+  const map=$('mainMap');map.tabIndex=full?0:-1;map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
+  host.classList.toggle('sc-active',!full);host.classList.toggle('sc-covered',!full&&tool!=='perform'&&!s.all);
   host.querySelector('.maplabel span:last-child').textContent=full?tr('Park map','园区地图'):tool==='carve'?tr('Carving surface','雕刻表面'):tr('Performance surface','演奏表面');
  }
  function render(){
   if(view!=='atlas')return;if(!host)install();if(!resize())return;
   if(collection!==mode){stop();collection=mode;cur=null;restHeading=0;sig='';}
-  const f=frame($('mainMap'),camera),key=[mode,w,h,camera.lon,camera.lat,camera.zoom,records().map(r=>[r.id,r.lon,r.lat,r.version||0].join('/')).join(',')].join(':');
+  const f=frame($('mainMap'),camera),key=[mode,tool,w,h,camera.lon,camera.lat,camera.zoom,records().map(r=>[r.id,r.lon,r.lat,r.version||0].join('/')).join(',')].join(':');
   if(key!==sig){sig=key;rebuild(f);thumbs(f);}uiSig='';ui();draw();
  }
  function draw(){
@@ -1779,7 +1956,7 @@ const sculpture = (() => {
   showDialog(tr('Start a fresh stone?','重新雕刻？'),'<p>'+tr('Clear this collection’s carving and scratch route? Saved takes, recordings and notes stay.','清除雕刻痕迹和试演路线？已保存的演奏、录音和笔记都会保留。')+'</p><div class="actionrow"><button id="scResetYes" class="primary">'+tr('Start fresh','重新开始')+'</button><button id="scResetNo" class="secondary">'+tr('Cancel','取消')+'</button></div>');
   $('scResetYes').onclick=()=>{closeDialog();tool='carve';cur=null;restore({...fresh(),takes:session().takes,chosen:session().chosen,nextTake:session().nextTake},mode);};$('scResetNo').onclick=closeDialog;
  }
- return {render,stop,merge,toggleSound,keyboardTake:()=>touch?.id==='key',export:c=>clean(session(c)),takes:()=>session().takes,traceThumbnail,isPlaying:()=>!!run,playFromMix:id=>play(id,true)};
+ return {render,stop,merge,toggleSound,isCapturing:()=>!!touch,keyboardTake:()=>touch?.id==='key',export:c=>clean(session(c)),takes:()=>session().takes,traceThumbnail,isPlaying:()=>!!run,playFromMix:id=>play(id,true)};
 })();
 function sculptureRender(){sculpture.render();}
 function stopPerformance(){sculpture.stop();}
@@ -1813,7 +1990,7 @@ async function init(){
  room=location.pathname.startsWith('/room/');
  try{if(room){await roomSync(false);dbOK=true;}else{db=await openDB();dbOK=true;workshop=await readAll();sortRows();}}
  catch{if(room){roomOffline=true;toast(tr('Room disconnected. Reconnecting…','房间已断开，正在重新连接……'));}}
- mode=room?'work':(workshop.length&&pref('mode','work')==='work'?'work':'demo');selected=records()[0]?.id||'';render();
+ mode=room||pilco?'work':(workshop.length&&pref('mode','work')==='work'?'work':'demo');selected=records()[0]?.id||'';render();
  if(room)setInterval(async()=>{try{await roomSync();if(roomOffline){roomOffline=false;dbOK=true;toast(tr('Room reconnected.','房间已重新连接。'));render();}}catch{if(!roomOffline){roomOffline=true;toast(tr('Room disconnected. Check the host and Wi-Fi.','房间已断开，请检查主机与无线网络。'));}}},1700);
 }
 new ResizeObserver(()=>{if(view==='atlas'){drawMap();drawWave();}if($('locator'))$('kind')?.onchange?.();}).observe($('mainMap'));
