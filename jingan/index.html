@@ -634,17 +634,29 @@ const mixKeys=(()=>{
   }).catch(e=>{decoded.delete(key);throw e;}));
   return decoded.get(key);
  }
- function warm(retry=false){
+ let preloadDecoder;
+ function warm(retry=false,decoder=null){
   const voice=preset,key=[voice,root,scale].join(':');
   if(preparation.has(key)&&!(retry&&preparation.get(key)==='error'))return;
   preparation.set(key,'loading');refresh();
   rawBank(voice).then(()=>{
-   const c=context(), notes=new Set();
+   const c=decoder||context(), notes=new Set();
    for(let r=0;r<3;r++)for(let k=0;k<10;k++)notes.add(descriptor(r,k).value);
    // If the control was changed while loading, its new request handles its own notes.
    if(key!==[preset,root,scale].join(':')){preparation.delete(key);return;}
    return Promise.all([...notes].map(midi=>sample(c,voice,midi))).then(()=>preparation.set(key,'ready'));
   }).catch(()=>preparation.set(key,'error')).finally(refresh);
+ }
+ // Load the selected instrument before Mix Desk opens. Fetch the other four
+ // in the background, one at a time; decode their notes only when selected.
+ async function preload(){
+  const first=preset;
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  try{if(Offline){preloadDecoder||=new Offline(1,1,44100);warm(false,preloadDecoder);}}catch{}
+  await rawBank(first).catch(()=>{});
+  for(const voice of Object.keys(patches)){
+   if(voice!==first)await rawBank(voice).catch(()=>{});
+  }
  }
  const held=new Map(), pendingTaps=new Set(), live=new Map(), replay=new Map(), sustain=new Map();
  const history=new Map(), maxTakes=24, maxSpans=400, idle=1600, maxTime=180;
@@ -958,7 +970,7 @@ const mixKeys=(()=>{
   const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.detail!==0)return;
   const [r,c]=b.dataset.mk.split(':').map(Number),token='accessible-'+uid();start(token,descriptor(r,c));setTimeout(()=>release(token),420);
  });
- return {panel,connect,stop,update:refresh,latchOn,latchOff,slider,merge,export:c=>list(c).map(clean)};
+ return {panel,connect,preload,stop,update:refresh,latchOn,latchOff,slider,merge,export:c=>list(c).map(clean)};
 })();
 
 function renderMix(){
@@ -1549,4 +1561,5 @@ async function init(){
 new ResizeObserver(()=>{if(view==='atlas'){drawMap();drawWave();}if($('locator'))$('kind')?.onchange?.();}).observe($('mainMap'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSolo();stopMix();stopPerformance();}else render();});
 init();
+window.addEventListener('load',()=>{void mixKeys.preload();},{once:true});
 </script></body></html>
