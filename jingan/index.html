@@ -180,6 +180,15 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 .pilcoGallery button[aria-pressed=true]::after,.pilcoGallery button:hover::after{content:'';position:absolute;inset:0;border:3px solid var(--orange);border-radius:5px}
 .pilcoGallery span{position:absolute;bottom:3px;left:3px;border-radius:3px;padding:1px 4px;color:white;background:#12271ecc;font-size:12px}
 @media(max-width:480px){.pilcoGallery{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:65px;max-height:153px}.pilco-links{gap:6px}}
+
+.mk-export{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.mk-export button{font:600 14px/1.3 var(--sans);min-height:40px}
+.mk-output{display:inline-flex;align-items:stretch;background:#e7ebdf;border-radius:7px;padding:3px;max-width:100%}
+.mk-output button{border-radius:5px;padding:7px 12px;border:none;color:var(--forest);background:transparent;min-height:34px}
+.mk-output button[aria-pressed=true]{color:var(--forest);background:white;box-shadow:0 1px 3px #2438292b}
+#mkDownload{padding:10px 15px;border:0;background:var(--forest);color:white;border-radius:7px}
+#mkDownload:disabled{opacity:.48;cursor:default}
+@media(max-width:530px){.mk-output,#mkDownload{width:100%}.mk-output button{flex-grow:1;padding:7px 6px}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 16v4m5-11v18m5-23v28m5-21v14m5-24v34m5-27v20m5-16v12m5-19v26m5-17v8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg><span>MusEDLab</span></div><span class="branddesc" data-en="Field Recordings" data-zh="田野录音"></span><div class="toptools"><button id="guideBtn"><i data-icon="book"></i><span data-en="Field guide" data-zh="工作坊指南"></span></button><div id="languages" class="top-langs" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-lang="zh" lang="zh-CN" aria-label="中文" aria-pressed="false">中文</button><button type="button" data-lang="ko" lang="ko" aria-pressed="false">한국어</button></div></div></div></header>
@@ -597,7 +606,7 @@ const fmt=v=>{const n=Math.max(0,Math.floor(v||0));return Math.floor(n/60)+':'+S
 const alias=n=>tr('Explorer '+n,'探索者 '+n,'탐험대원 '+n);
 const palette=r=>'--tone:'+kinds[r.kind].color+';--tint:'+kinds[r.kind].light;
 const urls=new Map();
-function picture(r){if(!r.photo)return '';if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(r.photo));return urls.get(r.id);}
+function picture(r){if(!r.photo)return initialById.get(r.id)?.imagePath||'';if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(r.photo));return urls.get(r.id);}
 let toastTimer=0;
 function toast(text){clearTimeout(toastTimer);$('toast').textContent=text;toastTimer=setTimeout(()=>$('toast').textContent='',4800);}
 function translate(){
@@ -792,13 +801,56 @@ function peaks(buf,count=92) {
 
 const FILE_MAGIC='JINGAN01', LIMIT_AUDIO=64*1024*1024;
 const uid=()=> 's-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-const audioBlob=async r=>r.audio;
-const photoBlob=async r=>r.photo;
+// Original Pilco workshop order, IDs, pairings and saved map positions.
+// Library media are shared. The local store holds only additions, edits and removals.
+const pilcoInitial=[
+ {"id":"s-759d52675844f9ed219334c1e87c0b37","created":1797404985196,"title":"Mushroom cap","team":1,"kind":"other","lat":31.235455555555557,"lon":121.45750555555556,"placement":"gps","duration":10.496,"imageGPS":{"lat":31.235455555555557,"lon":121.45750555555556},"imagePath":"pilco-media/photo-01.jpg","soundPath":"pilco-media/sound-15.m4a"},
+ {"id":"s-64518c76c2a3cc1f1d6a12f76ae62b04","created":1797405017992,"title":"circle sculpture","team":1,"kind":"nature","lat":31.23551666666667,"lon":121.45758055555555,"placement":"gps","duration":10.581333333333333,"imageGPS":{"lat":31.23551666666667,"lon":121.45758055555555},"imagePath":"pilco-media/photo-02.jpg","soundPath":"pilco-media/sound-14.m4a"},
+ {"id":"s-ee9ce8e932e72dabafa25798224db538","created":1797405076773,"title":"Water fountain","team":1,"kind":"nature","lat":31.236072222222223,"lon":121.45880833333334,"placement":"gps","duration":10.922666666666666,"imageGPS":{"lat":31.236072222222223,"lon":121.45880833333334},"imagePath":"pilco-media/photo-04.jpg","soundPath":"pilco-media/sound-21.m4a"},
+ {"id":"s-53af5c66d846e226e8f44b05a9b0c8d1","created":1797405104662,"title":"Geometric sculpture","team":1,"kind":"nature","lat":31.236125,"lon":121.45863333333334,"placement":"gps","duration":10.581333333333333,"imageGPS":{"lat":31.236125,"lon":121.45863333333334},"imagePath":"pilco-media/photo-05.jpg","soundPath":"pilco-media/sound-19.m4a"},
+ {"id":"s-d71d65e8bc6830bbedfe3a6199864ad8","created":1797405124946,"title":"Resting cows","team":1,"kind":"nature","lat":31.23623888888889,"lon":121.45900833333333,"placement":"gps","duration":10.410666666666666,"imageGPS":{"lat":31.23623888888889,"lon":121.45900833333333},"imagePath":"pilco-media/photo-06.jpg","soundPath":"pilco-media/sound-20.m4a"},
+ {"id":"s-dcff9012f2e3d66165e771abca182c2b","created":1797405334414,"title":"HC 1","team":1,"kind":"nature","lat":31.23522700892857,"lon":121.45710777862028,"placement":"manual","duration":10.708,"imageGPS":{"lat":31.22098611111111,"lon":121.44239722222223},"imagePath":"pilco-media/photo-21.jpg","soundPath":"pilco-media/sound-10.m4a"},
+ {"id":"s-0ba2fc7d67100a875a8b696294d27583","created":1797405373479,"title":"HC 2","team":1,"kind":"nature","lat":31.23580558035714,"lon":121.4580601238808,"placement":"manual","duration":13.908,"imageGPS":{"lat":31.22098611111111,"lon":121.44239722222223},"imagePath":"pilco-media/photo-24.jpg","soundPath":"pilco-media/sound-17.m4a"},
+ {"id":"s-fe2b9546f1126d7815bdab9963ae69e6","created":1797405405245,"title":"HC 3","team":1,"kind":"nature","lat":31.23550558035714,"lon":121.45760901296792,"placement":"manual","duration":10.537333333333333,"imageGPS":{"lat":31.22098611111111,"lon":121.44239722222223},"imagePath":"pilco-media/photo-22.jpg","soundPath":"pilco-media/sound-24.m4a"},
+ {"id":"s-c34f7a687bd5df5724a91ca193c13101","created":1797405436545,"title":"HC 4","team":1,"kind":"nature","lat":31.236191294642857,"lon":121.45906259257607,"placement":"manual","duration":11.454666666666666,"imageGPS":{"lat":31.22098611111111,"lon":121.44239722222223},"imagePath":"pilco-media/photo-23.jpg","soundPath":"pilco-media/sound-02.m4a"},
+ {"id":"s-ed1512ed39e174fbe4816947631db682","created":1797405461777,"title":"HC 5","team":1,"kind":"nature","lat":31.23612700892857,"lon":121.45863654338058,"placement":"manual","duration":10.601333333333333,"imageGPS":{"lat":31.22098611111111,"lon":121.44239722222223},"imagePath":"pilco-media/photo-25.jpg","soundPath":"pilco-media/sound-16.m4a"},
+ {"id":"s-acc4ebe7a73ae5ad47ab3208ede9b4d9","created":1797405490509,"title":"HC 6","team":3,"kind":"nature","lat":31.236041294642856,"lon":121.45878691368488,"placement":"manual","duration":10.601333333333333,"imageGPS":{"lat":31.22098611111111,"lon":121.44239722222223},"imagePath":"pilco-media/photo-26.jpg","soundPath":"pilco-media/sound-16.m4a"},
+ {"id":"s-1adc1ffceb1b77e23f4cf4cd015d377d","created":1797405517177,"title":"HC 7","team":3,"kind":"nature","lat":31.236427008928572,"lon":121.4588871605544,"placement":"manual","duration":10.217333333333332,"imageGPS":{"lat":31.220969444444442,"lon":121.44303888888889},"imagePath":"pilco-media/photo-27.jpg","soundPath":"pilco-media/sound-06.m4a"},
+ {"id":"s-cd46f2f0d6751dad729d66ee7a1510f9","created":1797405548961,"title":"HC 8","team":3,"kind":"nature","lat":31.236834151785715,"lon":121.45926308631512,"placement":"manual","duration":10.516,"imageGPS":{"lat":31.220969444444442,"lon":121.44303888888889},"imagePath":"pilco-media/photo-28.jpg","soundPath":"pilco-media/sound-07.m4a"}
+];
+const initialById=new Map(pilcoInitial.map(s=>[s.id,s]));
+function startingCollection(local){
+ const byId=new Map(pilcoInitial.map(({imagePath,soundPath,...row})=>[row.id,
+  {...row,saw:'',heard:'',together:'',imageOrigin:'photo',soundOrigin:'audio',gpsSource:'photo',version:0}]));
+ for(const row of local){
+  if(row.removed===true)byId.delete(row.id);
+  else byId.set(row.id,row);
+ }
+ return Array.from(byId.values());
+}
+const initialMedia=new Map();
+function starterFile(r,kind){
+ const path=initialById.get(r.id)?.[kind==='audio'?'soundPath':'imagePath'];
+ if(!path)throw Error('Missing workshop media');
+ if(!initialMedia.has(path)){
+  const task=pilcoFetch(path,undefined,LIMIT_AUDIO).then(blob=>blob.slice(0,blob.size,kind==='audio'?'audio/mp4':'image/jpeg'))
+   .catch(e=>{initialMedia.delete(path);throw e;});
+  initialMedia.set(path,task);
+ }
+ return initialMedia.get(path);
+}
+const audioBlob=async r=>r.audio||starterFile(r,'audio');
+const photoBlob=async r=>r.photo||starterFile(r,'photo');
+function warmWorkshop(){
+ const pending=workshop.filter(r=>!r.audio&&initialById.has(r.id));
+ async function next(){while(pending.length)await audioBlob(pending.shift()).catch(()=>{});}
+ for(let i=0;i<3;i++)void next();
+}
 function openDB(){return new Promise((resolve,reject)=>{
  const req=indexedDB.open('JinganSoundAtlas-room-pilco',1);req.onupgradeneeded=()=>req.result.createObjectStore('stops',{keyPath:'id'});
  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });}
-function readAll(){return new Promise((resolve,reject)=>{const q=db.transaction('stops').objectStore('stops').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+function readAll(){return new Promise((resolve,reject)=>{const q=db.transaction('stops').objectStore('stops').getAll();q.onsuccess=()=>resolve(startingCollection(q.result));q.onerror=()=>reject(q.error);});}
 function sortRows(){workshop.sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id));}
 function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 async function bundle(records,{route=null,mix=null}={}){
@@ -831,8 +883,8 @@ async function storeRows(rows,{merge=false,remove=null}={}){
  const mutate=next=>{if(remove)next.delete(remove.id);for(const r of rows)if(!merge||!next.has(r.id))next.set(r.id,r);};
  if(db){
   await new Promise((resolve,reject)=>{
-   const tx=db.transaction('stops','readwrite'),s=tx.objectStore('stops');if(remove)s.delete(remove.id);
-   for(const r of rows){if(merge){const q=s.getKey(r.id);q.onsuccess=()=>{if(q.result===undefined)s.add(r);};}else s.put(r);}
+   const tx=db.transaction('stops','readwrite'),s=tx.objectStore('stops');if(remove){if(initialById.has(remove.id))s.put({id:remove.id,removed:true});else s.delete(remove.id);}
+   for(const r of rows){if(merge){const q=s.get(r.id);q.onsuccess=()=>{if(!q.result||q.result.removed)s.put(r);};}else s.put(r);}
    tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Storage failed'));
   });workshop=await readAll();
  }else{const next=new Map(workshop.map(r=>[r.id,r]));mutate(next);workshop=[...next.values()];}
@@ -881,7 +933,7 @@ async function thumbnail(file){
 let solo=null,soloSeq=0,position=0,raf=0;
 const voices=new Map(),launching=new Set(),gains=new Map();let mixVersion=0;
 function stopSolo(reset=true){soloSeq++;if(solo){if(!reset)position=solo.offset+context().currentTime-solo.start;solo.node.onended=null;solo.node.stop();solo.node.disconnect();solo=null;}if(reset)position=0;}
-function silence(id){const v=voices.get(id);if(v){v.node.stop();v.node.disconnect();v.gain.disconnect();voices.delete(id);}}
+function silence(id){const v=voices.get(id);if(v){v.node.stop();v.node.disconnect();v.gain.disconnect();v.pan?.disconnect();voices.delete(id);}}
 function stopMix(){mixKeys.stop();mixVersion++;launching.clear();for(const id of [...voices.keys()])silence(id);}
 async function toggleSolo(){
  const r=active();if(!r)return;if(solo){stopSolo(false);updateDeck();return;}
@@ -895,7 +947,8 @@ async function toggleLayer(r){
  if(launching.has(r.id))return;if(sculpture.isPlaying())stopPerformance();if(voices.has(r.id)){mixKeys.latchOff(r.id);silence(r.id);renderMix();return;}
  const version=mixVersion;launching.add(r.id);renderMix();
  try{await context().resume();const b=await getBuffer(r);if(version!==mixVersion||view!=='mix')return;
- const node=context().createBufferSource(),g=context().createGain();node.buffer=b;node.loop=true;g.gain.value=(gains.get(r.id)??.6)*.32;node.connect(g);g.connect(context().destination);voices.set(r.id,{node,gain:g});node.start();mixKeys.latchOn(r);
+ const node=context().createBufferSource(),g=context().createGain();node.buffer=b;node.loop=true;g.gain.value=(gains.get(r.id)??.6)*.36;const pan=deskPanner(context(),{kind:'field',value:r.id},records(),binaural);
+ node.connect(g);g.connect(pan);pan.connect(mixKeys.output());voices.set(r.id,{node,gain:g,pan});node.start();mixKeys.latchOn(r);
  }catch{toast(tr('Unable to play this layer.','无法播放此音轨。'));}finally{if(version===mixVersion)launching.delete(r.id);if(view==='mix')renderMix();}
 }
 function drawWave(){
@@ -922,7 +975,7 @@ function notes(r){return [['saw','What I saw','我看到了什么'],['heard','Wh
 function renderAtlas(){
  const arr=records(),r=active();$('count').textContent=arr.length;
  for(const [id,m] of [['demoBtn','demo'],['workBtn','work']]){$(id).classList.toggle('active',m===mode);$(id).setAttribute('aria-pressed',m===mode);}
- $('scope').textContent=mode==='demo'?tr('Three synthesized examples to explore.','三段合成声音，供试听探索。'):dbOK?tr('Your recordings in this browser.','此浏览器中的个人录音。','이 브라우저에 저장된 내 녹음이에요.'):tr('Temporary session · Export before closing.','临时会话 · 关闭前请导出。');
+ $('scope').textContent=mode==='demo'?tr('Three synthesized examples to explore.','三段合成声音，供试听探索。'):dbOK?tr('Pilco’s original stops and your local changes.','Pilco 原始标记和你的本地更改。','Pilco의 원래 지점과 이 브라우저에서 변경한 내용이에요.'):tr('Temporary session · Export before closing.','临时会话 · 关闭前请导出。');
  $('list').innerHTML=arr.length?arr.map((v,i)=>{const k=kinds[v.kind],pic=picture(v);return '<div class="sc-sound-row"><button class="record '+(v.id===selected?'selected':'')+'" data-id="'+esc(v.id)+'" aria-pressed="'+(v.id===selected)+'" style="'+palette(v)+'"><span class="thumb">'+(pic?'<img alt="" src="'+pic+'">':icon(k.icon))+'</span><span class="recordtext"><strong>'+esc(titleOf(v))+'</strong><small>'+tr(k.en,k.zh)+' · '+(v.demo?'':alias(v.team)+' · ')+fmt(v.duration)+'</small></span><span class="idx">'+String(i+1).padStart(2,'0')+'</span></button><button type="button" class="sc-sound-toggle" data-sound="'+esc(v.id)+'" hidden></button></div>';}).join(''):'<div class="empty"><h3>'+tr('Your first listening stop','第一个聆听点')+'</h3><p>'+tr('Add a video, or pair a park photo with a Voice Memo.','添加视频，或将公园照片和语音备忘录配对。','동영상을 추가하거나 공원 사진과 음성 메모를 짝지어 보세요.')+'</p><button class="secondary" id="firstAdd">'+tr('Add a recording','添加录音')+'</button></div>';
  $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>choose(b.dataset.id));
  for(const b of $('list').querySelectorAll('[data-sound]')){
@@ -934,6 +987,65 @@ if($('firstAdd'))$('firstAdd').onclick=()=>openForm();
  $('detail').innerHTML=r?.demo?'<div class="listenbox"><div class="kicker">'+icon('ear')+tr('Listening prompt','聆听提示')+'</div><p>'+prompts[r.demo]+'</p></div>':r?'<div class="listenbox"><div class="kicker">'+icon('pin')+alias(r.team)+' · '+(r.placement==='gps'?(r.gpsSource==='audio'?tr('Sound GPS','录音定位','소리 GPS'):r.gpsSource==='video'?tr('Video GPS','视频定位','동영상 GPS'):tr('Photo GPS','照片定位')):tr('Placed by hand','手动定位'))+'</div><img class="spotphoto" alt="'+esc(titleOf(r))+'" src="'+picture(r)+'">'+notes(r)+'<button id="editStop" class="linkbtn">'+tr('Edit recording, notes or pin','编辑录音、笔记或标记')+'</button></div>':'';
  if($('editStop'))$('editStop').onclick=()=>openForm(r);drawMap();updateDeck();
 }
+// Both the map and Mix Desk use this listening mode. WAVs use two PCM channels
+// in either case. Binaural renders the HRTF before the signals reach the WAV.
+let binaural=pref('listening-mode','stereo')==='binaural';
+function listenAs(flag){
+ binaural=flag;setPref('listening-mode',flag?'binaural':'stereo');
+}
+function headPanner(c){
+ const pan=c.createPanner();pan.panningModel='HRTF';pan.rolloffFactor=0;
+ if(pan.panningModel!=='HRTF'||(!pan.positionX&&typeof pan.setPosition!=='function'))throw Error('HRTF unavailable');
+ return pan;
+}
+// A seated listener faces north for keyboard takes. The park surrounds the listener
+// and the pitched keys form a shallow arc in front, low notes on the left.
+function deskPanner(c,d,rows,spatial){
+ let x=0,z=-1;
+ if(d.kind==='note')x=Math.max(-1.15,Math.min(1.15,(d.value-68)/21));
+ else{
+  const r=rows.find(s=>s.id===d.value);
+  if(r&&rows.length){
+   const lat=rows.reduce((n,s)=>n+s.lat,0)/rows.length,lon=rows.reduce((n,s)=>n+s.lon,0)/rows.length;
+   x=(r.lon-lon)*cos*111195;z=-(r.lat-lat)*111195;
+   if(Math.hypot(x,z)<.1)z=-1;
+  }
+ }
+ if(!spatial){
+  const p=c.createStereoPanner();
+  p.pan.value=.76*x/Math.hypot(x,z);
+  return p;
+ }
+ const p=headPanner(c);
+ if(p.positionX){p.positionX.value=x;p.positionZ.value=z;}else p.setPosition(x,0,z);
+ return p;
+}
+const renderRate=44100;
+function renderContext(length){
+ const Engine=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!Engine)throw Error('unsupported');
+ return new Engine(2,length,renderRate);
+}
+function wavPart(buffer,skip=0){
+ const frames=buffer.length-skip,pcm=new DataView(new ArrayBuffer(frames*4));
+ for(let ch=0;ch<2;ch++){
+  const a=buffer.getChannelData(ch);
+  for(let i=0;i<frames;i++){
+   const value=Math.max(-1,Math.min(1,a[i+skip]));
+   pcm.setInt16(4*i+2*ch,Math.round(value*(value<0?32768:32767)),true);
+  }
+ }
+ return new Blob([pcm.buffer]);
+}
+function stereoFile(parts){
+ const length=parts.reduce((total,p)=>total+p.size,0);
+ if(!length||length>0xffffffff-36)throw Error('WAV length');
+ const head=new ArrayBuffer(44),d=new DataView(head),tag=(n,s)=>new Uint8Array(head,n,s.length).set(new TextEncoder().encode(s));
+ tag(0,'RIFF');d.setUint32(4,36+length,true);tag(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,2,true);
+ d.setUint32(24,renderRate,true);d.setUint32(28,4*renderRate,true);d.setUint16(32,4,true);d.setUint16(34,16,true);
+ tag(36,'data');d.setUint32(40,length,true);return new Blob([head,...parts],{type:'audio/wav'});
+}
+
 const mixKeys=(()=>{
  const rows=['1234567890','qwertyuiop','asdfghjkl;','zxcvbnm,./'];
  const codes=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],
@@ -1059,13 +1171,39 @@ const mixKeys=(()=>{
   }
   refresh();
  }
- function mixBus(){
-  const c=context();
-  if(!bus){bus=c.createDynamicsCompressor();bus.threshold.value=-15;bus.ratio.value=10;bus.connect(c.destination);}
-  return bus;
+ let writing=null;
+ function makeBus(c){
+  const node=c.createDynamicsCompressor();node.threshold.value=-15;node.ratio.value=10;node.connect(c.destination);return node;
  }
- function sound(d,buffer,at,end){
-  const c=context(),g=c.createGain(),note=d.kind==='note',patch=note?patches[d.voice]:null;
+ function mixBus(){return bus||=makeBus(context());}
+ async function mixWave(t,rows,spatial){
+  const c=renderContext(Math.ceil((duration(t)+.23)*renderRate)),out=makeBus(c);
+  const ready=await Promise.all(t.spans.map(async s=>{
+   if(s.kind==='note')return patches[s.voice]?sample(c,s.voice,s.value):null;
+   const row=rows.find(r=>r.id===s.value);if(!row)throw Error('missing');
+   return getBuffer(row);
+  }));
+  for(const [i,s] of t.spans.entries())sound(s,ready[i],s.at,s.at+s.len,c,out,spatial,rows);
+  return stereoFile([wavPart(await c.startRendering())]);
+ }
+ async function downloadAudio(){
+  const entry=chosen();if(!entry||writing||take)return;
+  const rows=records().slice(),spatial=binaural,route=entry.type==='route';
+  const name='Pilco-'+(route?'Route':'Mix')+'-'+String(entry.number).padStart(2,'0')+'-'+(spatial?'Binaural':'Stereo')+'.wav';
+  writing={percent:0};refresh();
+  try{
+   const progress=v=>{writing.percent=Math.floor(v*100);refresh();};
+   const file=route?await sculpture.routeWave(entry.take,rows,spatial,progress):await mixWave(entry.take,rows,spatial);
+   saveBlob(file,name);
+   toast(tr('Audio ready','音频已就绪','오디오 준비 완료')+' · '+name);
+  }catch(err){
+   toast(err.message==='missing'?tr('A recording is missing. Restore it before downloading.','缺少录音，请先恢复再下载。','빠진 녹음을 복원한 후 다운로드하세요.'):
+    spatial?tr('Could not render binaural audio. Check the sounds and try a browser with HRTF support.','双耳音频生成失败，请检查声音并使用支持 HRTF 的浏览器。','바이노럴 오디오를 만들지 못했어요. 소리를 확인하고 HRTF 지원 브라우저에서 다시 해 보세요.'):
+    tr('Could not render the take. Check that its sounds are available.','无法生成音频，请检查演奏的声音素材。','오디오를 만들지 못했어요. 소리를 확인하세요.'));
+  }finally{writing=null;refresh();}
+ }
+ function sound(d,buffer,at,end,c=context(),out=mixBus(),spatial=binaural,rows=records()){
+  const g=c.createGain(),note=d.kind==='note',patch=note?patches[d.voice]:null;
   const node=note&&!patch?c.createOscillator():c.createBufferSource();
   if(patch){node.buffer=buffer;node.loop=false;}
   else if(note){node.type='triangle';node.frequency.value=440*2**((d.value-69)/12);}
@@ -1074,7 +1212,7 @@ const mixKeys=(()=>{
   let target=initial;const fade=patch?.release??.012;
   g.gain.setValueAtTime(0,at);
   g.gain.linearRampToValueAtTime(initial,at+(end?Math.min(.012,(end-at)/2):.012));
-  node.connect(g);g.connect(mixBus());node.onended=()=>{node.disconnect();g.disconnect();};
+  const pan=deskPanner(c,d,rows,spatial);node.connect(g);g.connect(pan);pan.connect(out);node.onended=()=>{node.disconnect();g.disconnect();pan.disconnect();};
   if(!note||patch)node.start(at,0);else node.start(at);
   function level(v,t=c.currentTime){
    target=v*.36;
@@ -1099,7 +1237,7 @@ const mixKeys=(()=>{
   return {stop,level};
  }
  function slider(id,v){
-  if(voices.has(id))voices.get(id).gain.gain.setTargetAtTime(v*.32,context().currentTime,.012);
+  if(voices.has(id))voices.get(id).gain.gain.setTargetAtTime(v*.36,context().currentTime,.012);
   const mark=span=>{
    if(!take||!span||!take.spans.includes(span))return;
    const t=Math.max(0,+(age()-span.at).toFixed(3));
@@ -1232,7 +1370,7 @@ const mixKeys=(()=>{
  function panel(){
   const banks=Math.max(1,Math.ceil(records().length/10));bank=clamp(bank,0,banks-1);
   const patchControls='<div class="mk-voices" role="group" aria-label="'+tr('Instrument voice','音色')+'">'+Object.entries(patches).map(([id,p])=>'<button type="button" class="secondary" data-mk-voice="'+id+'" aria-pressed="'+(id===preset)+'">'+tr(...p.label)+'</button>').join('')+'</div>';
-  return '<section class="mixkeys" aria-labelledby="mixKeysHeading"><div class="paneltitle"><h3 id="mixKeysHeading">'+tr('Play the mix','键盘演奏')+'</h3></div><p>'+tr('Hold Z through / for field sounds. Release to stop; press again to start from the beginning. The three rows above play Scale Rows. Jianpu numbers show scale degrees (1 = tonic); dots above or below mark octaves.','按住 Z 到 / 播放田野录音，松开即停止，再按从头播放。上方三行是音阶键盘。简谱数字表示音级（1 为主音）；上点和下点标记高低八度。')+'</p><div class="mk-controls"><label>'+tr('Tonic','主音')+' <select id="mkRoot">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>'+tr('Scale','音阶')+' <select id="mkScale"><option value="major">'+tr('Major','大调')+'</option><option value="minor">'+tr('Natural minor','自然小调')+'</option><option value="pent">'+tr('Major pentatonic','大调五声')+'</option></select></label>'+(banks>1?'<label>'+tr('Sound bank','声音组')+' <select id="mkBank">'+Array.from({length:banks},(_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')+'</select></label>':'')+'</div>'+patchControls+'<p class="soft mk-bank-note"><span id="mkVoiceStatus" role="status"></span> <a href="./SOUNDFONTS.md" target="_blank" rel="noopener">'+tr('Soundfont credits','音色来源')+'</a></p><div class="mk-grid">'+rows.map((row,r)=>'<div class="mk-row'+(r===3?' field':'')+'">'+[...row].map((key,c)=>keyButton(r,c,key)).join('')+'</div>').join('')+'</div><div class="mk-take-head"><h4>'+tr('Take tray','演奏记录')+'</h4><span id="mkStatus" role="status"></span></div><div class="mk-tray" id="mkTakes" role="group" aria-label="'+tr('Saved Mix Desk and Perform takes','保存的混音台与路线演奏')+'"></div><div class="mk-controls"><button id="mkPlay" class="secondary">'+tr('Replay','回放')+'</button><button id="mkSave" class="secondary">'+tr('Share take file','分享演奏文件')+'</button><label class="secondary mk-open">'+tr('Open take file','打开演奏文件')+' <input type="file" id="mkOpen" accept=".atlasmix,application/json"></label><button id="mkDelete" class="secondary">'+tr('Delete take','删除记录')+'</button></div><p class="soft">'+tr('Mixes save after a pause. Perform routes also appear here and replay with their original spatial audio. To share routes and recordings together, export a workshop backup.','混音在短暂停顿后自动保存。在“演奏”中记录的路线也会显示在这里，并以原有空间音效回放。若要一起分享路线和录音，请导出工作坊备份。')+'</p></section>';
+  return '<section class="mixkeys" aria-labelledby="mixKeysHeading"><div class="paneltitle"><h3 id="mixKeysHeading">'+tr('Play the mix','键盘演奏')+'</h3></div><p>'+tr('Hold Z through / for field sounds. Release to stop; press again to start from the beginning. The three rows above play Scale Rows. Jianpu numbers show scale degrees (1 = tonic); dots above or below mark octaves.','按住 Z 到 / 播放田野录音，松开即停止，再按从头播放。上方三行是音阶键盘。简谱数字表示音级（1 为主音）；上点和下点标记高低八度。')+'</p><div class="mk-controls"><label>'+tr('Tonic','主音')+' <select id="mkRoot">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>'+tr('Scale','音阶')+' <select id="mkScale"><option value="major">'+tr('Major','大调')+'</option><option value="minor">'+tr('Natural minor','自然小调')+'</option><option value="pent">'+tr('Major pentatonic','大调五声')+'</option></select></label>'+(banks>1?'<label>'+tr('Sound bank','声音组')+' <select id="mkBank">'+Array.from({length:banks},(_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')+'</select></label>':'')+'</div>'+patchControls+'<p class="soft mk-bank-note"><span id="mkVoiceStatus" role="status"></span> <a href="./SOUNDFONTS.md" target="_blank" rel="noopener">'+tr('Soundfont credits','音色来源')+'</a></p><div class="mk-grid">'+rows.map((row,r)=>'<div class="mk-row'+(r===3?' field':'')+'">'+[...row].map((key,c)=>keyButton(r,c,key)).join('')+'</div>').join('')+'</div><div class="mk-take-head"><h4>'+tr('Take tray','演奏记录')+'</h4><span id="mkStatus" role="status"></span></div><div class="mk-tray" id="mkTakes" role="group" aria-label="'+tr('Saved Mix Desk and Perform takes','保存的混音台与路线演奏')+'"></div><div class="mk-export"><div id="mkOutput" class="mk-output" role="group" aria-label="'+tr('Audio output','声音输出','오디오 출력')+'"><button type="button" data-listening="stereo">'+tr('Stereo','立体声')+'</button><button type="button" data-listening="binaural">'+tr('Binaural (headphones)','双耳音频（耳机）','바이노럴 (헤드폰)')+'</button></div><button id="mkDownload" type="button" class="primary"></button></div><div class="mk-controls"><button id="mkPlay" class="secondary">'+tr('Replay','回放')+'</button><button id="mkSave" class="secondary">'+tr('Share take file','分享演奏文件')+'</button><label class="secondary mk-open">'+tr('Open take file','打开演奏文件')+' <input type="file" id="mkOpen" accept=".atlasmix,application/json"></label><button id="mkDelete" class="secondary">'+tr('Delete take','删除记录')+'</button></div><p class="soft">'+tr('Pause to save a mix. Select a mix or route to replay or download it with the chosen sound. Use headphones for binaural audio.','暂停即可保存混音。选中混音或路线，按所选模式回放或下载。请戴耳机聆听双耳音频。','잠깐 멈추면 믹스가 저장돼요. 믹스나 경로를 선택하면 원하는 출력으로 재생하거나 다운로드할 수 있어요. 바이노럴은 헤드폰으로 들어 보세요.')+'</p></section>';
  }
  function panelStatus(){
   const tray=$('mkTakes');if(!tray)return;
@@ -1248,6 +1386,15 @@ const mixKeys=(()=>{
    }).join(''):'<span class="soft">'+tr('Play something to save your first take.','开始演奏，自动保存第一段记录。')+'</span>';
   }
   for(const b of tray.querySelectorAll('[data-mk-take]'))b.setAttribute('aria-pressed',String(b.dataset.mkTake===t?.id));
+  const audioButton=$('mkDownload');
+  audioButton.disabled=!t||!!writing||!!take;
+  const output=binaural?tr('Binaural WAV','双耳 WAV','바이노럴 WAV'):tr('Stereo WAV','立体声 WAV','스테레오 WAV');
+  audioButton.textContent=writing?tr('Rendering audio…','正在生成音频…','오디오 만드는 중…')+(writing.percent?' '+writing.percent+'%':''):tr('Download ','下载','다운로드 · ')+output;
+  audioButton.setAttribute('aria-busy',String(!!writing));
+  for(const b of $('mkOutput').querySelectorAll('[data-listening]')){
+   b.setAttribute('aria-pressed',String((b.dataset.listening==='binaural')===binaural));
+   b.disabled=!!writing||!!take;
+  }
   $('mkPlay').disabled=!t;
   $('mkSave').disabled=!t||t.type!=='mix'||busy;
   $('mkDelete').disabled=!t||t.type!=='mix'||busy;
@@ -1276,6 +1423,12 @@ const mixKeys=(()=>{
    stopReplay();if(sculpture.isPlaying())stopPerformance();
    selection[mode]=b.dataset.mkTake;panelStatus();
   };
+  $('mkOutput').onclick=e=>{
+   const b=e.target.closest('[data-listening]');if(!b||b.disabled)return;
+   const next=b.dataset.listening==='binaural';if(next===binaural)return;
+   stopMix();listenAs(next);refresh();
+  };
+  $('mkDownload').onclick=downloadAudio;
   $('mkPlay').onclick=play;
   $('mkDelete').onclick=()=>{const x=chosen();if(x?.type!=='mix'||!confirm(tr('Delete this take?','删除这段演奏？')))return;const a=list();a.splice(a.indexOf(x.take),1);persist(mode);refresh();};
   $('mkSave').onclick=()=>{const x=chosen(),t=x?.type==='mix'?x.take:null;if(t)saveBlob(new Blob([JSON.stringify({format:'jingan-mix',version:1,collection:mode,take:t})],{type:'application/json'}),'Jingan-Mix-'+new Date(t.date).toISOString().slice(0,10)+'.atlasmix');};
@@ -1308,7 +1461,7 @@ const mixKeys=(()=>{
   const b=e.target.closest?.('[data-mk]');if(view!=='mix'||!b||b.disabled||e.detail!==0)return;
   const [r,c]=b.dataset.mk.split(':').map(Number),token='accessible-'+uid();start(token,descriptor(r,c));setTimeout(()=>release(token),420);
  });
- return {panel,connect,preload,stop,update:refresh,latchOn,latchOff,slider,merge,export:c=>list(c).map(clean)};
+ return {panel,connect,preload,stop,output:mixBus,update:refresh,latchOn,latchOff,slider,merge,export:c=>list(c).map(clean)};
 })();
 
 function renderMix(){
@@ -1321,7 +1474,7 @@ function renderMix(){
 function render(){
  translate();
  $('browsePilco').textContent=tr('Browse Pilco library','浏览 Pilco 素材库','Pilco 자료 둘러보기');
- $('browsePilco').onclick=()=>openForm(null,true);
+ $('browsePilco').onclick=()=>openForm();
  $('localHint').textContent=dbOK?tr('Your additions stay in this browser.','你添加的内容仅保存在此浏览器中。','추가한 자료는 이 브라우저에만 저장돼요.'):tr('Temporary session · Export before closing.','临时会话 · 关闭前请导出。');
 $('atlas').hidden=view!=='atlas';$('mix').hidden=view!=='mix';
  for(const [id,v] of [['atlasTab','atlas'],['mixTab','mix']]){$(id).classList.toggle('active',v===view);$(id).setAttribute('aria-pressed',v===view);}
@@ -1527,7 +1680,11 @@ async function pilcoFetch(path,signal,max){
  if(!size)throw Error('Pilco item empty');
  return new Blob(chunks,{type:response.headers.get('content-type')||''});
 }
-function openForm(original=null,showLibrary=false){
+function forgetMedia(id){
+ loading.delete(id);sounds.delete(id);waveforms.delete(id);
+ if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id);}
+}
+function openForm(original=null){
  startDialog();
  let loc=original?{lat:original.lat,lon:original.lon}:null, placement=original?.placement||'manual',photo=original?.photo||null,audio=original?.audio||null,duration=original?.duration||0,pendingPhoto=0,pendingAudio=0,photoBusy=false,audioBusy=false,errorPhoto=false,errorAudio=false;
  const val=(k)=>esc(original?.[k]||''),tl=(a,b)=>tr(a,b);
@@ -1550,9 +1707,12 @@ function openForm(original=null,showLibrary=false){
   '<button type="button" id="editorPreviewAudio" class="secondary" hidden>'+tr('Load audio preview','载入试听','미리 듣기 불러오기')+'</button><audio controls preload="metadata" id="editorAudioPlayer" hidden></audio>'+
   '<details id="mediaLibrary"><summary>'+tr('Review or change media','查看或更换素材','자료 검토 또는 교체')+'</summary><p class="help">'+tr('Changes take effect when you save. Editing a stop keeps its pin until you move it.','保存后生效。编辑原标记时，位置保持不变，除非你主动移动。','저장하면 변경 사항이 적용됩니다. 기존 지점의 핀은 직접 옮기기 전까지 그대로예요.')+'</p><div id="editorMediaChoices" class="formgrid"></div><p id="editorMediaStatus" class="help" role="status"></p></details><div id="matchPane"></div>';
  form.prepend(area);
+ $('team').value=String(original?.team||pref('team','1'));
+ if(!$('team').value)$('team').value='1';
+ $('kind').value=original?.kind||'nature';
  const ps=$('photoState'),as=$('audioState'),pv=$('photoPreview'),library=$('mediaLibrary'),choices=$('editorMediaChoices'),mediaStatus=$('editorMediaStatus'),audition=$('editorAudioPlayer'),previewBtn=$('editorPreviewAudio');
  const videoState=$('videoState'),seek=$('frameSeek'),frameTools=$('frameTools'),matchPane=$('matchPane'),pinActions=document.createElement('div');
- pinActions.id='pinActions';ls.after(pinActions);library.open=showLibrary||!!original;
+ pinActions.id='pinActions';ls.after(pinActions);library.open=true;
  library.querySelector('summary').textContent=tr('Pilco library','Pilco 素材库','Pilco 자료실');
  let preview='',listenURL='',listenSeq=0,clip=null,videoBusy=false,seekTimer,frameSeq=0,photoChoices=[],pickPhoto=null;
  let imageGPS=validPoint(original?.imageGPS),soundGPS=validPoint(original?.soundGPS),gpsSource=original?.gpsSource||'photo',pinFixed=!!original;
@@ -1680,7 +1840,7 @@ function openForm(original=null,showLibrary=false){
   }finally{if(seq===pendingAudio){audioBusy=false;refresh();}}
  }
  const saved=workshop.filter(x=>x.id!==original?.id).map(x=>({label:x.title,row:x,read:()=>photoBlob(x),gps:validPoint(x.imageGPS)||(x.placement==='gps'&&x.gpsSource!=='audio'?validPoint(x):null)}));
- photoChoices.push(...saved);
+ photoChoices.push(...saved.filter(p=>p.row.photo||!initialById.has(p.row.id)));
  if(saved.length)selectedMedia(tr('Use photo from another stop','使用其他标记的照片','다른 지점의 사진 사용'),saved,x=>loadPhoto(x,x.read),'image');
  if(saved.length)selectedMedia(tr('Use audio from another stop','使用其他标记的声音','다른 지점의 소리 사용'),saved,x=>loadSound(x.label,()=>audioBlob(x.row),x),'sound');
  previewBtn.onclick=async()=>{
@@ -1787,12 +1947,17 @@ function openForm(original=null,showLibrary=false){
     const f=await pilcoFetch(x.src,abort.signal,LIMIT_AUDIO),ext=x.src.split('.').at(-1).toLowerCase();
     return new Blob([f],{type:({mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',webm:'audio/webm'})[ext]});
    },x),'sound');
+   const inherited=initialById.get(original?.id);
+   if(inherited){
+    if(!photo&&!pendingPhoto){pickPhoto=m.photos.find(x=>x.src===inherited.imagePath);if(pickPhoto)resetSelect('image',pickPhoto);}
+    if(!audio&&!pendingAudio){const paired=m.audio.find(x=>x.src===inherited.soundPath);if(paired)resetSelect('sound',paired);}
+   }
    refresh();mediaStatus.textContent=m.photos.length||m.audio.length?tr('Pick a photo and a sound independently.','分别选择照片和声音。','사진과 소리를 따로 선택하세요.'):tr('The Pilco library does not have photos or sounds yet.','Pilco 素材库暂时没有照片或声音。','Pilco 자료에 아직 사진이나 소리가 없어요.');
   }).catch(()=>{if(!abort.signal.aborted)mediaStatus.textContent=tr('The Pilco library could not open. Reopen this editor to retry.','无法打开 Pilco 素材库，请重新打开编辑器再试。','Pilco 자료를 열지 못했어요. 편집기를 다시 열어 주세요.');});
  }
  $('cancel').onclick=closeDialog;if($('remove'))$('remove').onclick=async()=>{
   if(!confirm(tr('Remove this recording and its field notes from the collection?','从收藏中移除此录音和观察笔记吗？')))return;
-  try{await storeRows([],{remove:original});closeDialog();setMode('work');}catch(e){$('formErr').textContent=e.message;}
+  try{await storeRows([],{remove:original});forgetMedia(original.id);closeDialog();setMode('work');}catch(e){$('formErr').textContent=e.message;}
  };
  form.onsubmit=async e=>{
   e.preventDefault();if(!loc){$('formErr').textContent=tr('Place the recording on the map before saving.','保存前请先在地图上标出位置。');$('locator').focus();return;}
@@ -1801,7 +1966,7 @@ function openForm(original=null,showLibrary=false){
   if(!original&&(!photo||!audio)){$('formErr').textContent=tr('Choose both a photo and a sound before saving.','请先选择照片和声音，再保存。','사진과 소리를 모두 선택한 뒤 저장하세요.');return;}
   stopPreview();startDialog();sv.disabled=true;$('formErr').textContent='';
   const r={id:original?.id||uid(),created:original?.created||Date.now(),version:original?.version||0,title,kind:$('kind').value,team:Number($('team').value),saw:$('saw').value.trim(),heard:$('heard').value.trim(),together:$('together').value.trim(),...loc,placement,gpsSource,imageGPS,soundGPS,imageOrigin,soundOrigin,duration,audio,photo};
-  try{await storeRows([r]);loading.delete(r.id);sounds.delete(r.id);waveforms.delete(r.id);if(urls.has(r.id)){URL.revokeObjectURL(urls.get(r.id));urls.delete(r.id);}setPref('team',r.team);closeDialog();view='atlas';setMode('work');choose(r.id);toast(tr('Recording saved.','录音已保存。'));}
+  try{await storeRows([r]);forgetMedia(r.id);setPref('team',r.team);closeDialog();view='atlas';setMode('work');choose(r.id);toast(tr('Recording saved.','录音已保存。'));}
   catch(err){$('formErr').textContent=err?.message||tr('Unable to save.','无法保存。');sv.disabled=false;}
  };
 }
@@ -1911,7 +2076,7 @@ const sculpture = (() => {
  const replaySources=(take)=>records().filter(r=>take?.sources?take.sources.includes(r.id):found.has(r.id));
  function restore(d,c='work'){if(c===mode)stop();states.set(c,clean(d));save(c);if(c===mode){sig='';render();}}
  let tool='carve',host,stone,glass,photos,hint,bar,foot,help,mask,ink,slab,stamp,expanded,expandButton,mapColumn,mapPosition;
- let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false,binaural=false,restHeading=0;
+ let w=0,h=0,dpr=1,sig='',uiSig='',collection,cur=null,touch=null,run=null,band=null,raf=0,repeat=false,restHeading=0;
  const chisel='<svg class="sc-chisel" aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h15l8-4M7 17l3-5 12-10 3 3-12 10zM9 13l3 3m6-11 3 3m2 3 3 1m-3 1 2 2"/></svg>';
  function install(){
   host=$('mainMap').parentElement;const add=(tag,cl)=>Object.assign(document.createElement(tag),{className:cl});
@@ -1919,7 +2084,7 @@ const sculpture = (() => {
   mapColumn=host.closest('.mapcol');
   const output=add('div','sc-output');output.hidden=true;output.setAttribute('role','group');
   output.innerHTML='<button type="button" data-output="stereo" aria-pressed="true"></button><button type="button" data-output="binaural" aria-pressed="false"></button>';bar.append(output);
-  output.onclick=e=>{const b=e.target.closest('[data-output]');if(b&&tool==='perform'&&!touch&&!run){binaural=b.dataset.output==='binaural';ui();draw();}};
+  output.onclick=e=>{const b=e.target.closest('[data-output]');if(b&&tool==='perform'&&!touch&&!run){listenAs(b.dataset.output==='binaural');ui();draw();}};
   expanded=add('dialog','sc-expanded');expanded.id='scExpanded';document.body.append(expanded);
   expandButton=add('button','sc-expand');expandButton.type='button';expandButton.setAttribute('aria-haspopup','dialog');expandButton.setAttribute('aria-controls',expanded.id);bar.append(expandButton);
   expandButton.onclick=()=>{if(expanded.open){expanded.close();restoreMap();}else if(tool==='perform'&&!mapPosition){mapPosition=document.createComment('Performance map');mapColumn.before(mapPosition);expanded.append(mapColumn);expanded.showModal();syncExpand();drawMap();expandButton.focus({preventScroll:true});}};
@@ -2058,7 +2223,7 @@ const sculpture = (() => {
    const headphones=choice.dataset.output==='binaural';
    choice.disabled=!!touch||!!run;
    choice.setAttribute('aria-pressed',String(headphones===binaural));
-   choice.textContent=headphones?tr('First Person Audio (headphones)','第一人称音频（耳机）'):tr('Stereo','立体声');
+   choice.textContent=headphones?tr('Binaural (headphones)','双耳音频（耳机）','바이노럴 (헤드폰)'):tr('Stereo','立体声');
    choice.title=headphones?tr('Use headphones to hear sounds in front and behind you.','佩戴耳机聆听前后方的声音。'):tr('Left and right audio for speakers or headphones.','适用于扬声器或耳机的左右声道。');
   }
   const forget=button('forget');forget.textContent=tr('Delete take','删除本次演奏');forget.hidden=tool!=='perform'||!picked;forget.disabled=!!touch||!!run;
@@ -2123,17 +2288,12 @@ const sculpture = (() => {
   if(Math.hypot(east,north)<1.75)return;
   group.heading=Math.atan2(east,north);group.headingFrom={lon:p.lon,lat:p.lat};
  }
- function hrtfPanner(c){
-  const pan=c.createPanner();
-  pan.panningModel='HRTF';pan.rolloffFactor=0;
-  if(pan.panningModel!=='HRTF'||(!pan.positionX&&typeof pan.setPosition!=='function'))throw Error('HRTF unavailable');
-  return pan;
- }
- function positionVoice(v,p,group){
-  const c=group.c;
+ const hrtfPanner=headPanner;
+ function positionVoice(v,p,group,when=group.c.currentTime){
+  
   const dx=(v.r.lon-p.lon)*cos*met,dy=(v.r.lat-p.lat)*met,reach=150;
   const dist=Math.hypot(dx,dy),u=clamp(1-dist/reach,0,1);
-  const gain=group.muted.has(v.r.id)?0:.78*u*u*(3-2*u);v.gain.gain.setTargetAtTime(gain,c.currentTime,.037);
+  const gain=group.muted.has(v.r.id)?0:.78*u*u*(3-2*u);v.gain.gain.setTargetAtTime(gain,when,.037);
   if(v.spatial){
    const sn=Math.sin(group.heading),cs=Math.cos(group.heading);
    const x=dx*cs-dy*sn,z=-(dx*sn+dy*cs);
@@ -2141,13 +2301,13 @@ const sculpture = (() => {
    const safeZ=x*x+z*z<.0001?-.01:z;
    if(v.pan.positionX){
     for(const [param,value] of [[v.pan.positionX,x],[v.pan.positionZ,safeZ]]){
-     if(v.placed)param.setTargetAtTime(value,c.currentTime,.038);else param.setValueAtTime(value,c.currentTime);
+     if(v.placed)param.setTargetAtTime(value,when,.038);else param.setValueAtTime(value,when);
     }
    }else v.pan.setPosition(x,0,safeZ);
    v.placed=true;return;
   }
   const balance=clamp(dx/Math.max(35,dist),-1,1);
-  if(v.pan.pan)v.pan.pan.setTargetAtTime(balance,c.currentTime,.045);
+  if(v.pan.pan)v.pan.pan.setTargetAtTime(balance,when,.045);
   else v.pan.setPosition(balance,0,Math.sqrt(Math.max(0,1-balance*balance)));
  }
  function silence(){
@@ -2158,9 +2318,9 @@ const sculpture = (() => {
  }
  function bandStart(fromMix=false){
   silence();stopSolo();if(!fromMix){stopMix();if(typeof updateDeck==='function')updateDeck();}
-  const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),epoch:c.currentTime+.06,spatial:!fromMix&&tool==='perform'&&binaural,heading:0,headingFrom:null,muted:new Set(),livePerform:false};
+  const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),epoch:c.currentTime+.06,spatial:(fromMix||tool==='perform')&&binaural,heading:0,headingFrom:null,muted:new Set(),livePerform:false};
   if(g.spatial){
-   try{g.sparePanner=hrtfPanner(c);}catch{g.spatial=false;binaural=false;ui();toast(tr('Binaural audio is unavailable in this browser. Using stereo.','此浏览器不支持双耳空间声，已切换到立体声。'));}
+   try{g.sparePanner=hrtfPanner(c);}catch{g.spatial=false;listenAs(false);ui();toast(tr('Binaural audio is unavailable in this browser. Using stereo.','此浏览器不支持双耳空间声，已切换到立体声。'));}
   }
   g.master.gain.value=.8;g.master.connect(g.comp);g.comp.connect(c.destination);band=g;
   g.ready=c.resume().catch(()=>{if(band===g){stop();toast(tr('Tap again to enable sound.','请再次轻点以开启声音。'));}});return g;
@@ -2281,6 +2441,42 @@ const sculpture = (() => {
    };tick();
   }catch{if(run===job){stop();toast(tr('Unable to play this route. Check the recordings and try again.','无法回放此路线，请检查录音后重试。'));}}
  }
+ // Schedule the same listener path, fades, loop phases and recorded mutes used
+ // by replay. Short chunks with a warm-up avoid a 30-minute float buffer.
+ async function routeWave(t,rows,spatial,progress){
+  const chosen=t.sources?rows.filter(r=>t.sources.includes(r.id)):rows;
+  if(!chosen.length||(t.sources&&chosen.length!==t.sources.length))throw Error('missing');
+  const voices=await Promise.all(chosen.map(async r=>({r,buf:seamless(await getBuffer(r))})));
+  const seconds=Math.max(.2,t.path.at(-1).t),n=Math.ceil((seconds+.12)*renderRate),parts=[];
+  const stride=renderRate*20,dt=1/40;
+  for(let start=0;start<n;start+=stride){
+   const end=Math.min(start+stride,n),skip=Math.min(start,renderRate),origin=(start-skip)/renderRate;
+   const c=renderContext(end-start+skip),comp=c.createDynamicsCompressor(),master=c.createGain();
+   master.gain.value=.8;master.connect(comp);comp.connect(c.destination);
+   const group={c,spatial,heading:0,headingFrom:null,initialMutes:t.initialMutes||[],soundEvents:t.soundEvents||[]};
+   stepMutes(group,origin,true);
+   if(spatial){
+    faceMovement(group,t.path[0],true);
+    for(let i=1;i*dt<origin;i++)faceMovement(group,pathPoint(t.path,i*dt));
+   }
+   const tracks=voices.map(({r,buf})=>{
+    const src=c.createBufferSource(),pan=spatial?headPanner(c):c.createStereoPanner(),gain=c.createGain();
+    if(spatial&&!pan.positionX)throw Error('HRTF automation unavailable');
+    src.buffer=buf;src.loop=true;gain.gain.value=0;
+    src.connect(gain);gain.connect(pan);pan.connect(master);src.start(0,origin%buf.duration);
+    return {r,gain,pan,spatial,placed:false};
+   });
+   const finish=Math.min(seconds,end/renderRate);
+   for(let i=0;origin+i*dt<finish;i++){
+    const time=i*dt,tick=origin+time,point=pathPoint(t.path,tick);
+    faceMovement(group,point);stepMutes(group,tick,false);
+    for(const voice of tracks)positionVoice(voice,point,group,time);
+   }
+   if(seconds<=end/renderRate)master.gain.setTargetAtTime(0,Math.max(0,seconds-origin),.014);
+   parts.push(wavPart(await c.startRendering(),skip));progress(end/n);
+  }
+  return stereoFile(parts);
+ }
  function act(a){
   if(a==='play'){if(run)stop();else play();return;}
   if(a==='loop'){repeat=!repeat;ui();return;}
@@ -2294,7 +2490,7 @@ const sculpture = (() => {
   showDialog(tr('Start a fresh stone?','重新雕刻？'),'<p>'+tr('Clear this collection’s carving and scratch route? Saved takes, recordings and notes stay.','清除雕刻痕迹和试演路线？已保存的演奏、录音和笔记都会保留。')+'</p><div class="actionrow"><button id="scResetYes" class="primary">'+tr('Start fresh','重新开始')+'</button><button id="scResetNo" class="secondary">'+tr('Cancel','取消')+'</button></div>');
   $('scResetYes').onclick=()=>{closeDialog();tool='carve';cur=null;restore({...fresh(),takes:session().takes,chosen:session().chosen,nextTake:session().nextTake},mode);};$('scResetNo').onclick=closeDialog;
  }
- return {render,stop,merge,toggleSound,isCapturing:()=>!!touch,keyboardTake:()=>touch?.id==='key',export:c=>clean(session(c)),takes:()=>session().takes,traceThumbnail,isPlaying:()=>!!run,playFromMix:id=>play(id,true)};
+ return {render,stop,merge,routeWave,toggleSound,isCapturing:()=>!!touch,keyboardTake:()=>touch?.id==='key',export:c=>clean(session(c)),takes:()=>session().takes,traceThumbnail,isPlaying:()=>!!run,playFromMix:id=>play(id,true)};
 })();
 function sculptureRender(){sculpture.render();}
 function stopPerformance(){sculpture.stop();}
@@ -2307,13 +2503,14 @@ function files(){
  showDialog(tr('Workshop files','工作坊文件'),'<div class="formgrid"><div><h3>'+tr('Your Pilco collection','你的 Pilco 收藏','나의 Pilco 모음')+'</h3><p class="help">'+tr('Everyone can use the Pilco library. Your additions, notes and paths stay in this browser. Export to keep a copy or move to another device. The file includes original GPS locations when available.','所有人都能使用 Pilco 素材库。你添加的素材、笔记和路径仅保存在此浏览器中。导出可备份或转移到其他设备，文件会保留原始定位信息。','누구나 Pilco 자료를 쓸 수 있어요. 내가 추가한 자료, 메모, 경로는 이 브라우저에만 저장돼요. 백업하거나 다른 기기로 옮기려면 내보내세요. 파일에 원래 GPS 위치도 포함돼요.')+'</p></div><div><h3>'+tr('Back up this collection','备份收藏')+'</h3><p class="help">'+tr('The file includes all workshop photos, sounds, field notes and saved workshop routes and Mix Desk takes from this browser.','该文件包含工作坊的照片、声音、观察笔记和此浏览器中已保存的地图与混音台演奏。')+'</p><button '+(!workshop.length?'disabled':'')+' id="export" class="secondary">'+tr('Download workshop file','下载工作坊文件')+'</button></div><div><h3>'+tr('Bring in a collection','导入收藏')+'</h3><p class="help">'+tr('New recordings join the current collection. Existing recording IDs are skipped. Included takes join this browser’s collection.','新录音会加入当前收藏。已有录音会被跳过。文件中的演奏会加入此浏览器中的收藏。')+'</p><label class="field">'+tr('Workshop file','工作坊文件')+'<input type="file" id="import" accept=".soundwalk"></label></div><p id="fileStatus" role="status" class="help"></p></div>');
  $('export').onclick=async e=>{const btn=e.currentTarget,st=$('fileStatus');btn.disabled=true;try{
  const pkg=await bundle(workshop,{route:getSculptureState('work'),mix:mixKeys.export('work')});saveBlob(pkg,'Pilco-Jingan-'+new Date().toISOString().slice(0,10)+'.soundwalk');st.textContent=tr('Workshop file ready.','工作坊文件已就绪。');}catch(err){st.textContent=err.message;}finally{btn.disabled=false;}};
- $('import').onchange=async e=>{const input=e.currentTarget,f=input.files[0],st=$('fileStatus');if(!f)return;input.disabled=true;try{const pack=await unpack(f),before=workshop.length;await storeRows(pack.rows,{merge:true});const skipped=(pack.route?setSculptureState(pack.route,'work'):0)+(pack.mix?mixKeys.merge(pack.mix,'work'):0);view='atlas';setMode('work');st.textContent=tr('Recordings added: ','新增录音：')+(workshop.length-before)+(skipped?tr(' · Takes not imported (library full): ',' · 演奏记录已满，未导入：')+skipped:'');}catch(err){st.textContent=err.message;}finally{input.disabled=false;input.value='';}};
+ $('import').onchange=async e=>{const input=e.currentTarget,f=input.files[0],st=$('fileStatus');if(!f)return;input.disabled=true;try{const pack=await unpack(f),before=workshop.length;await storeRows(pack.rows,{merge:true});for(const row of pack.rows)forgetMedia(row.id);const skipped=(pack.route?setSculptureState(pack.route,'work'):0)+(pack.mix?mixKeys.merge(pack.mix,'work'):0);view='atlas';setMode('work');st.textContent=tr('Recordings added: ','新增录音：')+(workshop.length-before)+(skipped?tr(' · Takes not imported (library full): ',' · 演奏记录已满，未导入：')+skipped:'');}catch(err){st.textContent=err.message;}finally{input.disabled=false;input.value='';}};
 }
 function guide(){
  startDialog();showDialog(tr('Workshop field guide','工作坊指南'),'<div class="guide">'+
  '<h3>'+tr('Before the walk','出发前')+'</h3><p>'+tr('Give each of the five or six explorers a number. Test one photo and one Voice Memo indoors. On iPhone, allow Camera to use Precise Location. For easy transfer across different browsers, choose Settings → Camera → Formats → Most Compatible (JPEG).','为五六位探索者编号。先在室内试拍一张照片、录一段声音。在 iPhone 中允许相机使用精确位置。如需跨浏览器导入，可在“设置 → 相机 → 格式”中选择“兼容性最佳”（JPEG）。')+'</p>'+
  '<h3>'+tr('At each stop','每到一处')+'</h3><p>'+tr('Stand still and listen. Photograph a texture, a sculpture detail or a path. From the same spot, record 10–20 seconds in Voice Memos. Give the photo and sound a common stop name or number. Ask before recording anyone’s voice.','停下来听一听。拍下某种纹理、雕塑细节或一段小路。在同一位置用“语音备忘录”录制 10 至 20 秒。用同一个地点名称或编号标记照片和录音。录下别人的声音前，先征求同意。')+'</p>'+
  '<h3>'+tr('One clip, one stop','一段视频，一个地点','동영상 하나로 지점 만들기')+'</h3><p>'+tr('Choose Video to import a short clip. Slide to pick a still while the full soundtrack stays intact. Only the still and sound are saved. Keep Location on when sharing. If a Voice Memo contains coordinates, look for photos within 60 m or choose which GPS point to use.','选择短视频，用滑块选一帧并保留完整音轨。仅保存画面和声音。共享时请开启定位。若录音含坐标，可选择 60 米内的照片或指定使用哪一个定位点。','짧은 동영상을 선택하고 슬라이더로 장면을 고르세요. 장면 한 장과 전체 소리만 저장돼요. 공유할 때 위치를 켜세요. 음성 메모에 GPS가 있으면 60m 안의 사진이나 원하는 GPS 위치를 선택하세요.')+'</p>'+
+ '<h3>'+tr('Download a performance','下载演奏','연주 다운로드')+'</h3><p>'+tr('In Mix Desk, select a saved mix or route. Choose Stereo for speakers or Binaural for headphones, replay the take, then download the WAV. For routes, your direction of travel turns the listener. For keyboard mixes, you face north with low notes to the left and high notes to the right.','在混音台中选择混音或路线。音箱选立体声，耳机选双耳音频。回放后即可下载 WAV。路线中听者跟随行进方向转动；键盘混音中听者面向北，低音在左，高音在右。','믹스 데스크에서 저장한 믹스나 경로를 고르세요. 스피커에는 스테레오, 헤드폰에는 바이노럴을 선택한 후 재생하고 WAV를 다운로드하세요. 경로에서는 이동 방향으로 몸을 돌리고, 건반 믹스에서는 북쪽을 보며 왼쪽에서 낮은음, 오른쪽에서 높은음을 들어요.')+'</p>'+
  '<h3>'+tr('Build your Pilco map','创作你的 Pilco 地图','나만의 Pilco 지도 만들기')+'</h3><p>'+tr('Use the shared Pilco library or choose your own files. In Photos, turn on Location under Share → Options. In Voice Memos, share an M4A or save it to Files. Listen while you write your three observations.','使用 Pilco 素材库或选择本地文件。在照片中打开“共享 → 选项 → 位置”。将语音备忘录共享为 M4A 或存储到文件。边听边写下三项观察。','공용 Pilco 자료를 쓰거나 내 파일을 고르세요. 사진 앱의 공유 → 옵션에서 위치를 켜세요. 음성 메모를 M4A로 공유하거나 파일에 저장하세요. 소리를 들으며 세 가지 관찰을 적어 보세요.')+'</p>'+
  '<h3>'+tr('Carve and perform','凿刻与演奏')+'</h3><p>'+tr('Etch away the stone to find a path and its recordings. Perform a route that lets one sound approach and another fade away. Replay the same gesture, then ask a partner to try a different way through the same places. Headphones let all three groups perform at once.','擦去石面，寻找小路和录音点。沿途演奏，让一种声音靠近、另一种声音淡去。重播这条路径，再邀请同伴用不同路线经过相同地点。戴上耳机，三组可以同时演奏。')+'</p></div>');
 }
@@ -2323,8 +2520,8 @@ function about(){
 $('filesBtn').onclick=files;$('guideBtn').onclick=guide;$('aboutBtn').onclick=about;
 async function init(){
  try{db=await openDB();workshop=await readAll();dbOK=true;sortRows();}
- catch{db=null;dbOK=false;}
- mode='work';selected=records()[0]?.id||'';render();
+ catch{db=null;dbOK=false;workshop=startingCollection([]);sortRows();}
+ mode='work';selected=records()[0]?.id||'';render();warmWorkshop();
 }
 new ResizeObserver(()=>{if(view==='atlas'){drawMap();drawWave();}if($('locator'))$('kind')?.onchange?.();}).observe($('mainMap'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSolo();stopMix();stopPerformance();}else render();});
