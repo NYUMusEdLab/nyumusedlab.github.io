@@ -5,142 +5,254 @@
     {
       "id": "photo-01",
       "label": "01  Mushroom cap · 버섯 갓 · 蘑菇伞",
-      "src": "pilco-media/photo-01.jpg"
+      "src": "pilco-media/photo-01.jpg",
+      "gps": {
+        "lat": 31.235455555555557,
+        "lon": 121.45750555555556
+      }
     },
     {
       "id": "photo-02",
       "label": "02  Mirror sculpture · 거울 조각 · 镜面雕塑",
-      "src": "pilco-media/photo-02.jpg"
+      "src": "pilco-media/photo-02.jpg",
+      "gps": {
+        "lat": 31.23551666666667,
+        "lon": 121.45758055555555
+      }
     },
     {
       "id": "photo-03",
       "label": "03  Reflections in the circle · 원 안의 풍경 · 圆中倒影",
-      "src": "pilco-media/photo-03.jpg"
+      "src": "pilco-media/photo-03.jpg",
+      "gps": {
+        "lat": 31.235541666666666,
+        "lon": 121.45763333333333
+      }
     },
     {
       "id": "photo-04",
       "label": "04  Fountain path · 분수 옆 길 · 喷泉小径",
-      "src": "pilco-media/photo-04.jpg"
+      "src": "pilco-media/photo-04.jpg",
+      "gps": {
+        "lat": 31.236072222222223,
+        "lon": 121.45880833333334
+      }
     },
     {
       "id": "photo-05",
       "label": "05  White curves · 하얀 곡선 · 白色曲线",
-      "src": "pilco-media/photo-05.jpg"
+      "src": "pilco-media/photo-05.jpg",
+      "gps": {
+        "lat": 31.236125,
+        "lon": 121.45863333333334
+      }
     },
     {
       "id": "photo-06",
       "label": "06  Resting cows · 쉬고 있는 소들 · 休憩的牛群",
-      "src": "pilco-media/photo-06.jpg"
+      "src": "pilco-media/photo-06.jpg",
+      "gps": {
+        "lat": 31.23623888888889,
+        "lon": 121.45900833333333
+      }
     },
     {
       "id": "photo-07",
       "label": "07  Bird by the water · 물가의 새 · 水边的鸟",
-      "src": "pilco-media/photo-07.jpg"
+      "src": "pilco-media/photo-07.jpg",
+      "gps": {
+        "lat": 31.235511111111112,
+        "lon": 121.45735277777779
+      }
     },
     {
       "id": "photo-08",
       "label": "08  Silver eye · 은빛 눈 · 银色眼睛",
-      "src": "pilco-media/photo-08.jpg"
+      "src": "pilco-media/photo-08.jpg",
+      "gps": {
+        "lat": 31.23548611111111,
+        "lon": 121.45755833333334
+      }
     },
     {
       "id": "photo-09",
       "label": "09  Jets along the path · 길가의 물줄기 · 路边水柱",
-      "src": "pilco-media/photo-09.jpg"
+      "src": "pilco-media/photo-09.jpg",
+      "gps": {
+        "lat": 31.235813888888888,
+        "lon": 121.45803055555555
+      }
     },
     {
       "id": "photo-10",
       "label": "10  Branches and towers · 나뭇가지와 빌딩 · 树枝与高楼",
-      "src": "pilco-media/photo-10.jpg"
+      "src": "pilco-media/photo-10.jpg",
+      "gps": {
+        "lat": 31.235916666666668,
+        "lon": 121.458175
+      }
     },
     {
       "id": "photo-11",
       "label": "11  White sculpture · 하얀 조각 · 白色雕塑",
-      "src": "pilco-media/photo-11.jpg"
+      "src": "pilco-media/photo-11.jpg",
+      "gps": {
+        "lat": 31.23608888888889,
+        "lon": 121.45856388888889
+      }
     },
     {
       "id": "photo-12",
       "label": "12  Spiral slide · 나선형 미끄럼틀 · 螺旋滑梯",
-      "src": "pilco-media/photo-12.jpg"
+      "src": "pilco-media/photo-12.jpg",
+      "gps": {
+        "lat": 31.23603888888889,
+        "lon": 121.45860277777778
+      }
     },
     {
       "id": "photo-13",
       "label": "13  Wet path · 비에 젖은 길 · 雨后小路",
-      "src": "pilco-media/photo-13.jpg"
+      "src": "pilco-media/photo-13.jpg",
+      "gps": {
+        "lat": 31.23651388888889,
+        "lon": 121.45883055555556
+      }
     },
     {
       "id": "photo-14",
       "label": "14  Street outside the park · 공원 밖 거리 · 公园外的街道",
-      "src": "pilco-media/photo-14.jpg"
+      "src": "pilco-media/photo-14.jpg",
+      "gps": {
+        "lat": 31.235208333333333,
+        "lon": 121.45686388888889
+      }
     },
     {
       "id": "photo-15",
       "label": "15  Woven nest · 엮은 둥지 · 编织的巢",
-      "src": "pilco-media/photo-15.jpg"
+      "src": "pilco-media/photo-15.jpg",
+      "gps": {
+        "lat": 31.235475,
+        "lon": 121.45734444444444
+      }
     },
     {
       "id": "photo-16",
       "label": "16  Trees by the street · 가로수 · 街边的树",
-      "src": "pilco-media/photo-16.jpg"
+      "src": "pilco-media/photo-16.jpg",
+      "gps": {
+        "lat": 31.235308333333336,
+        "lon": 121.45736666666667
+      }
     },
     {
       "id": "photo-17",
       "label": "17  Under the mushroom · 버섯 아래 · 蘑菇伞下",
-      "src": "pilco-media/photo-17.jpg"
+      "src": "pilco-media/photo-17.jpg",
+      "gps": {
+        "lat": 31.23543888888889,
+        "lon": 121.45752777777778
+      }
     },
     {
       "id": "photo-18",
       "label": "18  Shoes and puddles · 신발과 물웅덩이 · 鞋与水洼",
-      "src": "pilco-media/photo-18.jpg"
+      "src": "pilco-media/photo-18.jpg",
+      "gps": {
+        "lat": 31.235525000000003,
+        "lon": 121.45759444444445
+      }
     },
     {
       "id": "photo-19",
       "label": "19  Grass up close · 가까이 본 잔디 · 草地特写",
-      "src": "pilco-media/photo-19.jpg"
+      "src": "pilco-media/photo-19.jpg",
+      "gps": {
+        "lat": 31.23583888888889,
+        "lon": 121.45797777777778
+      }
     },
     {
       "id": "photo-20",
       "label": "20  Pencil house · 연필 집 · 铅笔小屋",
-      "src": "pilco-media/photo-20.jpg"
+      "src": "pilco-media/photo-20.jpg",
+      "gps": {
+        "lat": 31.235950000000003,
+        "lon": 121.45845833333334
+      }
     },
     {
       "id": "photo-21",
       "label": "21  Nest in the fountain · 분수 속 둥지 · 喷泉里的巢",
-      "src": "pilco-media/photo-21.jpg"
+      "src": "pilco-media/photo-21.jpg",
+      "gps": {
+        "lat": 31.22098611111111,
+        "lon": 121.44239722222223
+      }
     },
     {
       "id": "photo-22",
       "label": "22  Looking up · 올려다본 나무 · 仰望大树",
-      "src": "pilco-media/photo-22.jpg"
+      "src": "pilco-media/photo-22.jpg",
+      "gps": {
+        "lat": 31.22098611111111,
+        "lon": 121.44239722222223
+      }
     },
     {
       "id": "photo-23",
       "label": "23  Starburst by the fountain · 분수 옆의 별 · 喷泉旁的彩星",
-      "src": "pilco-media/photo-23.jpg"
+      "src": "pilco-media/photo-23.jpg",
+      "gps": {
+        "lat": 31.22098611111111,
+        "lon": 121.44239722222223
+      }
     },
     {
       "id": "photo-24",
       "label": "24  Blue sculpture · 파란 조각 · 蓝色雕塑",
-      "src": "pilco-media/photo-24.jpg"
+      "src": "pilco-media/photo-24.jpg",
+      "gps": {
+        "lat": 31.22098611111111,
+        "lon": 121.44239722222223
+      }
     },
     {
       "id": "photo-25",
       "label": "25  Across the water · 물 건너편 · 水池对面",
-      "src": "pilco-media/photo-25.jpg"
+      "src": "pilco-media/photo-25.jpg",
+      "gps": {
+        "lat": 31.22098611111111,
+        "lon": 121.44239722222223
+      }
     },
     {
       "id": "photo-26",
       "label": "26  Two leaves · 나뭇잎 두 장 · 两片落叶",
-      "src": "pilco-media/photo-26.jpg"
+      "src": "pilco-media/photo-26.jpg",
+      "gps": {
+        "lat": 31.22098611111111,
+        "lon": 121.44239722222223
+      }
     },
     {
       "id": "photo-27",
       "label": "27  A single fountain jet · 물줄기 하나 · 一股喷泉",
-      "src": "pilco-media/photo-27.jpg"
+      "src": "pilco-media/photo-27.jpg",
+      "gps": {
+        "lat": 31.220969444444442,
+        "lon": 121.44303888888889
+      }
     },
     {
       "id": "photo-28",
       "label": "28  Cow on the lawn · 잔디밭의 소 · 草地上的牛",
-      "src": "pilco-media/photo-28.jpg"
+      "src": "pilco-media/photo-28.jpg",
+      "gps": {
+        "lat": 31.220969444444442,
+        "lon": 121.44303888888889
+      }
     }
   ],
   "audio": [
