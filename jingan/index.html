@@ -25,6 +25,18 @@ dialog{border:1px solid #bfc6b9;padding:0;border-radius:10px;background:#fcfbf6;
 .sculpture-help{margin:0;padding:1px 14px 10px;background:#fbfbf4;font:14px/1.4 var(--sans);color:var(--mute)}
 .sc-photos,.sc-stone,.sc-surface{position:absolute;inset:0;width:100%;height:100%}
 .sc-photos,.sc-stone{pointer-events:none}
+.sc-performing .sc-photos{isolation:isolate}
+.sc-performing [data-pin]:not([data-sounding]),.sc-performing .sc-photos img:not([data-sounding]){filter:grayscale(1);opacity:.36}
+.sc-performing .sc-photos img[data-sounding]{z-index:1;width:62px;height:48px;transform:translate(var(--dx),var(--dy));border-color:#fffcee;box-shadow:0 0 0 2px #bb5829,0 3px 9px #18382760}
+.sc-performing [data-pin][data-sounding] path{stroke:#fff9e2;stroke-width:2.7}
+.sc-performing .maplabel{font-variant-numeric:tabular-nums}
+.sc-performing .maplabeldot{background:#a2a79a}
+.sc-performing[data-audible] .maplabeldot{background:#ca5923;box-shadow:0 0 0 3px #d5672224}
+#atlas[data-performing] .sc-sound-row:not([data-sounding]) .record{filter:grayscale(1);color:#61635e}
+#atlas[data-performing] .sc-sound-row:not([data-sounding]) .thumb,#atlas[data-performing] #detail:not([data-sounding]) .spotphoto{filter:grayscale(1);opacity:.53}
+#atlas[data-performing] .sc-sound-row:not([data-sounding]) .sc-sound-toggle[aria-pressed=true]{background:#f9f9f3;border-color:#b4bcad;color:#49554c}
+#atlas[data-performing] .sc-sound-row[data-sounding] .record{background:#fff3d8;box-shadow:inset 3px 0 #c1582a}
+#atlas[data-performing] .sc-sound-row[data-sounding] .sc-sound-toggle[aria-pressed=true]{background:#214d39;color:#fffef6;border-color:#214d39}
 .sc-photos img{position:absolute;width:46px;height:36px;object-fit:cover;border:2px solid #fbf5de;border-radius:3px;box-shadow:0 2px 5px #18231e70;transform:translate(10px,-100%) rotate(3deg)}
 .sc-surface{touch-action:none;cursor:crosshair;outline-offset:-4px!important}
 .sc-starter{position:absolute;pointer-events:none;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;color:#e9e5ce;text-shadow:0 1px 5px #151b15;text-wrap:balance;font:italic 24px/1.2 var(--display);width:min(70%,330px)}
@@ -961,6 +973,7 @@ function drawWave(){
 }
 function animate(){drawWave();if(solo)raf=requestAnimationFrame(animate);}
 function updateDeck(){
+ sculpture.paintActive();
  const r=active();$('deckTitle').textContent=r?titleOf(r):tr('Choose a recording','请选择录音');$('deckMeta').textContent=solo?tr('Now playing','正在播放'):tr('Selected recording','已选录音');
  $('playBtn').disabled=$('seek').disabled=!r;$('playBtn').innerHTML=icon(solo?'pause':'play');$('playBtn').setAttribute('aria-label',solo?tr('Pause','暂停'):tr('Play selected recording','播放所选录音'));
  if(r&&!waveforms.has(r.id))getBuffer(r).then(b=>{if(sounds.get(r.id)!==b)return;waveforms.set(r.id,peaks(b));if(active()?.id===r.id)drawWave();}).catch(()=>{});
@@ -1975,6 +1988,8 @@ $('addBtn').onclick=()=>openForm();
 // WGS84 carving strokes and audio routes use the same projection as the map.
 const sculpture = (() => {
  const TAKE_LIMIT=24, TAKE_POINTS=1800, SOUND_EVENTS=400;
+ const MAX_NEAR=4, RADIUS=60, RELEASE=.012; // metres, seconds
+ let lightKey='',nextAttack=0;
  const fresh=()=>({version:2,all:false,strokes:[],route:[],takes:[],nextTake:1,chosen:null});
  const states=new Map(), found=new Set(),seamBuffers=new WeakMap(), mixMasks=new Map();
  const soundId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{5,90}$/.test(id);
@@ -1988,14 +2003,56 @@ const sculpture = (() => {
    const e=group.soundEvents[group.soundEventIndex++];if(e.muted)group.muted.add(e.id);else group.muted.delete(e.id);
   }
  }
+ // Keep photo offsets separate from the GPS coordinates. Fan overlapping
+ // pictures out around their pins, including near the edges of the viewport.
+ let leaders=[];
+ function placePhotos(active){
+  leaders=[];
+  const cursor=cur&&active.length?frame($('mainMap'),camera).xy(cur.lon,cur.lat):null;
+  const boxes=[],points=active.map(im=>[parseFloat(im.style.left),parseFloat(im.style.top)]);
+  active.forEach((im,i)=>{
+   const [x,y]=points[i];let best=Infinity;
+   for(const [dx,dy] of [[55,-52],[-117,-52],[55,6],[-117,6],[16,-105],[-78,-105],[15,55],[-77,55],[55,-109],[-117,-109],[55,61],[-117,61],[117,-52],[-179,-52],[117,6],[-179,6]]){
+    const l=clamp(x+dx,4,w-66),t=clamp(y+dy,4,h-52);
+    const cost=boxes.filter(([a,b])=>Math.abs(l-a)<68&&Math.abs(t-b)<54).length*1000+
+     points.filter(([a,b])=>a>=l-51&&a<=l+113&&b>=t-51&&b<=t+99).length*100+
+     (cursor&&cursor[0]>l-26&&cursor[0]<l+88&&cursor[1]>t-26&&cursor[1]<t+74?350:0)+
+     (l<174&&t+48>h-56?50:0)+
+     (l<168&&t<51?40:0)+(l+62>w-54&&t<166?40:0);
+    if(cost<best){best=cost;boxes[i]=[l,t];if(!cost)break;}
+   }
+   const [l,t]=boxes[i];
+   leaders.push([x,y,clamp(x,l,l+62),clamp(y,t,t+48)]);
+   im.style.setProperty('--dx',(boxes[i][0]-x)+'px');im.style.setProperty('--dy',(boxes[i][1]-y)+'px');
+  });
+ }
+ function paintActive(force=false){
+  if(!host||view!=='atlas')return;
+  const show=tool==='perform',activeIds=solo?[selected]:[...(band?.lit||[])];
+  const ids=new Set(show?activeIds:[]),key=[show,selected,lang,!!run,...ids,'/',...(run&&band?band.muted:[])].join('|');
+  if(!force&&lightKey===key)return;lightKey=key;
+  host.classList.toggle('sc-performing',show);host.toggleAttribute('data-audible',ids.size>0);
+  for(const pin of host.querySelectorAll('[data-pin]'))pin.toggleAttribute('data-sounding',ids.has(pin.dataset.pin));
+  const lit=[];
+  for(const im of photos.children){
+   const on=ids.has(im.dataset.stop);im.toggleAttribute('data-sounding',on);
+   if(on&&!im.hidden&&parseFloat(im.style.left)>=0&&parseFloat(im.style.left)<=w&&parseFloat(im.style.top)>=0&&parseFloat(im.style.top)<=h)lit.push(im);
+  }
+  placePhotos(lit);
+  for(const b of $('list').querySelectorAll('[data-sound]'))b.parentElement.toggleAttribute('data-sounding',ids.has(b.dataset.sound));
+  $('detail').toggleAttribute('data-sounding',ids.has(selected));
+  if(show)host.querySelector('.maplabel span:last-child').textContent=ids.size+' / '+MAX_NEAR+' '+tr('playing','播放中','재생 중')+' · '+RADIUS+' m';
+  refreshSoundControls();if(show&&!band&&!force)draw();
+ }
  function refreshSoundControls(){
   if(!host)return;
   const list=$('list'), show=tool==='perform'&&view==='atlas', rs=new Map(records().map(r=>[r.id,r]));
   for(const b of list.querySelectorAll('[data-sound]')){
    b.hidden=!show;if(!show)continue;
    const id=b.dataset.sound,r=rs.get(id);if(!r)continue;
-   const on=!liveMutes().has(id);
-   b.textContent=on?tr('On','开'):tr('Off','关');
+   const on=!(run&&band?band.muted:liveMutes()).has(id);
+   const playing=b.parentElement.hasAttribute('data-sounding');
+   b.textContent=!on?tr('Off','关'):playing?tr('Live','播放中','재생 중'):tr('On','开');
    b.setAttribute('aria-label',tr('Include '+titleOf(r)+' in performance','演奏时加入'+titleOf(r),'연주에 '+titleOf(r)+' 넣기'));
    b.setAttribute('aria-pressed',String(on));b.disabled=!!run;
    b.title=run?tr('This replay uses the mix saved with the take.','回放使用演奏时保存的混音。'):tr('Include or mute this recording in Perform.','在演奏中开启这段录音或将其静音。');
@@ -2011,7 +2068,7 @@ const sculpture = (() => {
   if(muted)set.add(id);else set.delete(id);
   setPref('perform-muted-'+mode,JSON.stringify([...set]));
   if(band?.livePerform){if(muted)band.muted.add(id);else band.muted.delete(id);
-   const v=band.voices.get(id);if(v&&cur)positionVoice(v,cur,band);
+   if(cur)updateNearby(band,cur);
   }
   refreshSoundControls();
  }
@@ -2180,7 +2237,7 @@ const sculpture = (() => {
  }
  function thumbs(f){
   const rs=records().filter(r=>picture(r));const ids=rs.map(r=>r.id+picture(r)).join('|');
-  if(photos.dataset.key!==ids){photos.replaceChildren();photos.dataset.key=ids;for(const r of rs){const im=document.createElement('img');im.alt='';im.src=picture(r);im.onerror=()=>im.hidden=true;photos.append(im);}}
+  if(photos.dataset.key!==ids){photos.replaceChildren();photos.dataset.key=ids;for(const r of rs){const im=document.createElement('img');im.alt='';im.dataset.stop=r.id;im.src=picture(r);im.onerror=()=>im.hidden=true;photos.append(im);}}
   rs.forEach((r,i)=>{const [x,y]=f.xy(r.lon,r.lat);photos.children[i].style.left=x+'px';photos.children[i].style.top=y+'px';});
  }
  function traceThumbnail(path){
@@ -2208,7 +2265,7 @@ const sculpture = (() => {
   if(!host)return;const s=session(),rs=records(),n=found.size,full=tool==='map';
   const signature=[lang,tool,mapMoving,!!touch,!!run,repeat,binaural,n,rs.length,s.all,!!s.strokes.length,s.route.length>1,s.takes.length,s.chosen,s.nextTake,replaySources(takeOf(s)).length].join();
   $('atlas').toggleAttribute('data-performing',tool==='perform');
-  if(uiSig===signature)return;uiSig=signature;syncExpand();syncMoveMap();refreshSoundControls();
+  if(uiSig===signature)return;uiSig=signature;syncExpand();syncMoveMap();
   $('scTitle').textContent=tr('Sound sculpture','声音雕塑');bar.querySelector('[role=group]').setAttribute('aria-label',tr('Map interaction','地图互动方式'));
   const labels={map:tr('Map','地图'),carve:tr('Carve','雕刻'),perform:tr('Perform','演奏')};
   for(const b of bar.querySelectorAll('[data-tool]')){b.textContent=labels[b.dataset.tool];b.setAttribute('aria-pressed',String(tool===b.dataset.tool));}
@@ -2231,14 +2288,14 @@ const sculpture = (() => {
   foot.querySelector('.sc-meta').textContent=tool==='perform'&&touch?tr('Capturing take…','正在记录演奏…'):tool==='perform'&&picked?tr(s.takes.length+' saved on this browser','此浏览器已保存 '+s.takes.length+' 次演奏','이 브라우저에 연주 '+s.takes.length+'개 저장됨'):tr(n+' of '+rs.length+' sounds uncovered','已发现 '+n+' / '+rs.length+' 个声音',rs.length+'개 중 '+n+'개 소리 발견');
   hint.innerHTML=chisel+esc(tr('Scratch the stone to uncover the park','轻划石面，揭开公园地图'));
   hint.hidden=full||tool!=='carve'||s.all||s.strokes.length>0;foot.hidden=help.hidden=full;
-  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Tap or drag to play nearby sounds. Each performance is saved automatically on this browser. Select a drawing in the tray, then press Replay. With a keyboard, arrows move and Space starts or ends a take.','轻点或拖动即可演奏附近的声音。每次演奏都会自动保存在此浏览器中，可从托盘选择轨迹并回放。使用键盘时，方向键移动，空格键开始或结束。');
-  if(tool==='perform')help.textContent+=' '+tr('Choose Move map to pan without drawing; Fit all stops returns to the overview.','选择“移动地图”可平移而不绘制；选择“显示全部录音点”可返回总览。','지도 이동을 선택하면 그리지 않고 지도를 옮길 수 있어요. 모든 녹음 지점 맞추기를 누르면 전체 보기로 돌아갑니다.');
+  help.textContent=tool==='carve'?tr('Rub near a chisel mark to uncover a sound. Keyboard: arrows move, Space begins or finishes a stroke.','在刻痕附近擦拭石面，发现声音。方向键移动，空格键开始或结束雕刻。'):tr('Drag to play the four closest sounds within 60 m. Move closer to a pin to turn it up. Each take saves here automatically. Space starts or stops a take, and arrow keys move the pointer.','拖动即可演奏 60 米内最近的四个声音。越靠近标记，声音越响。每次演奏会自动保存在本机。空格键开始或结束，方向键移动。','드래그하면 60m 안에서 가장 가까운 소리가 최대 4개까지 들려요. 핀에 가까워질수록 소리가 커져요. 연주는 이 기기에 자동 저장돼요. 스페이스바로 시작하거나 멈추고 방향키로 움직여 보세요.');
   if(tool==='perform'&&binaural)help.textContent+=' '+tr('Use headphones. The arrow shows where you’re facing. You start facing north, then turn as you move.','请戴耳机。箭头指示面朝的方向。起初面向北方，移动时随方向转动。');
   glass.setAttribute('aria-label',labels[tool]+' · '+tr('Sculpture surface','雕塑表面'));
   for(const el of [stone,glass,photos])el.hidden=full;
   const map=$('mainMap');map.tabIndex=full?0:-1;map.inert=!full;if(full)map.removeAttribute('aria-hidden');else map.setAttribute('aria-hidden','true');
   host.classList.toggle('sc-active',!full);host.classList.toggle('sc-covered',!full&&tool!=='perform'&&!s.all);
   host.querySelector('.maplabel span:last-child').textContent=full?tr('Park map','园区地图'):tool==='carve'?tr('Carving surface','雕刻表面'):tr('Performance surface','演奏表面');
+  paintActive(true);
  }
  function render(){
   if(view!=='atlas')return;if(!host)install();if(!resize())return;
@@ -2254,9 +2311,15 @@ const sculpture = (() => {
    route.forEach((p,i)=>{const [x,y]=f.xy(p.lon,p.lat);if(i)ink.lineTo(x,y);else ink.moveTo(x,y);});
    ink.strokeStyle='rgba(29,48,34,.73)';ink.lineWidth=4;ink.stroke();ink.strokeStyle='#eeb779';ink.lineWidth=2;ink.setLineDash([3,5]);ink.stroke();ink.restore();
   }
+  if(tool==='perform'&&leaders.length){
+   ink.save();ink.beginPath();
+   for(const [x,y,l,t] of leaders){ink.moveTo(x,y);ink.lineTo(l,t);}
+   ink.strokeStyle='#fffcecce';ink.lineWidth=3;ink.stroke();ink.strokeStyle='#985125';ink.lineWidth=1.25;ink.stroke();ink.restore();
+  }
   if(!cur)return;const [x,y]=f.xy(cur.lon,cur.lat);ink.save();ink.beginPath();
   if(tool==='carve'){ink.arc(x,y,touch?.radius?touch.radius*f.k/met:30,0,2*Math.PI);ink.strokeStyle='#fff6df';ink.lineWidth=1.5;ink.setLineDash([4,5]);ink.stroke();}
-  else{const rad=clamp(120*f.k/met,22,135),g=ink.createRadialGradient(x,y,1,x,y,rad);g.addColorStop(0,'rgba(254,186,100,.22)');g.addColorStop(1,'rgba(254,186,100,0)');ink.fillStyle=g;ink.arc(x,y,rad,0,2*Math.PI);ink.fill();
+  else{const rad=RADIUS*f.k/met,g=ink.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,'rgba(254,186,100,.22)');g.addColorStop(1,'rgba(254,186,100,0)');ink.fillStyle=g;ink.arc(x,y,rad,0,2*Math.PI);ink.fill();
+   ink.save();ink.lineWidth=1.6;ink.setLineDash([5,4]);ink.strokeStyle='#a64b24';ink.stroke();ink.restore();
    ink.beginPath();ink.arc(x,y,7,0,2*Math.PI);ink.fillStyle='#d56b36';ink.strokeStyle='#fffbe8';ink.lineWidth=2;ink.fill();ink.stroke();
    if(tool==='perform'&&binaural){
     // The map is north-up, so its canvas rotation matches the audio heading.
@@ -2289,11 +2352,20 @@ const sculpture = (() => {
   group.heading=Math.atan2(east,north);group.headingFrom={lon:p.lon,lat:p.lat};
  }
  const hrtfPanner=headPanner;
- function positionVoice(v,p,group,when=group.c.currentTime){
-  
-  const dx=(v.r.lon-p.lon)*cos*met,dy=(v.r.lat-p.lat)*met,reach=150;
-  const dist=Math.hypot(dx,dy),u=clamp(1-dist/reach,0,1);
-  const gain=group.muted.has(v.r.id)?0:.78*u*u*(3-2*u);v.gain.gain.setTargetAtTime(gain,when,.037);
+ function distance(r,p){return Math.hypot((r.lon-p.lon)*cos*met,(r.lat-p.lat)*met);}
+ function proximity(d){return Math.max(0,1-d/RADIUS);}
+ function nearestStops(group,p){
+  if(group.carving)return group.rows.filter(r=>!group.failed.has(r.id));
+  return group.rows.filter(r=>!group.muted.has(r.id)&&!group.failed.has(r.id))
+   .map(r=>({r,d:distance(r,p)})).filter(item=>item.d<RADIUS)
+   .sort((a,b)=>a.d-b.d||a.r.id.localeCompare(b.r.id)).slice(0,MAX_NEAR).map(item=>item.r);
+ }
+ function positionVoice(v,p,group,when){
+  const dx=(v.r.lon-p.lon)*cos*met,dy=(v.r.lat-p.lat)*met,dist=Math.hypot(dx,dy);
+  const u=clamp(1-dist/150,0,1);
+  // Perform has a linear amplitude falloff. Carving keeps its wider discovery fade.
+  const level=group.carving?u*u*(3-2*u):proximity(dist);
+  v.gain.gain.setTargetAtTime(.78*level,when,.037);
   if(v.spatial){
    const sn=Math.sin(group.heading),cs=Math.cos(group.heading);
    const x=dx*cs-dy*sn,z=-(dx*sn+dy*cs);
@@ -2311,40 +2383,86 @@ const sculpture = (() => {
   else v.pan.setPosition(balance,0,Math.sqrt(Math.max(0,1-balance*balance)));
  }
  function silence(){
-  const group=band;if(!group)return;if(group.spatial)restHeading=group.heading;band=null;const c=group.c;
-  group.master.gain.cancelScheduledValues(c.currentTime);group.master.gain.setTargetAtTime(0,c.currentTime,.014);
-  for(const v of group.voices.values()){try{v.src.stop(c.currentTime+.09);}catch{}}
-  setTimeout(()=>{for(const v of group.voices.values()){v.src.disconnect();v.pan.disconnect();v.gain.disconnect();}group.master.disconnect();group.comp.disconnect();},160);
+  const group=band;if(!group)return;if(group.spatial)restHeading=group.heading;band=null;
+  const now=group.c.currentTime;nextAttack=now+RELEASE;
+  for(const v of group.voices.values())retire(v,now);
+  setTimeout(()=>{group.master.disconnect();group.comp.disconnect();},160);
+  paintActive();
  }
  function bandStart(fromMix=false){
   silence();stopSolo();if(!fromMix){stopMix();if(typeof updateDeck==='function')updateDeck();}
-  const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),epoch:c.currentTime+.06,spatial:(fromMix||tool==='perform')&&binaural,heading:0,headingFrom:null,muted:new Set(),livePerform:false};
+  const c=context(),g={c,master:c.createGain(),comp:c.createDynamicsCompressor(),pending:new Map(),voices:new Map(),buffers:new Map(),failed:new Set(),lit:[],rows:[],epoch:Math.max(c.currentTime+.012,nextAttack),carving:!fromMix&&tool==='carve',spatial:(fromMix||tool==='perform')&&binaural,heading:0,headingFrom:null,muted:new Set(),livePerform:false};
   if(g.spatial){
    try{g.sparePanner=hrtfPanner(c);}catch{g.spatial=false;listenAs(false);ui();toast(tr('Binaural audio is unavailable in this browser. Using stereo.','此浏览器不支持双耳空间声，已切换到立体声。'));}
   }
   g.master.gain.value=.8;g.master.connect(g.comp);g.comp.connect(c.destination);band=g;
   g.ready=c.resume().catch(()=>{if(band===g){stop();toast(tr('Tap again to enable sound.','请再次轻点以开启声音。'));}});return g;
  }
- function addVoice(group,r){
+ function prepare(group,r){
   if(group.pending.has(r.id))return group.pending.get(r.id);
-  const p=(async()=>{
+  const task=(async()=>{
    try{
     const [raw]=await Promise.all([getBuffer(r),group.ready]);if(band!==group)return false;
-    const c=group.c,b=seamless(raw),src=c.createBufferSource(),gain=c.createGain();
-    let spatial=group.spatial,pan;
-    if(spatial)try{pan=group.sparePanner||hrtfPanner(c);group.sparePanner=null;}catch{spatial=false;}
-    if(!pan){pan=c.createStereoPanner?c.createStereoPanner():c.createPanner();if(!pan.pan){pan.panningModel='equalpower';pan.rolloffFactor=0;}}
-    src.buffer=b;src.loop=true;gain.gain.value=0;src.connect(gain);gain.connect(pan);pan.connect(group.master);
-    const v={r,src,gain,pan,spatial,placed:false};group.voices.set(r.id,v);if(cur)positionVoice(v,cur,group);
-    const start=Math.max(c.currentTime+.012,group.epoch);src.start(start,Math.max(0,start-group.epoch)%b.duration);
-    return true;
-   }catch{return false;}
-  })();group.pending.set(r.id,p);return p;
+    group.buffers.set(r.id,seamless(raw));return true;
+   }catch{group.failed.add(r.id);return false;}
+  })();group.pending.set(r.id,task);return task;
+ }
+ function enter(group,r,when){
+  const c=group.c,b=group.buffers.get(r.id),src=c.createBufferSource(),gain=c.createGain(),gate=c.createGain();
+  let spatial=group.spatial,pan;
+  if(spatial){
+   pan=group.sparePanner||hrtfPanner(c);group.sparePanner=null;
+   if(group.offline&&!pan.positionX)throw Error('HRTF automation unavailable');
+  }else{
+   pan=c.createStereoPanner?c.createStereoPanner():c.createPanner();
+   if(!pan.pan){pan.panningModel='equalpower';pan.rolloffFactor=0;}
+  }
+  src.buffer=b;src.loop=true;gain.gain.value=0;
+  src.connect(gain);gain.connect(pan);pan.connect(gate);gate.connect(group.master);
+  src.onended=()=>{src.disconnect();gain.disconnect();pan.disconnect();gate.disconnect();};
+  // Re-enter the same point in the loop as if it had run since the start of the take.
+  src.start(when,Math.max(0,when-group.epoch)%b.duration);
+  const v={r,src,gain,pan,gate,spatial,placed:false,start:when};
+  group.voices.set(r.id,v);return v;
+ }
+ function retire(v,when){
+  v.gate.gain.setValueAtTime(1,when);v.gate.gain.linearRampToValueAtTime(0,when+RELEASE);
+  v.src.stop(when+RELEASE);
+ }
+ function updateNearby(group,p,now=group.c.currentTime){
+  const near=nearestStops(group,p),keep=new Set(near.map(r=>r.id));
+  let changed=false;
+  for(const [id,v] of group.voices)if(!keep.has(id)){
+   retire(v,now);group.voices.delete(id);changed=true;
+   // New voices wait for outgoing ones to stop, even on very fast pointer moves.
+   group.freeAt=now+RELEASE;
+  }
+  const when=Math.max(now,group.epoch,group.freeAt||0);
+  for(const r of near){
+   if(!group.buffers.has(r.id)){
+    if(!group.pending.has(r.id))prepare(group,r).then(()=>{
+     if(band===group&&cur)updateNearby(group,cur);
+    });
+    continue;
+   }
+   let v=group.voices.get(r.id);
+   if(!v){v=enter(group,r,when);changed=true;}
+   positionVoice(v,p,group,Math.max(now,v.start));
+  }
+  if(!group.offline&&!group.carving&&view==='atlas'){
+   if(changed){
+    const lit=[...group.voices.keys()];
+    group.nextLit=lit;
+    const show=()=>{if(band!==group||group.nextLit!==lit)return;if(group.c.currentTime<when){requestAnimationFrame(show);return;}
+     group.lit=lit;paintActive();if(!run)draw();
+    };show();
+   }
+   if(run)paintActive();
+  }
  }
  function syncVoices(){if(!band||!cur)return;
   faceMovement(band,cur);
-  for(const r of records())if(found.has(r.id))addVoice(band,r);
-  for(const v of band.voices.values())positionVoice(v,cur,band);
+  band.rows=records().filter(r=>found.has(r.id));updateNearby(band,cur);
  }
  function capture(p,force=false){
   const g=touch;if(!g||!ok(p))return;cur=point(p);
@@ -2425,10 +2543,10 @@ const sculpture = (() => {
    const group=bandStart(fromMix);
    group.initialMutes=take?.initialMutes||[];group.soundEvents=take?.soundEvents||[];
    stepMutes(group,0,true);
-   const flags=await Promise.all(sources.map(r=>addVoice(group,r)));
+   group.rows=sources;const flags=await Promise.all(sources.map(r=>prepare(group,r)));
    if(run!==job||band!==group)return;
    if(!flags.some(Boolean))throw Error();
-   const start=group.c.currentTime,length=Math.max(.2,path.at(-1).t);let previousT=0;
+   const start=group.epoch=Math.max(group.c.currentTime,group.epoch),length=Math.max(.2,path.at(-1).t);let previousT=0;
    faceMovement(group,path[0],true);
    const tick=()=>{
     if(run!==job)return;let t=Math.max(0,group.c.currentTime-start);
@@ -2436,7 +2554,7 @@ const sculpture = (() => {
     if(t>=length&&!looping){cur=path.at(-1);stop();return;}
     if(looping)t%=length;
     cur=pathPoint(path,t);const restart=t<previousT;faceMovement(group,cur,restart);stepMutes(group,t,restart);previousT=t;
-    for(const v of group.voices.values())positionVoice(v,cur,group);
+    updateNearby(group,cur);
     if(!fromMix)draw();raf=requestAnimationFrame(tick);
    };tick();
   }catch{if(run===job){stop();toast(tr('Unable to play this route. Check the recordings and try again.','无法回放此路线，请检查录音后重试。'));}}
@@ -2453,24 +2571,18 @@ const sculpture = (() => {
    const end=Math.min(start+stride,n),skip=Math.min(start,renderRate),origin=(start-skip)/renderRate;
    const c=renderContext(end-start+skip),comp=c.createDynamicsCompressor(),master=c.createGain();
    master.gain.value=.8;master.connect(comp);comp.connect(c.destination);
-   const group={c,spatial,heading:0,headingFrom:null,initialMutes:t.initialMutes||[],soundEvents:t.soundEvents||[]};
+   const group={c,spatial,master,offline:true,rows:chosen,buffers:new Map(voices.map(({r,buf})=>[r.id,buf])),
+    voices:new Map(),failed:new Set(),epoch:-origin,heading:0,headingFrom:null,initialMutes:t.initialMutes||[],soundEvents:t.soundEvents||[]};
    stepMutes(group,origin,true);
    if(spatial){
     faceMovement(group,t.path[0],true);
     for(let i=1;i*dt<origin;i++)faceMovement(group,pathPoint(t.path,i*dt));
    }
-   const tracks=voices.map(({r,buf})=>{
-    const src=c.createBufferSource(),pan=spatial?headPanner(c):c.createStereoPanner(),gain=c.createGain();
-    if(spatial&&!pan.positionX)throw Error('HRTF automation unavailable');
-    src.buffer=buf;src.loop=true;gain.gain.value=0;
-    src.connect(gain);gain.connect(pan);pan.connect(master);src.start(0,origin%buf.duration);
-    return {r,gain,pan,spatial,placed:false};
-   });
    const finish=Math.min(seconds,end/renderRate);
    for(let i=0;origin+i*dt<finish;i++){
     const time=i*dt,tick=origin+time,point=pathPoint(t.path,tick);
     faceMovement(group,point);stepMutes(group,tick,false);
-    for(const voice of tracks)positionVoice(voice,point,group,time);
+    updateNearby(group,point,time);
    }
    if(seconds<=end/renderRate)master.gain.setTargetAtTime(0,Math.max(0,seconds-origin),.014);
    parts.push(wavPart(await c.startRendering(),skip));progress(end/n);
@@ -2490,7 +2602,7 @@ const sculpture = (() => {
   showDialog(tr('Start a fresh stone?','重新雕刻？'),'<p>'+tr('Clear this collection’s carving and scratch route? Saved takes, recordings and notes stay.','清除雕刻痕迹和试演路线？已保存的演奏、录音和笔记都会保留。')+'</p><div class="actionrow"><button id="scResetYes" class="primary">'+tr('Start fresh','重新开始')+'</button><button id="scResetNo" class="secondary">'+tr('Cancel','取消')+'</button></div>');
   $('scResetYes').onclick=()=>{closeDialog();tool='carve';cur=null;restore({...fresh(),takes:session().takes,chosen:session().chosen,nextTake:session().nextTake},mode);};$('scResetNo').onclick=closeDialog;
  }
- return {render,stop,merge,routeWave,toggleSound,isCapturing:()=>!!touch,keyboardTake:()=>touch?.id==='key',export:c=>clean(session(c)),takes:()=>session().takes,traceThumbnail,isPlaying:()=>!!run,playFromMix:id=>play(id,true)};
+ return {render,stop,merge,routeWave,toggleSound,paintActive,isCapturing:()=>!!touch,keyboardTake:()=>touch?.id==='key',export:c=>clean(session(c)),takes:()=>session().takes,traceThumbnail,isPlaying:()=>!!run,playFromMix:id=>play(id,true)};
 })();
 function sculptureRender(){sculpture.render();}
 function stopPerformance(){sculpture.stop();}
